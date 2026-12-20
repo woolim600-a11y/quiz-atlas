@@ -71,7 +71,7 @@
           var sel = state.answers[state.idx] === i ? " selected" : "";
           return '<button class="q-option' + sel + '" data-i="' + i + '"><span class="opt-key">' + keys[i] + '</span><span>' + esc(o.text) + '</span></button>';
         }).join("");
-        shell('<div class="q-stage"><div class="q-num">Q' + (state.idx + 1) + ' · ' + esc(axLabel) + '</div><div class="q-text">' + esc(q.prompt) + '</div><div class="q-options">' + opts + '</div>' +
+        root.innerHTML = shell('<div class="q-stage"><div class="q-num">Q' + (state.idx + 1) + ' · ' + esc(axLabel) + '</div><div class="q-text">' + esc(q.prompt) + '</div><div class="q-options">' + opts + '</div>' +
           '<div class="q-nav"><button class="link-btn" id="aqBack"' + (state.idx === 0 ? ' disabled style="opacity:.35"' : '') + '>← 이전 질문</button><span>' + (state.idx === qs.length - 1 ? "마지막 문항입니다" : "더 가까운 쪽을 골라 주세요") + '</span></div></div>');
         root.querySelectorAll(".q-option").forEach(function (b) {
           b.addEventListener("click", function () {
@@ -121,7 +121,7 @@
         var summary = "[" + data.title + "] " + res.code + " · " + res.name + " — " + res.subtitle + " | " + axisInfo.map(function (x) { return x.axis.label + " " + x.win.label + " " + x.pctWin + "%"; }).join(", ");
         var url = location.origin + location.pathname;
 
-        shell('<div class="result-card">' +
+        root.innerHTML = shell('<div class="result-card">' +
           '<div class="result-head"><div><div class="result-kicker">' + esc(data.title.toUpperCase()) + ' · ' + esc(res.code) + '</div><h2 class="result-type">' + esc(res.name) + ' <span>' + esc(res.code) + '</span></h2><p class="result-tagline">' + esc(res.subtitle) + '</p></div></div>' +
           '<div class="quiz-badges">' + axisInfo.map(function (x) { return '<span class="badge gold">' + esc(x.win.label) + ' ' + x.pctWin + '%</span>'; }).join("") + '</div>' +
           '<div style="background:var(--paper-2);border:1px solid var(--line);border-radius:18px;padding:16px 18px 12px;margin:24px 0 8px">' +

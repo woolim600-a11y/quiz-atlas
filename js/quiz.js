@@ -78,7 +78,7 @@
           var sel = state.answers[state.idx] === i ? " selected" : "";
           return '<button class="q-option' + sel + '" data-i="' + i + '"><span class="opt-key">' + keys[i] + '</span><span>' + esc(o.text) + '</span></button>';
         }).join("");
-        shell('<div class="q-stage"><div class="q-num">Q' + (state.idx + 1) + '</div><div class="q-text">' + esc(q.q) + '</div><div class="q-options">' + opts + '</div>' +
+        root.innerHTML = shell('<div class="q-stage"><div class="q-num">Q' + (state.idx + 1) + '</div><div class="q-text">' + esc(q.q) + '</div><div class="q-options">' + opts + '</div>' +
           '<div class="q-nav"><button class="link-btn" id="qaBack"' + (state.idx === 0 ? ' disabled style="opacity:.35"' : '') + '>← 이전 질문</button><span>' + (state.idx === data.questions.length - 1 ? "마지막 문항입니다" : "답하면 다음 문항으로 넘어갑니다") + '</span></div></div>');
         root.querySelectorAll(".q-option").forEach(function (b) {
           b.addEventListener("click", function () {
@@ -120,7 +120,7 @@
         var summary = "[" + data.title + "] 나의 유형: " + t.name + " (" + t.en + ") — " + t.tagline + " · " + typeLabels.map(function (n, i) { return n + " " + Math.round(counts[order[i]] / total * 100) + "%"; }).join(", ");
         var url = location.origin + location.pathname;
 
-        shell('<div class="result-card">' +
+        root.innerHTML = shell('<div class="result-card">' +
           '<div class="result-head"><div><div class="result-kicker">YOUR ARCHETYPE</div><h2 class="result-type">나의 유형은 <span>' + esc(t.name) + '</span></h2><p class="result-tagline">' + esc(t.tagline) + '</p></div></div>' +
           '<div class="quiz-badges">' + (t.keywords || []).map(function (k) { return '<span class="badge gold">#' + esc(k) + '</span>'; }).join("") + '<span class="badge">' + esc(t.en) + '</span></div>' +
           '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:center;margin:26px 0 8px" class="result-chart-grid">' +

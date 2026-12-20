@@ -33,7 +33,7 @@
       var sel = answers[qi] === i ? " selected" : "";
       return '<button class="q-option' + sel + '" data-i="' + i + '"><span class="opt-key">' + keys[i] + '</span><span>' + o + '</span></button>';
     }).join("");
-    shell('<div class="q-stage"><div class="q-num">Q' + (qi + 1) + ' · ' + q.tier + '</div><div class="q-text">' + q.q + '</div><div class="q-options">' + opts + '</div>' +
+    root.innerHTML = shell('<div class="q-stage"><div class="q-num">Q' + (qi + 1) + ' · ' + q.tier + '</div><div class="q-text">' + q.q + '</div><div class="q-options">' + opts + '</div>' +
       '<div class="q-nav"><button class="link-btn" id="vBack"' + (qi === 0 ? ' disabled style="opacity:.35"' : '') + '>← 이전 문항</button><span>' + (qi === data.questions.length - 1 ? "마지막 문항입니다" : "답을 고르면 다음 문항으로") + '</span></div></div>');
     root.querySelectorAll(".q-option").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -64,7 +64,7 @@
     var tiers = Object.keys(byTier).map(function (t) { return '<div><span>' + t + ' 정답률</span><b>' + byTier[t].ok + ' / ' + byTier[t].n + '</b></div>'; }).join("");
     var pctText = Math.round((correct / 15) * 100);
 
-    shell('<div class="result-card">' +
+    root.innerHTML = shell('<div class="result-card">' +
       '<div class="result-kicker">VOCABULARY RESULT</div>' +
       '<h2 class="result-type">어휘 등급 <span>' + g.label + '</span></h2>' +
       '<p class="result-tagline">15문항 중 ' + correct + '문항 정답 · 정답률 ' + pctText + '%</p>' +
