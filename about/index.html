@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QUIZ ATLAS 소개 — 제작 원칙과 운영 철학</title>
+<meta name="description" content="QUIZ ATLAS는 성향·감각·어휘를 실제로 측정하는 인터랙티브 테스트 스튜디오입니다. 실제 측정, 깊이 있는 해설, 눈이 편한 디자인, 프라이버시 우선의 네 가지 원칙을 소개합니다.">
+<meta name="theme-color" content="#152238">
+<link rel="canonical" href="https://quiz-atlas.vercel.app/about/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="QUIZ ATLAS">
+<meta property="og:title" content="QUIZ ATLAS 소개 — 제작 원칙과 운영 철학">
+<meta property="og:description" content="QUIZ ATLAS는 성향·감각·어휘를 실제로 측정하는 인터랙티브 테스트 스튜디오입니다. 실제 측정, 깊이 있는 해설, 눈이 편한 디자인, 프라이버시 우선의 네 가지 원칙을 소개합니다.">
+<meta property="og:url" content="https://quiz-atlas.vercel.app/about/">
+<meta property="og:image" content="https://quiz-atlas.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="QUIZ ATLAS 소개 — 제작 원칙과 운영 철학">
+<meta name="twitter:description" content="QUIZ ATLAS는 성향·감각·어휘를 실제로 측정하는 인터랙티브 테스트 스튜디오입니다. 실제 측정, 깊이 있는 해설, 눈이 편한 디자인, 프라이버시 우선의 네 가지 원칙을 소개합니다.">
+<meta name="twitter:image" content="https://quiz-atlas.vercel.app/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/styles.css">
+
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/" aria-label="QUIZ ATLAS 홈">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <span>QUIZ ATLAS<small>MEASURE YOURSELF</small></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mainNav"><span></span><span></span><span></span></button>
+    <nav class="main-nav" id="mainNav" aria-label="주 메뉴">
+      <a href="/#tests">테스트</a>
+      <a href="/about" aria-current="page">소개</a>
+      <a href="/privacy">개인정보</a>
+      <a href="/contact">문의</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<section class="quiz-hero">
+  <div class="wrap-narrow">
+    <nav class="crumbs" aria-label="breadcrumb"><a href="/">홈</a><span>›</span><span>소개</span></nav>
+    <div class="eyebrow">ABOUT QUIZ ATLAS</div>
+    <h1>측정하고, 설명하고,<br>기기에만 남깁니다.</h1>
+    <p class="lead">QUIZ ATLAS는 성향과 감각, 어휘력을 실제로 측정하는 인터랙티브 테스트 스튜디오입니다. 재미로 한 번 보고 지나가는 콘텐츠가 아니라, 결과를 들고 다시 돌아오게 만드는 리포트를 만들고 있습니다.</p>
+  </div>
+</section>
+<section class="content-section">
+  <div class="wrap-narrow prose reveal">
+    <div class="eyebrow">Our story</div>
+    <h2>왜 QUIZ ATLAS를 만들었나</h2>
+    <p>인터넷에는 셀 수 없이 많은 테스트가 있습니다. 그러나 대부분은 눌러 보면 몇 초 만에 결과가 나오고, 결과지에는 유형 이름 한 줄만 적혀 있습니다. '그래서 나는 어떤 사람이고, 어떻게 활용해야 하는지'에 대한 답은 없습니다.</p>
+    <p>QUIZ ATLAS는 다릅니다. 문항 하나하나에 의미를 담고, 선택의 분포를 레이더 차트와 막대로 시각화하며, 강점·주의점·추천 루틴과 궁합까지 한 장의 리포트로 정리합니다. 능력 측정 테스트는 브라우저의 고해상도 타이머와 수학적 색차 계산을 이용해 실제로 측정합니다.</p>
+    <p>또한 모든 테스트는 회원가입 없이 무료로 이용할 수 있고, 응답은 서버로 전송되지 않습니다. 우리는 '측정은 정확하게, 설명은 깊이 있게, 데이터는 가볍게'라는 원칙으로 운영합니다.</p>
+  </div>
+</section>
+<section class="content-section">
+  <div class="wrap reveal">
+    <div class="eyebrow">Principles</div>
+    <h2>제작 원칙</h2>
+    <div class="info-grid">
+      <div class="info-card"><h3>01 · 실제 측정</h3><p>반응속도는 performance.now() 기반의 ms 단위 측정, 색채 민감도는 레벨별 색조·밝기 차이의 수학적 축소를 사용합니다. 화면만 그럴듯한 껍데기가 아닙니다.</p></div>
+      <div class="info-card"><h3>02 · 깊이 있는 해설</h3><p>모든 성향·자산 테스트는 유형별 장문 해설과 강점, 주의점, 추천 루틴, 궁합을 제공합니다. 결과를 삶에 적용할 수 있는 문장으로 씁니다.</p></div>
+      <div class="info-card"><h3>03 · 눈이 편한 디자인</h3><p>소프트 오프화이트 바탕에 딥 네이비, 미스트 블루, 은은한 웜골드. 고채도 네온과 눈부신 흰색을 배제해 오래 보아도 피로가 적습니다.</p></div>
+      <div class="info-card"><h3>04 · 프라이버시 우선</h3><p>회원가입·로그인·응답 전송이 없습니다. 최고 기록 등은 브라우저 로컬 저장소에만 보관되며, 언제든 브라우저 데이터 삭제로 지울 수 있습니다.</p></div>
+    </div>
+  </div>
+</section>
+<section class="content-section">
+  <div class="wrap-narrow prose reveal">
+    <div class="eyebrow">Notice</div>
+    <h2>한계와 안내</h2>
+    <p>QUIZ ATLAS의 모든 결과는 자기 이해와 재미를 위한 참고용 지표입니다. 임상심리학적 진단, 의학적 색각 검사, 투자 자문, 공인 어휘 검사를 대신하지 않습니다. 중요한 결정은 전문가와 상담하시기 바랍니다.</p>
+    <p>사이트는 광고 수익으로 무료 운영되며, 콘텐츠 품질을 유지하기 위해 테스트와 해설을 꾸준히 업데이트합니다.</p>
+    <div style="margin-top:26px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="/#tests">테스트 둘러보기 →</a><a class="btn btn-ghost btn-sm" href="/contact">문의하기</a></div>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand"><span class="brand-mark" aria-hidden="true">✦</span> QUIZ ATLAS</div>
+        <p>성향·감각·어휘를 정밀하게 측정하는 인터랙티브 테스트 스튜디오. 모든 테스트는 브라우저에서 즉시 실행되며 결과가 서버로 전송되지 않습니다.</p>
+      </div>
+      <div>
+        <h4>Tests</h4>
+        <ul>
+          <li><a href="/archetype">성향·멘탈 아키타입</a></li>
+          <li><a href="/asset-sense">의사결정·자산 감각</a></li>
+          <li><a href="/reaction">반응속도 측정기</a></li>
+          <li><a href="/color">색채 민감도</a></li>
+          <li><a href="/vocab">한국어 어휘력</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Service</h4>
+        <ul>
+          <li><a href="/about">소개 · 제작 원칙</a></li>
+          <li><a href="/privacy">개인정보처리방침</a></li>
+          <li><a href="/contact">문의하기</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Note</h4>
+        <ul>
+          <li>모든 결과는 참고용 지표입니다</li>
+          <li>광고 수익으로 무료 운영됩니다</li>
+          <li>결과 데이터는 기기에만 저장됩니다</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year">2026</span> QUIZ ATLAS. All rights reserved.</span>
+      <span>Editorial design · Low-fatigue palette · Made in Korea</span>
+    </div>
+  </div>
+</footer>
+<script src="/js/app.js"></script>
+
+</body>
+</html>

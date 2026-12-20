@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://quiz-atlas.vercel.app/</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://quiz-atlas.vercel.app/archetype</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://quiz-atlas.vercel.app/asset-sense</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://quiz-atlas.vercel.app/reaction</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://quiz-atlas.vercel.app/color</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://quiz-atlas.vercel.app/vocab</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://quiz-atlas.vercel.app/about</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://quiz-atlas.vercel.app/privacy</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://quiz-atlas.vercel.app/contact</loc><lastmod>2026-12-21</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+</urlset>
