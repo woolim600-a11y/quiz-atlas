@@ -365,3 +365,5 @@ section.block{padding:76px 0}
 .lb-form{display:flex;gap:8px;flex-wrap:wrap}
 input.lb-nick{flex:1;min-width:180px;max-width:100%;padding:10px 12px;border:1px solid var(--line,#e3ddd0);border-radius:10px;font:inherit;background:#fff;color:inherit}
 .lb-status{margin:8px 0 0;font-size:13px;color:var(--gold,#a9854f);min-height:1em}
+
+.nick-setup{margin:0 0 16px}

@@ -11,6 +11,37 @@
     appId: "1:962177254631:web:300486c8f0617a5f67ce42"
   };
   var DEFAULT_NICK = "익명의 도전자";
+
+  var BAD_NICK_MSG = "부적절한 단어가 포함되어 사용할 수 없는 닉네임입니다.";
+  var BLOCK = [
+    "시발", "씨발", "시이발", "씨이발", "씨봉", "시봉", "씹", "좆", "좃", "존나", "졸라", "개새끼", "새끼", "병신", "지랄", "닥쳐", "미친놈", "미친년",
+    "자위", "야동", "포르노", "섹스", "음란", "변태", "강간", "보지", "자지", "창녀", "매춘", "걸레", "딸딸이", "오르가즘", "애널", "음경", "질싸",
+    "fuck", "fuk", "shit", "bitch", "cunt", "asshole", "dick", "pussy", "whore", "slut", "rape", "porn", "sex", "nigger", "nigga", "faggot", "bastard",
+    "horny", "boob", "penis", "vagina", "jizz", "milf", "xxx", "anal", "cumshot", "dildo",
+    "うんこ", "ちんこ", "まんこ", "おっぱい", "せっくす", "えろ", "エロ", "アダルト", "レイプ",
+    "操你", "妈的", "傻逼", "色情", "做爱", "性爱", "婊子", "妓女", "强奸", "淫乱",
+    "puta", "mierda", "cono", "joder", "cabron", "pendejo", "zorra", "violacion", "sexo", "pornografia",
+    "putain", "merde", "connard", "salope", "baiser", "baise", "pute", "encule", "sexe", "porno"
+  ];
+  function normNick(v) {
+    var t = String(v == null ? "" : v).toLowerCase();
+    t = t.replace(/[0@$!]/g, function (c) { return ({ "0": "o", "@": "a", "$": "s", "!": "i" })[c]; })
+         .replace(/1/g, "i").replace(/3/g, "e").replace(/4/g, "a").replace(/5/g, "s").replace(/7/g, "t").replace(/8/g, "b");
+    t = t.replace(/[^\u00c0-\uffffa-z]/g, "");
+    return t;
+  }
+  function isCleanNick(v) {
+    var raw = String(v == null ? "" : v).trim();
+    if (!raw) return false;
+    var n = normNick(raw);
+    var compact = n.replace(/(.)\1+/g, "$1");
+    for (var i = 0; i < BLOCK.length; i++) {
+      var w = normNick(BLOCK[i]);
+      if (!w) continue;
+      if (n.indexOf(w) !== -1 || compact.indexOf(w) !== -1) return false;
+    }
+    return true;
+  }
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
   function fmtDate(ts) {
     if (!ts) return "—";
@@ -90,6 +121,17 @@
           if (av !== bv) return cfg.dir === "asc" ? av - bv : bv - av;
           return Number(b.createdAt || 0) - Number(a.createdAt || 0);
         });
+        if (cfg.field === "value") {
+          var kept = [];
+          for (var ri = 0; ri < rows.length; ri++) {
+            var r = rows[ri], dup = false;
+            for (var ki = 0; ki < kept.length; ki++) {
+              if (Number(kept[ki].value) === Number(r.value) && String(kept[ki].detail) === String(r.detail) && Math.abs(Number(kept[ki].createdAt || 0) - Number(r.createdAt || 0)) < 180000) { dup = true; break; }
+            }
+            if (!dup) kept.push(r);
+          }
+          rows = kept;
+        }
         stores[testId] = { loading: false, error: false, rows: rows.slice(0, 10) };
         render(testId);
         return stores[testId].rows;
@@ -103,6 +145,8 @@
   }
 
   function save(testId, value, detail, nick) {
+    nick = String(nick == null ? "" : nick).trim().slice(0, 20);
+    if (!nick || !isCleanNick(nick)) return Promise.reject(new Error("bad-nick"));
     return ready.then(function (ok) {
       if (!ok || !db) throw new Error("no-db");
       return fs.addDoc(fs.collection(db, "playground_records", testId, "scores"), {
@@ -125,6 +169,11 @@
       var value = Math.round(Number(box.getAttribute("data-value")) || 0);
       var detail = String(box.getAttribute("data-detail") || "").slice(0, 40);
       var nick = (input && input.value ? input.value : "").trim().slice(0, 20) || defaultNick();
+      if (!isCleanNick(nick)) {
+        if (status) status.textContent = BAD_NICK_MSG;
+        btn.disabled = false;
+        return;
+      }
       try { localStorage.setItem("pg_nick", nick); } catch (e) {}
       if (input) input.value = nick;
       btn.disabled = true;
@@ -149,7 +198,7 @@
     var d = String(detail == null ? "" : detail).slice(0, 40);
     var saved = "";
     try { saved = localStorage.getItem("pg_nick") || ""; } catch (e) {}
-    var autoNick = saved || defaultNick();
+    var autoNick = (saved && isCleanNick(saved)) ? saved : defaultNick();
     var wrap = document.createElement("div");
     wrap.className = "lb-wrap";
     wrap.innerHTML = '<div class="lb-register" data-lb-register="' + testId + '" data-value="' + Math.round(Number(value) || 0) + '" data-detail="' + esc(d) + '">' +
@@ -176,7 +225,38 @@
 
   window.PGLeaderboard = { attach: attach, load: load, render: render, save: save };
 
+  function syncNickInputs(nick) {
+    var inputs = document.querySelectorAll(".lb-nick, .nick-input");
+    for (var i = 0; i < inputs.length; i++) inputs[i].value = nick;
+  }
+  function setupNickBars() {
+    var boards = document.querySelectorAll(".lb-board[data-lb-test]");
+    var seenSec = [];
+    for (var i = 0; i < boards.length; i++) {
+      var sec = boards[i].parentNode;
+      if (!sec || seenSec.indexOf(sec) !== -1) continue;
+      seenSec.push(sec);
+      if (sec.querySelector(".nick-setup")) continue;
+      var cur = "";
+      try { cur = localStorage.getItem("pg_nick") || ""; } catch (e) {}
+      var bar = document.createElement("div");
+      bar.className = "nick-setup lb-register";
+      bar.innerHTML = '<h4>공개 닉네임 설정</h4><div class="lb-form"><input class="nick-input lb-nick" type="text" maxlength="20" value="' + esc(cur) + '" placeholder="닉네임 (미입력 시 익명의 도전자)" aria-label="닉네임"><button class="btn btn-ghost btn-sm nick-save" type="button">닉네임 저장</button></div><p class="lb-status" role="status"></p>';
+      sec.insertBefore(bar, boards[i]);
+      (function (barEl) {
+        var inp = barEl.querySelector(".nick-input"), btn = barEl.querySelector(".nick-save"), st = barEl.querySelector(".lb-status");
+        btn.addEventListener("click", function () {
+          var nick = (inp.value || "").trim().slice(0, 20) || defaultNick();
+          if (!isCleanNick(nick)) { st.textContent = BAD_NICK_MSG; return; }
+          try { localStorage.setItem("pg_nick", nick); } catch (e) {}
+          syncNickInputs(nick);
+          st.textContent = "닉네임이 저장되었습니다.";
+        });
+      })(bar);
+    }
+  }
   function init() {
+    setupNickBars();
     var regs = document.querySelectorAll("[data-lb-register]");
     for (var i = 0; i < regs.length; i++) bindRegister(regs[i]);
     var boards = document.querySelectorAll("[data-lb-test]");
