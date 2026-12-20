@@ -133,6 +133,7 @@
     document.getElementById("rtCopy").addEventListener("click", function () {
       window.QACopy("[반응속도 테스트] 평균 " + avg + "ms (" + g.label + ", " + g.pct + ") · 회차: " + times.join(", ") + "ms", "결과가 복사되었습니다");
     });
+    if (window.PGLeaderboard) window.PGLeaderboard.attach(root, "reaction", avg, g.label);
     var padEl = root.querySelector(".rt-pad"); if (padEl) padEl.style.display = "none";
     var note = root.querySelector(".rt-note"); if (note) note.style.display = "none";
     var trials = root.querySelector(".rt-trials"); if (trials) trials.style.display = "none";

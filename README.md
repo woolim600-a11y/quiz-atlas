@@ -1,7 +1,7 @@
 # 팔레트 : PLAYGROUND — Interactive Test Studio
 
 성향·판단·반응속도·색채 민감도·어휘력을 실제로 측정하는 정적 인터랙티브 테스트 웹앱.
-소프트 오프화이트 + 딥 네이비 + 미스트 블루 + 웜 골드 에디토리얼 디자인, 100% 클라이언트 실행(서버·개인정보 없음).
+정적 웹 앱. 테스트 응답은 클라이언트에서 처리되며, 상위 10명 기록은 Firestore `playground_records/{test}/scores`에 저장됩니다.
 
 ## 테스트 5종
 | No. | 경로 | 모듈 | 엔진 | 원고 |
@@ -17,7 +17,8 @@
 index.html            홈 (히어로·테스트 카드 5종·제작 원칙·다크 밴드·CTA)
 archetype/ asset-sense/ reaction/ color/ vocab/   테스트 페이지 (소개·원리·FAQ·관련 테스트 포함)
 about/ privacy/ contact/                          서비스 페이지
-css/styles.css        전체 디자인 시스템 (다크+골드 에디토리얼, 반응형 390~1440)
+css/styles.css        전체 디자인 시스템 (반응형 390~1440)
+js/leaderboard.js     항목별 상위 10명 기록 보드 (Firestore playground_records)
 js/app.js             공통 UI (모바일 내비, 스크롤 리빌, 토스트, 복사/공유)
 js/axis-quiz.js       3축 다수결 엔진 + SVG 레이더 차트 (3팀장 원고 JSON 직접 소비)
 js/quiz.js            4유형 단일축 엔진 (확장 대비)

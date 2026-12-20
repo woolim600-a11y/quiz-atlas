@@ -94,6 +94,7 @@
       '<div class="result-actions"><button class="btn btn-primary btn-sm" id="ctRetry">다시 도전하기</button><button class="btn btn-ghost btn-sm" id="ctCopy">결과 복사</button></div>' +
       '<p style="font-size:12.5px;color:var(--muted);margin-top:16px">※ 본 테스트는 재미와 자기 관찰용이며, 의학적 색각 이상 검사가 아닙니다.</p></div>';
     document.getElementById("ctRetry").addEventListener("click", start);
+    if (window.PGLeaderboard) window.PGLeaderboard.attach(root, "color", reached * 100000 + score, g.label);
     document.getElementById("ctCopy").addEventListener("click", function () {
       window.QACopy("[색채 민감도 테스트] 도달 Lv." + reached + " (" + g.label + ", " + g.pct + ") · 총점 " + score + " · 최고 Lv." + best, "결과가 복사되었습니다");
     });

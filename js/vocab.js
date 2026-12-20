@@ -76,6 +76,7 @@
       '<div class="review-list" id="vReview" hidden>' + review + '</div>' +
       '<p style="font-size:12.5px;color:var(--muted);margin-top:16px">※ 등급과 예상 어휘량은 재미와 학습 동기를 위한 참고 지표입니다.</p></div>');
 
+    if (window.PGLeaderboard) window.PGLeaderboard.attach(root, "vocab", correct, g.label);
     document.getElementById("vRetry").addEventListener("click", intro);
     document.getElementById("vCopy").addEventListener("click", function () {
       window.QACopy("[한국어 어휘력 테스트] " + correct + "/15 정답 (" + pctText + "%) · " + g.label + " · 예상 어휘량 " + estText, "결과가 복사되었습니다");

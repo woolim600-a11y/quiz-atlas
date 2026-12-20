@@ -142,6 +142,7 @@
         document.getElementById("aqShare").addEventListener("click", function () { window.QAShare(data.title + " | " + brief.brand.name, summary, url); });
         document.getElementById("aqRetry").addEventListener("click", function () { renderIntro(); root.scrollIntoView({ behavior: "smooth", block: "start" }); });
         try { localStorage.setItem("qa_last_" + data.id, JSON.stringify({ code: res.code, at: Date.now() })); } catch (e) {}
+        if (window.PGLeaderboard) window.PGLeaderboard.attach(root, isFocus ? "archetype" : "decision", 1, res.code + " · " + res.name);
       }
       renderIntro();
     }

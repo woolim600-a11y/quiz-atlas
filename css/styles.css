@@ -345,3 +345,23 @@ section.block{padding:76px 0}
 .lang-select{appearance:none;-webkit-appearance:none;border:1px solid var(--line-strong);background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23152238' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center;border-radius:999px;padding:9px 30px 9px 14px;font-family:var(--sans);font-size:13.5px;font-weight:600;color:var(--ink);cursor:pointer;transition:.2s;margin-left:6px}
 .lang-select:hover{border-color:var(--gold);background-color:#fbf8f1}
 @media (max-width:720px){.lang-select{padding:8px 26px 8px 11px;font-size:12.5px;margin-left:auto}.header-inner{gap:8px}.main-nav{top:62px}.brand{font-size:18px}.brand small{letter-spacing:.16em}}
+
+
+/* ---------- Top 10 Leaderboard ---------- */
+.lb-wrap{margin-top:26px}
+.lb-board{margin-top:10px}
+.lb-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lb-item{display:flex;align-items:center;gap:10px;background:var(--paper-2,#faf7f1);border:1px solid var(--line,#e3ddd0);border-radius:12px;padding:10px 14px;font-size:14px}
+.lb-item.lb-top{border-color:rgba(169,133,79,.45);background:#f8f3e7}
+.lb-rank{width:26px;height:26px;border-radius:50%;background:var(--navy,#152238);color:#f3eee1;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex:none}
+.lb-item.lb-top .lb-rank{background:#a9854f}
+.lb-name{font-weight:600;color:var(--ink,#16202e);max-width:32%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-detail{color:var(--muted,#6d7684);font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-val{font-variant-numeric:tabular-nums;color:var(--ink,#16202e);margin-left:auto;white-space:nowrap}
+.lb-empty{margin:0;padding:18px;text-align:center;color:var(--muted,#6d7684);background:var(--paper-2,#faf7f1);border:1px dashed var(--line,#e3ddd0);border-radius:12px;font-size:14px}
+.lb-register{background:var(--paper-2,#faf7f1);border:1px solid var(--line,#e3ddd0);border-radius:16px;padding:16px 18px;margin-top:22px}
+.lb-register h4{margin:0 0 6px;font-size:16px}
+.lb-register-desc{margin:0 0 12px;font-size:13px;color:var(--muted,#6d7684)}
+.lb-form{display:flex;gap:8px;flex-wrap:wrap}
+input.lb-nick{flex:1;min-width:180px;max-width:100%;padding:10px 12px;border:1px solid var(--line,#e3ddd0);border-radius:10px;font:inherit;background:#fff;color:inherit}
+.lb-status{margin:8px 0 0;font-size:13px;color:var(--gold,#a9854f);min-height:1em}
