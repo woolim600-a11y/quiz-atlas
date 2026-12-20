@@ -55,7 +55,7 @@
     <h1>한국어 어휘력·문해력 테스트</h1>
     <p class="lead">어휘력은 생각의 해상도입니다. 초급에서 고급까지 15문항으로 내 어휘의 넓이와 깊이를 진단하고, 예상 어휘량과 어휘 등급, 문항별 해설을 받아 보세요.</p>
     <div class="quiz-badges"><span class="badge">15문항 · 4지선다</span><span class="badge">초급→고급 난이도</span><span class="badge gold">예상 어휘량 · 문항별 해설</span></div>
-    <div class="quiz-shell" id="quizRoot"></div>
+    <div class="quiz-shell" id="vocabApp"></div>
   </div>
 </section>
 
@@ -63,7 +63,7 @@
   <div class="wrap-narrow prose reveal">
     <div class="eyebrow">About this test</div><h2>어휘력이 곧 읽는 힘입니다</h2>
 <p>어휘력은 단순히 어려운 단어를 많이 아는 것이 아니라, 맥락 속에서 단어의 정확한 뜻을 파악하는 힘입니다. 같은 문장을 읽어도 어휘가 풍부한 사람은 뉘앙스와 함의까지 읽어내고, 그렇지 않은 사람은 핵심을 놓치기 쉽습니다.</p>
-<p>이 테스트는 초급·중급·고급 세 단계의 어휘 문항 15개로 구성되어 있습니다. 일상에서 자주 쓰는 낱말에서부터 한자 성어와 고급 서술어까지 폭넓게 다루며, 결과에 따라 예상 어휘량과 다섯 단계의 어휘 등급(기초·실용·교양·심화·명인)을 산출합니다.</p>
+<p>이 테스트는 초급·중급·고급 세 단계의 어휘 문항 15개(3팀장 원고)로 구성되어 있습니다. 일상에서 자주 쓰는 낱말에서부터 한자 성어와 고급 서술어까지 폭넓게 다루며, 결과에 따라 예상 어휘량과 C부터 S+까지 다섯 단계의 어휘 등급과 예상 어휘량을 산출합니다.</p>
 <p>결과 화면에서는 <b>문항별 해설</b>을 펼쳐 정답과 뜻풀이를 바로 복습할 수 있고, 어휘력을 키우는 데 도움이 되는 추천 루틴도 확인할 수 있습니다. 점수는 참고 지표이며 실제 어휘량을 표준화된 방법으로 잰 것은 아닙니다.</p>
   </div>
 </section>
@@ -72,9 +72,9 @@
   <div class="wrap-narrow prose reveal">
     <div class="eyebrow">Method</div><h2>출제 기준과 결과 산출</h2>
 <h3>① 난이도 3단계</h3>
-<p>초급은 일상 어휘 5문항, 중급은 문어·교양 어휘 5문항, 고급은 한자 성어·고급 어휘 5문항으로 구성됩니다. 난이도별 정답률이 결과지에 따로 표시됩니다.</p>
+<p>쉬움(easy)·중간(medium)·어려움(hard) 각 5문항, 총 15문항으로 구성됩니다. 난이도별 정답률이 결과지에 따로 표시됩니다.</p>
 <h3>② 예상 어휘량 산출</h3>
-<p>정답 수와 난이도별 구간을 바탕으로 예상 어휘량의 범위를 계산합니다. 이는 정답률이 높을수록 상위 구간에 가까워지는 참고용 추정치입니다.</p>
+<p>정답 수에 따라 C(0~4), B(5~8), A(9~11), S(12~13), S+(14~15) 다섯 구간으로 등급을 나누고, 구간별 예상 어휘량(약 8,000단어~45,000단어 이상)을 제시합니다.</p>
 <h3>③ 문항별 해설</h3>
 <p>결과 화면의 '문항별 해설 보기' 버튼을 누르면 모든 문항의 정답, 내가 고른 답, 뜻풀이가 펼쳐집니다. 틀린 문제를 중심으로 복습하면 학습 효과가 훨씬 높아집니다.</p>
   </div>
@@ -92,7 +92,7 @@
   <div class="wrap reveal">
     <div class="eyebrow">Next test</div>
     <h2>다른 테스트도 해보세요</h2>
-    <div class="related-grid"><a class="related-card" href="/archetype"><small>NO.01</small><strong>성향·멘탈 아키타입 테스트</strong><span>판 위의 수를 읽는 유형은?</span></a><a class="related-card" href="/asset-sense"><small>NO.02</small><strong>의사결정·자산 감각 테스트</strong><span>당신의 부의 체질은 어느 쪽일까?</span></a><a class="related-card" href="/reaction"><small>NO.03</small><strong>반응속도 측정기</strong><span>5회 평균으로 찾는 나의 반사신경</span></a><a class="related-card" href="/color"><small>NO.04</small><strong>색채 민감도 테스트</strong><span>미세한 색차를 잡아내는 눈</span></a></div>
+    <div class="related-grid"><a class="related-card" href="/archetype"><small>NO.01</small><strong>집중 아키타입 테스트</strong><span>몰입·전환, 차단·유연, 스퍼트·페이스로 보는 나의 집중 방식</span></a><a class="related-card" href="/asset-sense"><small>NO.02</small><strong>의사결정 아키타입 테스트</strong><span>데이터·직관, 방어·탐색, 단기·장기로 보는 판단 성향</span></a><a class="related-card" href="/reaction"><small>NO.03</small><strong>반응속도 측정기</strong><span>5회 평균으로 찾는 나의 반사신경</span></a><a class="related-card" href="/color"><small>NO.04</small><strong>색채 민감도 테스트</strong><span>미세한 색차를 잡아내는 눈</span></a></div>
   </div>
 </section>
 </main>
