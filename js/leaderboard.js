@@ -13,6 +13,7 @@
   var DEFAULT_NICK = "익명의 도전자";
 
   var BAD_NICK_MSG = "부적절한 단어가 포함되어 사용할 수 없는 닉네임입니다.";
+  var BLANK_NICK_MSG = "공백만으로는 닉네임을 저장할 수 없습니다. 사용할 닉네임을 입력해 주세요.";
   /* 한글 금칙어: 자모·숫자·제로폭 문자를 걷어낸 한글 문자열에서 부분 검사 */
   var BLOCK_KO = [
     "시발", "씨발", "시이발", "씨이발", "씨봉", "시봉", "씹", "좆", "좃", "존나", "졸라", "개새끼", "새끼", "병신", "지랄", "닥쳐", "미친놈", "미친년",
@@ -119,6 +120,39 @@
     try { return Array.from(String(s == null ? "" : s)).slice(0, n).join(""); }
     catch (e) { return String(s == null ? "" : s).slice(0, n); }
   }
+  /* 등록 실패 원인을 상태 코드와 함께 사람이 읽을 수 있는 문구로 변환 (문구 전체를 리터럴로 두어 6개국어 번역 맵에 잡히게 함) */
+  var SUBMIT_ERR = {
+    "bad-nick": BAD_NICK_MSG,
+    "no-db": "등록 실패 · 저장소에 연결하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요. [no-db]",
+    "permission-denied": "등록 실패 · 지금은 기록을 등록할 수 없습니다(권한 거부). 잠시 후 다시 시도해 주세요. [permission-denied]",
+    "unavailable": "등록 실패 · 네트워크가 불안정합니다. 연결 상태를 확인한 뒤 다시 시도해 주세요. [unavailable]",
+    "resource-exhausted": "등록 실패 · 요청이 잠시 지연되고 있습니다. 잠시 후 다시 시도해 주세요. [resource-exhausted]",
+    "invalid-argument": "등록 실패 · 입력값 형식이 올바르지 않습니다. 닉네임을 확인해 주세요. [invalid-argument]",
+    "unauthenticated": "등록 실패 · 인증 오류로 등록하지 못했습니다. 잠시 후 다시 시도해 주세요. [unauthenticated]",
+    "failed-precondition": "등록 실패 · 등록 요청이 충돌했습니다. 잠시 후 다시 시도해 주세요. [failed-precondition]",
+    "aborted": "등록 실패 · 등록 요청이 취소되었습니다. 잠시 후 다시 시도해 주세요. [aborted]",
+    "deadline-exceeded": "등록 실패 · 응답 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요. [deadline-exceeded]",
+    "unknown": "등록 실패 · 알 수 없는 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."
+  };
+  var AUTO_ERR = {
+    "no-db": "자동 등록 실패 · 저장소에 연결하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요. [no-db] · 닉네임으로 다시 등록해 주세요.",
+    "permission-denied": "자동 등록 실패 · 지금은 기록을 등록할 수 없습니다(권한 거부). [permission-denied] · 닉네임으로 다시 등록해 주세요.",
+    "unavailable": "자동 등록 실패 · 네트워크가 불안정합니다. [unavailable] · 닉네임으로 다시 등록해 주세요.",
+    "resource-exhausted": "자동 등록 실패 · 요청이 잠시 지연되고 있습니다. [resource-exhausted] · 잠시 후 닉네임으로 다시 등록해 주세요.",
+    "unknown": "자동 등록 실패 · 알 수 없는 오류가 발생했습니다. 잠시 후 닉네임으로 다시 등록해 주세요."
+  };
+  function errCode(e) {
+    var msg = e && e.message ? String(e.message) : "";
+    var code = (e && e.code) ? String(e.code) : msg;
+    return code || "unknown";
+  }
+  function failText(auto, e) {
+    var code = errCode(e);
+    var map = auto ? AUTO_ERR : SUBMIT_ERR;
+    if (map[code]) return map[code];
+    var base = map["unknown"];
+    return base + " [" + code + "]";
+  }
   var CFG = {
     reaction: { field: "value", dir: "asc", fmt: function (it) { return Number(it.value) + "ms"; } },
     color: { field: "value", dir: "desc", fmt: function (it) { return "Lv." + Number(it.value); } },
@@ -129,7 +163,8 @@
     logic: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 12"; } },
     spelling: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 15"; } },
     idioms: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 15"; } },
-    geography: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 15"; } }
+    geography: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 15"; } },
+    car_brands: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 100"; } }
   };
   function defaultNick() {
     var n = null;
@@ -238,7 +273,15 @@
       var testId = box.getAttribute("data-lb-register");
       var value = Math.round(Number(box.getAttribute("data-value")) || 0);
       var detail = clipChars(box.getAttribute("data-detail") || "", 40);
-      var nick = clipChars((input && input.value ? input.value : "").trim(), 20) || defaultNick();
+      var rawNick = input && input.value ? String(input.value) : "";
+      var trimmedNick = clipChars(rawNick.trim(), 20);
+      if (!trimmedNick && rawNick.length > 0) {
+        if (status) status.textContent = BLANK_NICK_MSG;
+        btn.disabled = true;
+        if (input) input.focus();
+        return;
+      }
+      var nick = trimmedNick || defaultNick();
       if (!isCleanNick(nick)) {
         if (status) status.textContent = BAD_NICK_MSG;
         btn.disabled = false;
@@ -247,7 +290,7 @@
       try { localStorage.setItem("pg_nick", nick); } catch (e) {}
       if (input) input.value = nick;
       btn.disabled = true;
-      if (status) status.textContent = "등록 중…";
+      if (status) status.textContent = (trimmedNick ? "" : "닉네임을 비워 두어 기본 닉네임(" + nick + ")으로 등록합니다. ") + "등록 중…";
       save(testId, value, detail, nick).then(function () {
         box.setAttribute("data-manual", "1");
         btn.disabled = true;
@@ -257,8 +300,19 @@
       }).catch(function (e) {
         console.warn("PGLeaderboard submit failed", e);
         btn.disabled = false;
-        if (status) status.textContent = "등록 실패 · 잠시 후 다시 시도해 주세요.";
+        if (status) status.textContent = failText(false, e);
       });
+    });
+    if (input && btn) input.addEventListener("input", function () {
+      if (box.getAttribute("data-manual") === "1") return;
+      var raw = input.value || "";
+      if (raw.length > 0 && !raw.trim()) {
+        btn.disabled = true;
+        if (status) status.textContent = BLANK_NICK_MSG;
+      } else {
+        btn.disabled = false;
+        if (status && status.textContent === BLANK_NICK_MSG) status.textContent = "";
+      }
     });
   }
 
@@ -292,7 +346,7 @@
       return load(testId);
     }).catch(function (e) {
       console.warn("PGLeaderboard auto submit failed", e);
-      if (status) status.textContent = "자동 등록 실패 · 닉네임으로 다시 등록해 주세요.";
+      if (status) status.textContent = failText(true, e);
       if (!stores[testId]) load(testId);
     });
   }
@@ -320,11 +374,27 @@
       (function (barEl) {
         var inp = barEl.querySelector(".nick-input"), btn = barEl.querySelector(".nick-save"), st = barEl.querySelector(".lb-status");
         btn.addEventListener("click", function () {
-          var nick = clipChars((inp.value || "").trim(), 20) || defaultNick();
-          if (!isCleanNick(nick)) { st.textContent = BAD_NICK_MSG; return; }
+          var raw = inp.value || "";
+          var nick = clipChars(raw.trim(), 20);
+          if (!nick) {
+            st.textContent = raw.length ? BLANK_NICK_MSG : "닉네임을 입력해 주세요. 입력하지 않으면 기본 닉네임(플레이어 #XXXX)으로 등록됩니다.";
+            inp.focus();
+            return;
+          }
+          if (!isCleanNick(nick)) { st.textContent = BAD_NICK_MSG; inp.focus(); return; }
           try { localStorage.setItem("pg_nick", nick); } catch (e) {}
           syncNickInputs(nick);
           st.textContent = "닉네임이 저장되었습니다.";
+        });
+        inp.addEventListener("input", function () {
+          var v = inp.value || "";
+          if (v.length > 0 && !v.trim()) {
+            btn.disabled = true;
+            st.textContent = BLANK_NICK_MSG;
+          } else {
+            btn.disabled = false;
+            if (st.textContent === BLANK_NICK_MSG) st.textContent = "";
+          }
         });
       })(bar);
     }

@@ -1,9 +1,9 @@
 # 팔레트 : PLAYGROUND — Interactive Test Studio
 
-성향·판단·반응속도·색채 민감도·어휘력·회복 탄력성·논리·맞춤법·사자성어·세계 지리를 실제로 측정하는 정적 인터랙티브 테스트 웹앱.
+성향·판단·반응속도·색채 민감도·어휘력·회복 탄력성·논리·맞춤법·사자성어·세계 지리·자동차 브랜드 100종을 실제로 측정하는 정적 인터랙티브 테스트 웹앱.
 정적 웹 앱. 테스트 응답은 클라이언트에서 처리되며, 상위 10명 기록은 Firestore `playground_records/{test}/scores`에 저장됩니다.
 
-## 테스트 10종
+## 테스트 11종
 | No. | 경로 | 모듈 | 엔진 | 원고 |
 |---|---|---|---|---|
 | 01 | `/archetype` | 집중 아키타입 테스트 (12문항·3축 E/B/R·8유형) | `js/axis-quiz.js` | 3팀장(오리) `focus_archetype` |
@@ -16,23 +16,25 @@
 | 08 | `/spelling` | 한국어 맞춤법·띄어쓰기 실전 테스트 (15문항·C~S+) | `js/text-quiz.js` | 1팀장(아사) `korean-spelling` |
 | 09 | `/idioms` | 사자성어·한자성어 감각 테스트 (15문항·C~S+) | `js/text-quiz.js` | 1팀장(아사) `korean-idioms` |
 | 10 | `/geography` | 세계 지리·수도·국기 상식 퀴즈 (15문항·수도5·국기5·세계지리5·C~S+) | `js/text-quiz.js` | 1팀장(아사) `world-geography` |
+| 11 | `/car-brands` | 자동차 브랜드 100종 맞추기 (100문항·인라인 SVG 89+로컬 PNG/JPG 11·C~S+) | `js/text-quiz.js` | 1팀장(아사) `car_brands_100` |
 
 ## 구조
 ```
-index.html            홈 (히어로·테스트 카드 10종·제작 원칙·다크 밴드·CTA)
+index.html            홈 (히어로·테스트 카드 11종·제작 원칙·다크 밴드·CTA)
 archetype/ decision/ reaction/ color/ vocab/      기존 테스트 페이지
 resilience/ logic/ spelling/ idioms/ geography/   신규 5종 테스트 페이지 (소개·원리·FAQ·관련 테스트 포함)
+car-brands/             NO.11 자동차 브랜드 100종 페이지 + logos/ (중립 파일명 로컬 로고 11종)
 about/ privacy/ contact/                          서비스 페이지
 css/styles.css        전체 디자인 시스템 (반응형 390~1440)
 js/leaderboard.js     항목별 상위 10명 기록 보드 (Firestore playground_records) + 공개 닉네임 설정·비속어 검열
 js/app.js             공통 UI (모바일 내비, 스크롤 리빌, 토스트, 복사/공유)
 js/axis-quiz.js       3축 다수결 엔진 + SVG 레이더 차트 (3팀장 원고 JSON 직접 소비: 집중·의사결정·회복 탄력성)
-js/text-quiz.js       4지선다 텍스트 퀴즈 공용 엔진 (논리·맞춤법·사자성어·세계 지리, 문항별 해설·등급·Top 10 자동 등록)
+js/text-quiz.js       4지선다 텍스트 퀴즈 공용 엔진 (논리·맞춤법·사자성어·세계 지리·자동차 브랜드, 로고 박스(SVG/IMG)·문항별 해설·등급·Top 10 자동 등록)
 js/quiz.js            4유형 단일축 엔진 (확장 대비)
 js/reaction.js / color.js / vocab.js   기존 능력 측정 게임 3종
 data/archetype-brief.js  3팀장 원고 2종 (focus_archetype, decision_archetype)
 data/resilience-brief.js 3팀장 원고 (stress_resilience)
-data/logic.js / spelling.js / idioms.js / geography.js  신규 텍스트 퀴즈 4종 데이터
+data/logic.js / spelling.js / idioms.js / geography.js / car-brands.js  텍스트 퀴즈 5종 데이터
 data/vocab.js / vocab3.js 3팀장 어휘 15문항 + C~S+ 등급표
 data/i18n-{en,ja,zh-CN,es,fr}.js  6개 언어 런타임 번역 맵
 sitemap.xml robots.txt og.png favicon.svg vercel.json

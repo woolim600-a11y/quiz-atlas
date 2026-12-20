@@ -37,6 +37,7 @@
   var MSG_ANSWER = "정답:";
   var MSG_MY = "내 답:";
   var MSG_COPIED = "결과가 복사되었습니다";
+  var MSG_LOGO_ALT = "자동차 브랜드 엠블럼";
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -69,7 +70,13 @@
       return '<button class="q-option' + sel + '" data-i="' + i + '"><span class="opt-key">' + keys[i] + '</span><span>' + esc(o) + '</span></button>';
     }).join("");
     var flag = q.flagEmoji ? '<div class="q-flag" aria-hidden="true">' + q.flagEmoji + '</div>' : '';
-    root.innerHTML = shell('<div class="q-stage"><div class="q-num">Q' + (qi + 1) + ' · ' + esc(q.tag) + '</div>' + flag +
+    var logo = '';
+    if (q.logoSvg) {
+      logo = '<div class="q-logo' + (q.logoDark ? ' is-dark' : '') + '" role="img" aria-label="' + MSG_LOGO_ALT + '">' + q.logoSvg + '</div>';
+    } else if (q.logoUrl) {
+      logo = '<div class="q-logo' + (q.logoDark ? ' is-dark' : '') + '"><img src="' + esc(q.logoUrl) + '" alt="' + MSG_LOGO_ALT + '" loading="lazy" decoding="async"></div>';
+    }
+    root.innerHTML = shell('<div class="q-stage"><div class="q-num">Q' + (qi + 1) + ' · ' + esc(q.tag) + '</div>' + flag + logo +
       '<div class="q-text">' + esc(q.prompt) + '</div><div class="q-options">' + opts + '</div>' +
       '<div class="q-nav"><button class="link-btn" id="tqBack"' + (qi === 0 ? ' disabled style="opacity:.35"' : '') + '>' + MSG_PREV + '</button><span>' + (qi === total - 1 ? MSG_LAST : MSG_NEXT) + '</span></div></div>');
     root.querySelectorAll(".q-option").forEach(function (b) {

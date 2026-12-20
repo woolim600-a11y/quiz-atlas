@@ -130,7 +130,7 @@
     mo.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
   var sc = document.createElement("script");
-  sc.src = "/data/i18n-" + lang + ".js?v=2";
+  sc.src = "/data/i18n-" + lang + ".js?v=3";
   sc.onload = function () { map = window.PG_I18N_MAP || {}; boot(); };
   sc.onerror = function () {};
   document.head.appendChild(sc);

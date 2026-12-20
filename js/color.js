@@ -109,7 +109,6 @@
       '<div class="score-ring"><div class="ring" style="--p:' + Math.min(100, Math.round(reached / 50 * 100)) + '"><div class="ring-in"><div><strong>' + score + '</strong><span style="display:block;color:var(--muted);font-size:11px;margin-top:2px">총점</span></div></div></div>' +
         '<div class="score-facts"><div><span>도달 레벨</span><b>Lv.' + reached + '</b></div><div><span>최고 도달 레벨</span><b>Lv.' + best + '</b></div><div><span>등급</span><b>' + g.label + ' (' + g.pct + ')</b></div><div><span>구분한 타일 수</span><b>' + reached + '개</b></div></div></div>' +
       '<div class="result-body"><p>' + g.desc + ' 이 테스트는 색조(Hue)와 밝기(Lightness)를 레벨에 따라 점점 미세하게 조정해 다른 타일을 찾아내는 방식입니다. 모니터의 색 재현력과 주변 조명, 밝기 설정에 따라 결과가 달라질 수 있습니다.</p></div>' +
-      '<div class="result-col" style="margin-top:6px"><h4>↻ 색 감각을 키우는 루틴</h4><ul><li>화면 밝기를 주변 조명에 맞춰 흐릿하게 보이지 않게 조정하기</li><li>하루 2~3회, 5분 정도만 집중해서 도전하기</li><li>색을 볼 때 전체보다 가장자리 시야로 비교해 보기</li></ul></div>' +
       '<div class="result-actions"><button class="btn btn-primary btn-sm" id="ctRetry">다시 도전하기</button><button class="btn btn-ghost btn-sm" id="ctCopy">결과 복사</button></div>' +
       '<p style="font-size:12.5px;color:var(--muted);margin-top:16px">※ 본 테스트는 재미와 자기 관찰용이며, 의학적 색각 이상 검사가 아닙니다.</p></div>';
     document.getElementById("ctRetry").addEventListener("click", start);
