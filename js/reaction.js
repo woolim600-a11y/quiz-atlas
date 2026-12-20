@@ -9,14 +9,14 @@
   try { best = parseInt(localStorage.getItem("qa_rt_best") || "0", 10) || 0; } catch (e) {}
 
   function grade(avg) {
-    if (avg < 180) return { label: "번개 반사", pct: "상위 1%", desc: "시각 자극을 거의 본능적으로 처리합니다. 최상위권 반응 속도입니다." };
-    if (avg < 200) return { label: "매의 눈", pct: "상위 3%", desc: "뛰어난 동체시력과 집중력입니다. 게임·운전에서 유리한 반응입니다." };
-    if (avg < 220) return { label: "선수급", pct: "상위 8%", desc: "평균보다 확실히 빠릅니다. 꾸준한 집중력이 돋보입니다." };
-    if (avg < 245) return { label: "우수", pct: "상위 20%", desc: "빠른 편에 속합니다. 손끝의 감각이 좋은 편입니다." };
-    if (avg < 270) return { label: "평균 이상", pct: "상위 40%", desc: "일반 성인의 평균(약 250~280ms)을 웃도는 반응입니다." };
-    if (avg < 300) return { label: "안정", pct: "상위 60%", desc: "보통 수준의 반응 속도입니다. 충분히 연습하면 더 빨라집니다." };
-    if (avg < 350) return { label: "여유", pct: "상위 80%", desc: "다소 느린 편입니다. 피로나 집중력의 영향일 수 있습니다." };
-    return { label: "느긋", pct: "하위 20%", desc: "신중한 반응 속도입니다. 컨디션이 좋을 때 다시 측정해 보세요." };
+    if (avg < 165) return { label: "번개 반사", pct: "상위 0.5%", desc: "시각 자극을 거의 본능적으로 처리합니다. 최상위권 반응 속도입니다." };
+    if (avg < 190) return { label: "매의 눈", pct: "상위 2%", desc: "뛰어난 동체시력과 집중력입니다. 게임·운전에서 유리한 반응입니다." };
+    if (avg < 220) return { label: "선수급", pct: "상위 5%", desc: "평균보다 확실히 빠릅니다. 꾸준한 집중력이 돋보입니다." };
+    if (avg < 250) return { label: "우수", pct: "상위 15%", desc: "빠른 편에 속합니다. 손끝의 감각이 좋은 편입니다." };
+    if (avg < 280) return { label: "평균 이상", pct: "상위 35%", desc: "일반 성인의 평균(약 250~280ms)을 웃도는 반응입니다." };
+    if (avg < 310) return { label: "안정", pct: "상위 55%", desc: "보통 수준의 반응 속도입니다. 충분히 연습하면 더 빨라집니다." };
+    if (avg < 350) return { label: "여유", pct: "상위 75%", desc: "다소 느린 편입니다. 피로나 집중력의 영향일 수 있습니다." };
+    return { label: "느긋", pct: "하위 25%", desc: "신중한 반응 속도입니다. 컨디션이 좋을 때 다시 측정해 보세요." };
   }
 
   function shell() {
@@ -95,7 +95,7 @@
   function arm() {
     state = "waiting"; pad("waiting");
     inner('<div><h3>기다려 주세요…</h3><p>초록색으로 바뀌면 바로 누르세요 (' + (trial + 1) + '/' + TRIALS + ')</p></div>');
-    var delay = 1100 + Math.random() * 2600;
+    var delay = 1400 + Math.random() * 3400;
     timer = setTimeout(function () {
       state = "ready"; pad("ready"); greenAt = performance.now();
       inner('<div><h3 style="color:#eaf5ee">지금!</h3><p style="color:#cfe4d8">화면을 클릭하세요</p></div>');
@@ -116,7 +116,7 @@
       '<div class="result-kicker">REACTION RESULT</div>' +
       '<h2 class="result-type">평균 반응 속도 <span>' + avg + 'ms</span></h2>' +
       '<p class="result-tagline">' + g.label + ' · ' + g.pct + '</p>' +
-      '<div class="score-ring"><div class="ring" style="--p:' + Math.min(100, Math.max(8, Math.round((400 - avg) / 2.4))) + '"><div class="ring-in"><div><strong>' + avg + '</strong><span style="display:block;color:var(--muted);font-size:11px;margin-top:2px">ms 평균</span></div></div></div>' +
+      '<div class="score-ring"><div class="ring" style="--p:' + Math.min(100, Math.max(8, Math.round((450 - avg) / 2.85))) + '"><div class="ring-in"><div><strong>' + avg + '</strong><span style="display:block;color:var(--muted);font-size:11px;margin-top:2px">ms 평균</span></div></div></div>' +
         '<div class="score-facts">' +
           '<div><span>최고 기록</span><b>' + min + 'ms</b></div>' +
           '<div><span>가장 느린 기록</span><b>' + max + 'ms</b></div>' +

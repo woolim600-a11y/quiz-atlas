@@ -3,26 +3,26 @@
   "use strict";
   var root = document.getElementById("ctApp");
   if (!root) return;
+  var MAX_LEVEL = 50;
   var level = 1, lives = 3, score = 0, best = 0, playing = false, lock = false;
   try { best = parseInt(localStorage.getItem("qa_color_best") || "0", 10) || 0; } catch (e) {}
 
   function gridSize(lv) {
-    // 2x2 → 8x8 slowly
-    var sizes = [2, 2, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8];
+    // 2x2 → 10x10 over 50 levels
+    var sizes = [2,2,2,3,3,3,4,4,4,4,5,5,5,5,5,6,6,6,6,6,6,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,9,9,9,9,9,9,9,9,9,9,10,10,10,10];
     return sizes[Math.min(lv - 1, sizes.length - 1)];
   }
   function delta(lv) {
-    // perceptual distance in HSL-ish units; shrinks with level
-    return Math.max(1.6, 26 / Math.pow(1.16, lv - 1));
+    // perceptual distance; shrinks sharply with level (max Lv.50)
+    return Math.max(0.3, 26 / Math.pow(1.145, lv - 1));
   }
   function grade(lv) {
-    if (lv >= 16) return { label: "색채의 지배자", pct: "상위 0.5%", desc: "미세한 색차를 놀라울 정도로 정확하게 구분합니다. 색을 다루는 일에 천부적 재능이 있습니다." };
-    if (lv >= 13) return { label: "색의 감정가", pct: "상위 2%", desc: "극도로 미세한 색조 차이까지 잡아냅니다. 디자이너·아티스트급 색감입니다." };
-    if (lv >= 10) return { label: "컬러 마스터", pct: "상위 8%", desc: "매우 뛰어난 색채 민감도입니다. 색의 온도 차이를 정밀하게 느낍니다." };
-    if (lv >= 7) return { label: "예민한 눈", pct: "상위 20%", desc: "평균보다 높은 색채 민감도를 가지고 있습니다. 색 보정에 유리한 눈입니다." };
-    if (lv >= 5) return { label: "안정적 시각", pct: "상위 45%", desc: "일반적인 색채 구분 능력입니다. 조명과 화면 밝기를 바꾸면 더 정확해집니다." };
-    if (lv >= 3) return { label: "실용 시각", pct: "상위 70%", desc: "일상에서 색을 구분하는 데는 충분합니다. 미세한 차이는 집중해서 비교해 보세요." };
-    return { label: "입문 단계", pct: "하위 30%", desc: "색차 구분이 조금 어렵습니다. 화면 밝기와 주변 조명을 먼저 조정해 보세요." };
+    if (lv >= 45) return { label: "S+ · 색채의 지배자", pct: "상위 0.5%", desc: "미세한 색차를 놀라울 정도로 정확하게 구분합니다. 색을 다루는 일에 천부적 재능이 있습니다." };
+    if (lv >= 35) return { label: "S · 색의 감정가", pct: "상위 2%", desc: "극도로 미세한 색조 차이까지 잡아냅니다. 디자이너·아티스트급 색감입니다." };
+    if (lv >= 25) return { label: "A · 컬러 마스터", pct: "상위 8%", desc: "매우 뛰어난 색채 민감도입니다. 색의 온도 차이를 정밀하게 느낍니다." };
+    if (lv >= 15) return { label: "B · 예민한 눈", pct: "상위 20%", desc: "평균보다 높은 색채 민감도를 가지고 있습니다. 색 보정에 유리한 눈입니다." };
+    if (lv >= 8) return { label: "C · 안정적 시각", pct: "상위 45%", desc: "일반적인 색채 구분 능력입니다. 조명과 화면 밝기를 바꾸면 더 정확해집니다." };
+    return { label: "D · 입문 단계", pct: "하위 40%", desc: "색차 구분이 조금 어렵습니다. 화면 밝기와 주변 조명을 먼저 조정해 보세요." };
   }
 
   function hsl(h, s, l) { return "hsl(" + h + "," + s + "%," + l + "%)"; }
@@ -87,14 +87,14 @@
       '<div class="result-kicker">COLOR SENSITIVITY</div>' +
       '<h2 class="result-type">도달 레벨 <span>Lv.' + reached + '</span></h2>' +
       '<p class="result-tagline">' + g.label + ' · ' + g.pct + '</p>' +
-      '<div class="score-ring"><div class="ring" style="--p:' + Math.min(100, Math.round(reached / 17 * 100)) + '"><div class="ring-in"><div><strong>' + score + '</strong><span style="display:block;color:var(--muted);font-size:11px;margin-top:2px">총점</span></div></div></div>' +
+      '<div class="score-ring"><div class="ring" style="--p:' + Math.min(100, Math.round(reached / MAX_LEVEL * 100)) + '"><div class="ring-in"><div><strong>' + score + '</strong><span style="display:block;color:var(--muted);font-size:11px;margin-top:2px">총점</span></div></div></div>' +
         '<div class="score-facts"><div><span>도달 레벨</span><b>Lv.' + reached + '</b></div><div><span>최고 도달 레벨</span><b>Lv.' + best + '</b></div><div><span>등급</span><b>' + g.label + ' (' + g.pct + ')</b></div><div><span>구분한 타일 수</span><b>' + (reached - 1) + '개</b></div></div></div>' +
       '<div class="result-body"><p>' + g.desc + ' 이 테스트는 색조(Hue)와 밝기(Lightness)를 레벨에 따라 점점 미세하게 조정해 다른 타일을 찾아내는 방식입니다. 모니터의 색 재현력과 주변 조명, 밝기 설정에 따라 결과가 달라질 수 있습니다.</p></div>' +
       '<div class="result-col" style="margin-top:6px"><h4>↻ 색 감각을 키우는 루틴</h4><ul><li>화면 밝기를 주변 조명에 맞춰 흐릿하게 보이지 않게 조정하기</li><li>하루 2~3회, 5분 정도만 집중해서 도전하기</li><li>색을 볼 때 전체보다 가장자리 시야로 비교해 보기</li></ul></div>' +
       '<div class="result-actions"><button class="btn btn-primary btn-sm" id="ctRetry">다시 도전하기</button><button class="btn btn-ghost btn-sm" id="ctCopy">결과 복사</button></div>' +
       '<p style="font-size:12.5px;color:var(--muted);margin-top:16px">※ 본 테스트는 재미와 자기 관찰용이며, 의학적 색각 이상 검사가 아닙니다.</p></div>';
     document.getElementById("ctRetry").addEventListener("click", start);
-    if (window.PGLeaderboard) window.PGLeaderboard.attach(root, "color", reached * 100000 + score, g.label);
+    if (window.PGLeaderboard) window.PGLeaderboard.attach(root, "color", reached, g.label + " · " + score);
     document.getElementById("ctCopy").addEventListener("click", function () {
       window.QACopy("[색채 민감도 테스트] 도달 Lv." + reached + " (" + g.label + ", " + g.pct + ") · 총점 " + score + " · 최고 Lv." + best, "결과가 복사되었습니다");
     });
@@ -105,7 +105,7 @@
       '<div class="result-kicker">COLOR SENSITIVITY TEST</div>' +
       '<h2 style="margin:12px 0 14px">색채 민감도 테스트</h2>' +
       '<p class="lead" style="max-width:480px;margin:0 auto 24px">비슷한 색 타일 사이에서 미묘하게 다른 하나를 찾아내세요. 레벨이 올라갈수록 차이는 점점 미세해지고, 3번 틀리면 종료됩니다.</p>' +
-      '<div class="quiz-badges" style="justify-content:center"><span class="badge">2×2 → 8×8 그리드</span><span class="badge">♥ 3번 기회</span><span class="badge gold">최고 레벨 Lv.' + best + '</span></div>' +
+      '<div class="quiz-badges" style="justify-content:center"><span class="badge">2×2 → 10×10 그리드</span><span class="badge">♥ 3번 기회</span><span class="badge">최대 Lv.50</span><span class="badge gold">최고 레벨 Lv.' + best + '</span></div>' +
       '<button class="btn btn-primary" id="ctStart" style="margin-top:24px">테스트 시작하기 →</button></div>';
     document.getElementById("ctStart").addEventListener("click", function () { start(); });
   }

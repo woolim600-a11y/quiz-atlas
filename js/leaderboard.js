@@ -20,7 +20,7 @@
   }
   var CFG = {
     reaction: { field: "value", dir: "asc", fmt: function (it) { return Number(it.value) + "ms"; } },
-    color: { field: "value", dir: "desc", fmt: function (it) { var v = Number(it.value) || 0; return "Lv." + Math.floor(v / 100000) + " · " + (v % 100000) + " <span class=\"lb-unit\" data-lb-unit=\"pt\">점</span>"; } },
+    color: { field: "value", dir: "desc", fmt: function (it) { return "Lv." + Number(it.value); } },
     vocab: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 15"; } },
     archetype: { field: "createdAt", dir: "desc", fmt: function (it) { return fmtDate(it.createdAt); } },
     decision: { field: "createdAt", dir: "desc", fmt: function (it) { return fmtDate(it.createdAt); } }
