@@ -1,4 +1,5 @@
-/* 팔레트 : PLAYGROUND — Top 10 Leaderboard (Firestore: playground_records/{test}/scores) */
+/* 팔레트 : PLAYGROUND — Top 10 Leaderboard (Firestore: playground_records/{test}/scores)
+ * 결과 화면이 열리면 완주 기록을 자동 등록하고, 상위 10명 보드를 즉시 갱신한다. */
 (function () {
   "use strict";
   var FIREBASE_CONFIG = {
@@ -9,7 +10,6 @@
     messagingSenderId: "962177254631",
     appId: "1:962177254631:web:300486c8f0617a5f67ce42"
   };
-  var TESTS = ["reaction", "color", "vocab", "archetype", "decision"];
   var DEFAULT_NICK = "익명의 도전자";
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
   function fmtDate(ts) {
@@ -18,6 +18,11 @@
     if (isNaN(d.getTime())) return "—";
     return pad2(d.getMonth() + 1) + "." + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
   }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
   var CFG = {
     reaction: { field: "value", dir: "asc", fmt: function (it) { return Number(it.value) + "ms"; } },
     color: { field: "value", dir: "desc", fmt: function (it) { return "Lv." + Number(it.value); } },
@@ -25,10 +30,14 @@
     archetype: { field: "createdAt", dir: "desc", fmt: function (it) { return fmtDate(it.createdAt); } },
     decision: { field: "createdAt", dir: "desc", fmt: function (it) { return fmtDate(it.createdAt); } }
   };
-  function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
-      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
-    });
+  function defaultNick() {
+    var n = null;
+    try { n = localStorage.getItem("pg_anon_nick"); } catch (e) {}
+    if (!n) {
+      n = "플레이어 #" + String(1000 + Math.floor(Math.random() * 9000));
+      try { localStorage.setItem("pg_anon_nick", n); } catch (e) {}
+    }
+    return n;
   }
   var db = null, fs = null;
   var ready = Promise.all([
@@ -66,9 +75,7 @@
 
   function load(testId) {
     if (!CFG[testId]) return Promise.resolve([]);
-    if (!stores[testId] || stores[testId].loading) {
-      if (!stores[testId]) { stores[testId] = { loading: true, error: false, rows: [] }; render(testId); }
-    }
+    if (!stores[testId]) { stores[testId] = { loading: true, error: false, rows: [] }; render(testId); }
     return ready.then(function (ok) {
       if (!ok || !db) throw new Error("no-db");
       var cfg = CFG[testId];
@@ -95,76 +102,87 @@
     });
   }
 
-  function bind(scope) {
-    var els = (scope || document).querySelectorAll("[data-lb-register]");
-    for (var i = 0; i < els.length; i++) {
-      (function (box) {
-        if (box.getAttribute("data-bound") === "1") return;
-        box.setAttribute("data-bound", "1");
-        var btn = box.querySelector(".lb-submit");
-        var input = box.querySelector(".lb-nick");
-        var status = box.querySelector(".lb-status");
-        if (!btn) return;
-        btn.addEventListener("click", function () {
-          if (box.getAttribute("data-done") === "1") return;
-          var testId = box.getAttribute("data-lb-register");
-          var value = Math.round(Number(box.getAttribute("data-value")) || 0);
-          var detail = String(box.getAttribute("data-detail") || "").slice(0, 40);
-          var nick = (input && input.value ? input.value : "").trim().slice(0, 20) || DEFAULT_NICK;
-          try { localStorage.setItem("pg_nick", nick); } catch (e) {}
-          if (input) input.value = nick;
-          btn.disabled = true;
-          if (status) status.textContent = "등록 중…";
-          ready.then(function (ok) {
-            if (!ok || !db) throw new Error("no-db");
-            return fs.addDoc(fs.collection(db, "playground_records", testId, "scores"), {
-              nick: nick,
-              value: value,
-              detail: detail,
-              createdAt: Date.now()
-            });
-          }).then(function () {
-            box.setAttribute("data-done", "1");
-            btn.disabled = true;
-            btn.textContent = "등록 완료 ✓";
-            if (status) status.textContent = "기록이 등록되었습니다!";
-            return load(testId);
-          }).catch(function (e) {
-            console.warn("PGLeaderboard submit failed", e);
-            btn.disabled = false;
-            if (status) status.textContent = "등록 실패 · 잠시 후 다시 시도해 주세요.";
-          });
-        });
-      })(els[i]);
-    }
+  function save(testId, value, detail, nick) {
+    return ready.then(function (ok) {
+      if (!ok || !db) throw new Error("no-db");
+      return fs.addDoc(fs.collection(db, "playground_records", testId, "scores"), {
+        nick: String(nick).slice(0, 20) || DEFAULT_NICK,
+        value: Math.round(Number(value) || 0),
+        detail: String(detail || "").slice(0, 40),
+        createdAt: Date.now()
+      });
+    });
   }
 
+  function bindRegister(box) {
+    if (box.getAttribute("data-bound") === "1") return;
+    box.setAttribute("data-bound", "1");
+    var btn = box.querySelector(".lb-submit");
+    var input = box.querySelector(".lb-nick");
+    var status = box.querySelector(".lb-status");
+    if (btn) btn.addEventListener("click", function () {
+      var testId = box.getAttribute("data-lb-register");
+      var value = Math.round(Number(box.getAttribute("data-value")) || 0);
+      var detail = String(box.getAttribute("data-detail") || "").slice(0, 40);
+      var nick = (input && input.value ? input.value : "").trim().slice(0, 20) || defaultNick();
+      try { localStorage.setItem("pg_nick", nick); } catch (e) {}
+      if (input) input.value = nick;
+      btn.disabled = true;
+      if (status) status.textContent = "등록 중…";
+      save(testId, value, detail, nick).then(function () {
+        box.setAttribute("data-manual", "1");
+        btn.disabled = true;
+        btn.textContent = "등록 완료 ✓";
+        if (status) status.textContent = "기록이 등록되었습니다!";
+        return load(testId);
+      }).catch(function (e) {
+        console.warn("PGLeaderboard submit failed", e);
+        btn.disabled = false;
+        if (status) status.textContent = "등록 실패 · 잠시 후 다시 시도해 주세요.";
+      });
+    });
+  }
+
+  /* 결과 화면에 보드+닉네임 폼을 붙이고, 완주 기록을 자동 등록한다. */
   function attach(root, testId, value, detail) {
     if (!root) return;
     var d = String(detail == null ? "" : detail).slice(0, 40);
     var saved = "";
     try { saved = localStorage.getItem("pg_nick") || ""; } catch (e) {}
+    var autoNick = saved || defaultNick();
     var wrap = document.createElement("div");
     wrap.className = "lb-wrap";
     wrap.innerHTML = '<div class="lb-register" data-lb-register="' + testId + '" data-value="' + Math.round(Number(value) || 0) + '" data-detail="' + esc(d) + '">' +
-      '<h4>🏆 상위 10명 기록에 등록하기</h4>' +
-      '<p class="lb-register-desc">닉네임을 남기면 모든 방문자가 보는 기록 보드에 순위가 올라갑니다.</p>' +
-      '<div class="lb-form"><input class="lb-nick" type="text" maxlength="20" value="' + esc(saved) + '" placeholder="닉네임 (미입력 시 익명의 도전자)" aria-label="닉네임"><button class="btn btn-primary btn-sm lb-submit" type="button">기록 등록</button></div>' +
+      '<h4>🏆 상위 10명 기록에 자동 등록</h4>' +
+      '<p class="lb-register-desc">완주한 기록이 다른 방문자도 볼 수 있는 기록 보드에 자동으로 등록됩니다. 닉네임을 바꿔 다시 등록할 수도 있습니다.</p>' +
+      '<div class="lb-form"><input class="lb-nick" type="text" maxlength="20" value="' + esc(autoNick) + '" placeholder="닉네임 (미입력 시 익명의 도전자)" aria-label="닉네임"><button class="btn btn-primary btn-sm lb-submit" type="button">닉네임으로 다시 등록</button></div>' +
       '<p class="lb-status" role="status"></p></div>' +
       '<div class="lb-board" data-lb-test="' + testId + '"></div>';
     root.appendChild(wrap);
-    bind(wrap);
-    if (!stores[testId] || (stores[testId] && stores[testId].error)) load(testId); else render(testId);
+    bindRegister(wrap);
+    var box = wrap.querySelector(".lb-register");
+    var status = wrap.querySelector(".lb-status");
+    if (status) status.textContent = "자동 등록 중…";
+    save(testId, value, d, autoNick).then(function () {
+      box.setAttribute("data-auto", "1");
+      if (status) status.textContent = "기록이 자동 등록되었습니다!";
+      return load(testId);
+    }).catch(function (e) {
+      console.warn("PGLeaderboard auto submit failed", e);
+      if (status) status.textContent = "자동 등록 실패 · 닉네임으로 다시 등록해 주세요.";
+      if (!stores[testId]) load(testId);
+    });
   }
 
-  window.PGLeaderboard = { attach: attach, bind: bind, load: load, render: render };
+  window.PGLeaderboard = { attach: attach, load: load, render: render, save: save };
 
   function init() {
-    bind(document);
+    var regs = document.querySelectorAll("[data-lb-register]");
+    for (var i = 0; i < regs.length; i++) bindRegister(regs[i]);
     var boards = document.querySelectorAll("[data-lb-test]");
     var seen = {};
-    for (var i = 0; i < boards.length; i++) {
-      var t = boards[i].getAttribute("data-lb-test");
+    for (var j = 0; j < boards.length; j++) {
+      var t = boards[j].getAttribute("data-lb-test");
       if (t && CFG[t] && !seen[t]) { seen[t] = 1; load(t); }
     }
   }
