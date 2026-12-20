@@ -1,4 +1,4 @@
-/* QUIZ ATLAS — Reaction Time Test (5 trials, ms precision, percentile grade) */
+/* 팔레트 : PLAYGROUND — Reaction Time Test (5 trials, ms precision, percentile grade) */
 (function () {
   "use strict";
   var root = document.getElementById("rtApp");

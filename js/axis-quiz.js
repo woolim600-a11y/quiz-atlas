@@ -1,4 +1,4 @@
-/* QUIZ ATLAS — binary-axis majority quiz engine (12 questions · 2 options · 3 axes · 8 result types)
+/* 팔레트 : PLAYGROUND — binary-axis majority quiz engine (12 questions · 2 options · 3 axes · 8 result types)
    Data shape: 3팀장(오리) 원고 JSON (focus_archetype / decision_archetype) */
 (function () {
   "use strict";

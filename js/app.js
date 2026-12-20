@@ -1,4 +1,4 @@
-/* QUIZ ATLAS — shared UI helpers */
+/* 팔레트 : PLAYGROUND — shared UI helpers */
 (function () {
   "use strict";
   var navToggle = document.querySelector(".nav-toggle");

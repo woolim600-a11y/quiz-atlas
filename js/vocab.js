@@ -1,4 +1,4 @@
-/* QUIZ ATLAS — Korean Vocabulary Test (15 questions, review, estimated vocabulary) */
+/* 팔레트 : PLAYGROUND — Korean Vocabulary Test (15 questions, review, estimated vocabulary) */
 (function () {
   "use strict";
   var root = document.getElementById("vocabApp");
@@ -20,7 +20,7 @@
     root.innerHTML = '<div class="q-stage" style="text-align:center;padding:22px 6px 8px">' +
       '<div class="result-kicker">KOREAN VOCABULARY</div>' +
       '<h2 style="margin:12px 0 14px">' + data.title + '</h2>' +
-      '<p class="lead" style="max-width:500px;margin:0 auto 24px">' + (data.subtitle || '') + ' 문항별 해설로 틀린 문제도 바로 복습할 수 있습니다.</p>' +
+      '<p class="lead" style="max-width:500px;margin:0 auto 24px">' + (data.subtitle || '') + '. 문항별 해설로 틀린 문제도 바로 복습할 수 있습니다.</p>' +
       '<div class="quiz-badges" style="justify-content:center"><span class="badge">15문항 · 4지선다</span><span class="badge">난이도 초급→고급</span><span class="badge gold">' + (best ? '최고 점수 ' + best + ' / 15' : '문항별 해설 제공') + '</span></div>' +
       '<button class="btn btn-primary" id="vStart" style="margin-top:26px">테스트 시작하기 →</button></div>';
     document.getElementById("vStart").addEventListener("click", function () { qi = 0; answers = []; renderQ(); });

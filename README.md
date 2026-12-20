@@ -1,4 +1,4 @@
-# QUIZ ATLAS — Interactive Test Studio
+# 팔레트 : PLAYGROUND — Interactive Test Studio
 
 성향·판단·반응속도·색채 민감도·어휘력을 실제로 측정하는 정적 인터랙티브 테스트 웹앱.
 소프트 오프화이트 + 딥 네이비 + 미스트 블루 + 웜 골드 에디토리얼 디자인, 100% 클라이언트 실행(서버·개인정보 없음).

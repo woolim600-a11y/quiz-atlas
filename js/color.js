@@ -1,4 +1,4 @@
-/* QUIZ ATLAS — Color Sensitivity Test: find the tile with a slightly different shade */
+/* 팔레트 : PLAYGROUND — Color Sensitivity Test: find the tile with a slightly different shade */
 (function () {
   "use strict";
   var root = document.getElementById("ctApp");

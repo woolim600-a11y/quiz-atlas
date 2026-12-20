@@ -1,4 +1,4 @@
-/* QUIZ ATLAS — personality quiz engine (supports 3~6 types, radar chart, result card) */
+/* 팔레트 : PLAYGROUND — personality quiz engine (supports 3~6 types, radar chart, result card) */
 (function () {
   "use strict";
   var esc = function (s) {
@@ -145,7 +145,7 @@
         var grid = root.querySelector(".result-chart-grid");
         if (grid && window.innerWidth < 640) grid.style.gridTemplateColumns = "1fr";
         document.getElementById("qaCopy").addEventListener("click", function () { window.QACopy(summary, "결과 요약이 복사되었습니다"); });
-        document.getElementById("qaShare").addEventListener("click", function () { window.QAShare(data.title + " | QUIZ ATLAS", summary, url); });
+        document.getElementById("qaShare").addEventListener("click", function () { window.QAShare(data.title + " | 팔레트 : PLAYGROUND", summary, url); });
         document.getElementById("qaRetry").addEventListener("click", function () { renderIntro(); root.scrollIntoView({ behavior: "smooth", block: "start" }); });
         try { localStorage.setItem("qa_last_" + data.id, JSON.stringify({ type: win, at: Date.now() })); } catch (e) {}
       }
