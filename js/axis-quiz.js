@@ -1,5 +1,5 @@
 /* 팔레트 : PLAYGROUND — binary-axis majority quiz engine (12 questions · 2 options · 3 axes · 8 result types)
-   Data shape: 3팀장(오리) 원고 JSON (focus_archetype / decision_archetype) */
+*/
 (function () {
   "use strict";
   var esc = function (s) {
@@ -45,7 +45,7 @@
       function pct() { return state.phase === "result" ? 100 : Math.round((state.idx / qs.length) * 100); }
       function shell(inner) {
         return '<div class="quiz-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct() + '" aria-label="진행률"><i style="width:' + pct() + '%"></i></div>' +
-          '<div class="quiz-step"><span>' + (state.phase === "result" ? "결과" : "문항 " + Math.min(state.idx + 1, qs.length) + " / " + qs.length) + '</span><span>' + pct() + '%</span></div>' + inner;
+          '<div class="quiz-step"><span>' + (state.phase === "result" ? "결과" : "문항 " + Math.min(state.idx + 1, qs.length) + " / " + qs.length) + '</span><span>완료율 ' + pct() + '%</span></div>' + inner;
       }
 
       function renderIntro() {

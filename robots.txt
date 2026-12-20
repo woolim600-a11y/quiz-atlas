@@ -1,3 +1,13 @@
 User-agent: *
 Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Yeti
+Allow: /
+
+User-agent: Daumoa
+Allow: /
+
 Sitemap: https://quiz-atlas-iota.vercel.app/sitemap.xml

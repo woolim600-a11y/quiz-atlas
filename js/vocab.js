@@ -12,7 +12,7 @@
   function shell(inner) {
     var pct = phase === "result" ? 100 : Math.round((qi / data.questions.length) * 100);
     return '<div class="quiz-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="진행률"><i style="width:' + pct + '%"></i></div>' +
-      '<div class="quiz-step"><span>' + (phase === "result" ? "결과" : "문항 " + Math.min(qi + 1, data.questions.length) + " / " + data.questions.length) + '</span><span>' + pct + '%</span></div>' + inner;
+      '<div class="quiz-step"><span>' + (phase === "result" ? "결과" : "문항 " + Math.min(qi + 1, data.questions.length) + " / " + data.questions.length) + '</span><span>완료율 ' + pct + '%</span></div>' + inner;
   }
 
   function intro() {
@@ -69,7 +69,7 @@
       '<h2 class="result-type">어휘 등급 <span>' + g.label + '</span></h2>' +
       '<p class="result-tagline">15문항 중 ' + correct + '문항 정답 · 정답률 ' + pctText + '%</p>' +
       '<div class="score-ring"><div class="ring" style="--p:' + pctText + '"><div class="ring-in"><div><strong>' + correct + '</strong><span style="display:block;color:var(--muted);font-size:11px;margin-top:2px">/ 15 정답</span></div></div></div>' +
-        '<div class="score-facts"><div><span>예상 어휘량</span><b>약 ' + estLow.toLocaleString() + ' ~ ' + estHigh.toLocaleString() + ' 단어</b></div>' + tiers + '<div><span>개인 최고 점수</span><b>' + best + ' / 15' + (isBest ? ' ✦ 신기록' : (bestLabel ? ' (' + bestLabel + ')' : '')) + '</b></div></div></div>' +
+        '<div class="score-facts"><div><span>예상 어휘량</span><b>' + estText + '</b></div>' + tiers + '<div><span>개인 최고 점수</span><b>' + best + ' / 15' + (isBest ? ' ✦ 신기록' : (bestLabel ? ' (' + bestLabel + ')' : '')) + '</b></div></div></div>' +
       '<div class="result-body"><p>' + g.text + ' 예상 어휘량은 정답률과 난이도 구간을 바탕으로 한 참고용 추정치입니다.</p></div>' +
       '<div class="result-col" style="margin-top:6px"><h4>↻ 문해력을 키우는 루틴</h4><ul><li>모르는 단어는 문장째 메모해 두고 하루 뒤 다시 확인하기</li><li>하루 10분, 뉴스 사설이나 짧은 산문을 소리 내어 읽기</li><li>한자 성어는 뜻풀이보다 유래 이야기와 함께 외우기</li></ul></div>' +
       '<div class="result-actions"><button class="btn btn-primary btn-sm" id="vRetry">다시 테스트하기</button><button class="btn btn-ghost btn-sm" id="vCopy">결과 복사</button><button class="btn btn-ghost btn-sm" id="vReviewToggle">문항별 해설 보기</button></div>' +

@@ -41,5 +41,17 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/asset-sense",
+      "destination": "/decision",
+      "permanent": true
+    },
+    {
+      "source": "/asset-sense/",
+      "destination": "/decision",
+      "permanent": true
+    }
   ]
 }
