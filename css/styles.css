@@ -225,6 +225,7 @@ section.block{padding:76px 0}
 .score-facts div{display:flex;justify-content:space-between;gap:24px;padding:10px 0;border-bottom:1px dashed var(--line);min-width:220px}
 .score-facts b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 .review-list{margin:22px 0 0;display:grid;gap:10px}
+.review-list[hidden]{display:none}
 .review-item{padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:#fbf9f4;font-size:14.5px}
 .review-item .ri-q{font-weight:600;color:var(--ink);margin-bottom:4px;white-space:pre-line}
 .review-item .ri-a{color:var(--ink-2)}

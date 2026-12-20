@@ -24,7 +24,20 @@
     return { label: "D · 입문 단계", pct: "하위 40%", desc: "색차 구분이 조금 어렵습니다. 화면 밝기와 주변 조명을 먼저 조정해 보세요." };
   }
 
-  function hsl(h, s, l) { return "hsl(" + h + "," + s + "%," + l + "%)"; }
+  function hslToRgb(h, s, l) {
+    h = ((h % 360) + 360) % 360;
+    s = Math.max(0, Math.min(100, s)) / 100;
+    l = Math.max(0, Math.min(100, l)) / 100;
+    var c = (1 - Math.abs(2 * l - 1)) * s;
+    var x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    var m = l - c / 2;
+    var r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; } else if (h < 120) { r = x; g = c; } else if (h < 180) { g = c; b = x; }
+    else if (h < 240) { g = x; b = c; } else if (h < 300) { r = x; b = c; } else { r = c; b = x; }
+    return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+  }
+  function rgbCss(c) { return "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")"; }
+  function maxChannelDiff(a, b) { return Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2])); }
 
   function hud() {
     var hearts = "";
@@ -41,13 +54,19 @@
     var baseL = 50 + Math.random() * 14;
     var target = Math.floor(Math.random() * n * n);
     var dir = Math.random() < 0.5 ? 1 : -1;
+    // 실제 8비트 sRGB로 변환한 뒤 정답 타일과 배경 타일의 최소 채널 차이(>=2)를 보장
+    var baseRgb = hslToRgb(baseH, baseS, baseL);
+    var targetRgb = baseRgb, shift = d, guard = 0;
+    while (guard < 90) {
+      targetRgb = hslToRgb(baseH + dir * shift * 1.8, baseS, baseL + dir * shift * 0.55);
+      if (maxChannelDiff(baseRgb, targetRgb) >= 2) break;
+      shift *= 1.12; guard++;
+    }
+    var baseColor = rgbCss(baseRgb), targetColor = rgbCss(targetRgb);
     var tiles = "";
     for (var i = 0; i < n * n; i++) {
       var isT = i === target;
-      var h = baseH + (isT ? dir * d * 1.8 : 0);
-      var l = baseL + (isT ? dir * d * 0.55 : 0);
-      var color = hsl(h.toFixed(1), baseS.toFixed(1), l.toFixed(1));
-      tiles += '<button class="ct-tile" data-t="' + (isT ? "1" : "0") + '" style="background:' + color + '" aria-label="색 타일 ' + (i + 1) + '"></button>';
+      tiles += '<button class="ct-tile" data-t="' + (isT ? "1" : "0") + '" style="background:' + (isT ? targetColor : baseColor) + '" aria-label="색 타일 ' + (i + 1) + '"></button>';
     }
     root.innerHTML = hud() + '<div class="ct-board" style="grid-template-columns:repeat(' + n + ',1fr)" id="ctBoard">' + tiles + '</div>' +
       '<p class="rt-note">제시된 타일들 중 <b>다른 색</b> 하나를 찾아 클릭하세요. 틀리면 기회가 1 줄어듭니다.</p>';
@@ -59,8 +78,9 @@
         if (b.getAttribute("data-t") === "1") {
           b.classList.add("right");
           score += 10 + level * 5;
+          var clearedNow = level;
           level++;
-          if (level > best) { best = level; try { localStorage.setItem("qa_color_best", String(best)); } catch (e) {} }
+          if (clearedNow > best) { best = clearedNow; try { localStorage.setItem("qa_color_best", String(best)); } catch (e) {} }
           setTimeout(function () { if (playing) renderBoard(); }, 260);
         } else {
           b.classList.add("wrong");
@@ -80,14 +100,14 @@
   }
 
   function showResult() {
-    var g = grade(level);
-    var reached = level;
+    var reached = Math.max(0, level - 1); // 클리어한 레벨 수 = 구분해 낸 타일 수
+    var g = grade(reached);
     root.innerHTML = '<div class="result-card">' +
       '<div class="result-kicker">COLOR SENSITIVITY</div>' +
       '<h2 class="result-type">도달 레벨 <span>Lv.' + reached + '</span></h2>' +
       '<p class="result-tagline">' + g.label + ' · ' + g.pct + '</p>' +
-      '<div class="score-ring"><div class="ring" style="--p:' + Math.min(100, Math.min(100, Math.round(reached / 50 * 100))) + '"><div class="ring-in"><div><strong>' + score + '</strong><span style="display:block;color:var(--muted);font-size:11px;margin-top:2px">총점</span></div></div></div>' +
-        '<div class="score-facts"><div><span>도달 레벨</span><b>Lv.' + reached + '</b></div><div><span>최고 도달 레벨</span><b>Lv.' + best + '</b></div><div><span>등급</span><b>' + g.label + ' (' + g.pct + ')</b></div><div><span>구분한 타일 수</span><b>' + (reached - 1) + '개</b></div></div></div>' +
+      '<div class="score-ring"><div class="ring" style="--p:' + Math.min(100, Math.round(reached / 50 * 100)) + '"><div class="ring-in"><div><strong>' + score + '</strong><span style="display:block;color:var(--muted);font-size:11px;margin-top:2px">총점</span></div></div></div>' +
+        '<div class="score-facts"><div><span>도달 레벨</span><b>Lv.' + reached + '</b></div><div><span>최고 도달 레벨</span><b>Lv.' + best + '</b></div><div><span>등급</span><b>' + g.label + ' (' + g.pct + ')</b></div><div><span>구분한 타일 수</span><b>' + reached + '개</b></div></div></div>' +
       '<div class="result-body"><p>' + g.desc + ' 이 테스트는 색조(Hue)와 밝기(Lightness)를 레벨에 따라 점점 미세하게 조정해 다른 타일을 찾아내는 방식입니다. 모니터의 색 재현력과 주변 조명, 밝기 설정에 따라 결과가 달라질 수 있습니다.</p></div>' +
       '<div class="result-col" style="margin-top:6px"><h4>↻ 색 감각을 키우는 루틴</h4><ul><li>화면 밝기를 주변 조명에 맞춰 흐릿하게 보이지 않게 조정하기</li><li>하루 2~3회, 5분 정도만 집중해서 도전하기</li><li>색을 볼 때 전체보다 가장자리 시야로 비교해 보기</li></ul></div>' +
       '<div class="result-actions"><button class="btn btn-primary btn-sm" id="ctRetry">다시 도전하기</button><button class="btn btn-ghost btn-sm" id="ctCopy">결과 복사</button></div>' +

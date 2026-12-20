@@ -34,7 +34,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/styles.css?v=6">
+<link rel="stylesheet" href="/css/styles.css?v=7">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "색채 민감도 테스트", "url": "https://quiz-atlas-iota.vercel.app/color", "applicationCategory": "GameApplication", "operatingSystem": "Any (Web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "색약이 있어도 할 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "네, 누구나 재미로 즐길 수 있도록 설계되었습니다. 다만 본 테스트는 의학적 색각 검사가 아니므로 색각 이상 여부를 판단하는 용도로는 사용할 수 없습니다."}}, {"@type": "Question", "name": "최고 레벨은 어디에 저장되나요?", "acceptedAnswer": {"@type": "Answer", "text": "개인 최고 점수는 기기 브라우저에 저장되고, 기록 보드에 등록한 닉네임과 점수는 상위 10명 기록으로 저장됩니다."}}, {"@type": "Question", "name": "왜 마지막 레벨이 너무 어렵나요?", "acceptedAnswer": {"@type": "Answer", "text": "후반부는 의도적으로 색차를 극도로 좁혀 눈의 한계를 시험합니다. 상위 레벨은 대부분의 사용자가 도달하기 어렵습니다."}}, {"@type": "Question", "name": "모바일에서도 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 터치 입력에 맞춰 최적화되어 있어 스마트폰에서도 동일하게 플레이할 수 있습니다."}}]}</script>
 
@@ -81,11 +81,11 @@
   <div class="wrap-narrow prose reveal">
     <div class="eyebrow">Method</div><h2>레벨 구조와 점수 계산</h2>
 <h3>① 색차 계산</h3>
-<p>레벨이 오를수록 다른 타일의 색조(Hue)와 밝기(Lightness) 차이를 줄여 갑니다. 1레벨에서 뚜렷하게 보이던 차이는 25레벨을 넘어가면 모니터로도 겨우 구별될 정도로 미세해지고, 40레벨 이상은 전문가도 놓치기 쉬운 수준으로 계속 좁혀집니다.</p>
+<p>레벨이 오를수록 다른 타일의 색조(Hue)와 밝기(Lightness) 차이를 줄여 갑니다. 1레벨에서 뚜렷하게 보이던 차이는 25레벨을 넘어가면 모니터로도 겨우 구별될 정도로 미세해지고, 40레벨 이상은 전문가도 놓치기 쉬운 수준으로 계속 좁혀집니다. 레벨이 아무리 높아도 8비트 RGB 기준 최소 채널 차이(2 이상)를 보장해, 두 타일이 똑같은 색으로 붙는 일은 없습니다.</p>
 <h3>② 격자 크기</h3>
 <p>2×2에서 시작해 레벨에 따라 10×10까지 커지며 레벨에 상한 없이 계속 어려워집니다. 타일 수가 많아질수록 시선을 넓게 두고 비교하는 '주변 시야'가 중요해집니다.</p>
 <h3>③ 점수와 등급</h3>
-<p>정답마다 기본 점수에 레벨 보너스가 더해집니다. 최고 도달 레벨은 브라우저에 저장되어 다음 도전 때 기준이 됩니다. 점수가 낮게 나온다면 화면 밝기와 주변 조명을 먼저 조정해 보세요.</p>
+<p>정답마다 기본 점수에 레벨 보너스가 더해집니다. ‘도달 레벨’은 구분해 낸 타일 수, 곧 클리어한 레벨 수를 뜻하며, 최고 도달 레벨은 브라우저에 저장되어 다음 도전 때 기준이 됩니다. 점수가 낮게 나온다면 화면 밝기와 주변 조명을 먼저 조정해 보세요.</p>
   </div>
 </section>
 
@@ -119,7 +119,7 @@
     <div class="footer-grid">
       <div>
         <div class="footer-brand"><span class="brand-mark" aria-hidden="true">✦</span> 팔레트 : PLAYGROUND</div>
-        <p>성향·감각·언어·상식을 정밀하게 측정하는 인터랙티브 테스트 스튜디오. 모든 테스트는 브라우저에서 즉시 실행되며, 기록 보드에 등록한 닉네임과 점수만 저장됩니다.</p>
+        <p>성향·감각·언어·상식을 정밀하게 측정하는 인터랙티브 테스트 스튜디오. 모든 테스트는 브라우저에서 즉시 실행되며, 기록 보드에 등록한 닉네임과 점수·등급(유형)만 저장됩니다.</p>
       </div>
       <div>
         <h4>Tests</h4>
@@ -160,8 +160,8 @@
   </div>
 </footer>
 <script src="/js/app.js?v=4"></script>
-<script src="/js/i18n.js?v=6"></script>
-<script src="/js/color.js?v=5"></script>
-<script type="module" src="/js/leaderboard.js?v=2"></script>
+<script src="/js/i18n.js?v=7"></script>
+<script src="/js/color.js?v=6"></script>
+<script type="module" src="/js/leaderboard.js?v=3"></script>
 </body>
 </html>

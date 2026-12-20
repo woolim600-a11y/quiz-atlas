@@ -13,33 +13,94 @@
   var DEFAULT_NICK = "익명의 도전자";
 
   var BAD_NICK_MSG = "부적절한 단어가 포함되어 사용할 수 없는 닉네임입니다.";
-  var BLOCK = [
+  /* 한글 금칙어: 자모·숫자·제로폭 문자를 걷어낸 한글 문자열에서 부분 검사 */
+  var BLOCK_KO = [
     "시발", "씨발", "시이발", "씨이발", "씨봉", "시봉", "씹", "좆", "좃", "존나", "졸라", "개새끼", "새끼", "병신", "지랄", "닥쳐", "미친놈", "미친년",
-    "자위", "야동", "포르노", "섹스", "음란", "변태", "강간", "보지", "자지", "창녀", "매춘", "걸레", "딸딸이", "오르가즘", "애널", "음경", "질싸",
-    "fuck", "fuk", "shit", "bitch", "cunt", "asshole", "dick", "pussy", "whore", "slut", "rape", "porn", "sex", "nigger", "nigga", "faggot", "bastard",
-    "horny", "boob", "penis", "vagina", "jizz", "milf", "xxx", "anal", "cumshot", "dildo",
-    "うんこ", "ちんこ", "まんこ", "おっぱい", "せっくす", "えろ", "エロ", "アダルト", "レイプ",
-    "操你", "妈的", "傻逼", "色情", "做爱", "性爱", "婊子", "妓女", "强奸", "淫乱",
-    "puta", "mierda", "cono", "joder", "cabron", "pendejo", "zorra", "violacion", "sexo", "pornografia",
-    "putain", "merde", "connard", "salope", "baiser", "baise", "pute", "encule", "sexe", "porno"
+    "자위", "야동", "포르노", "섹스", "음란", "변태", "강간", "보지", "자지", "창녀", "매춘", "걸레", "딸딸이", "오르가즘", "애널", "음경", "질싸", "썅", "ㅅㅂ", "ㅂㅅ", "ㄲㅈ", "ㅈㄹ"
   ];
-  function normNick(v) {
-    var t = String(v == null ? "" : v).toLowerCase();
-    t = t.replace(/[0@$!]/g, function (c) { return ({ "0": "o", "@": "a", "$": "s", "!": "i" })[c]; })
-         .replace(/1/g, "i").replace(/3/g, "e").replace(/4/g, "a").replace(/5/g, "s").replace(/7/g, "t").replace(/8/g, "b");
-    t = t.replace(/[^\u00c0-\uffffa-z]/g, "");
-    return t;
+  /* 한글 자모를 로마자로 펼친 우회 표기(sibal, ㅅㅣ발 등) */
+  var BLOCK_ROMA = [
+    "sibal", "ssibal", "sibbal", "shibal", "ssib", "byungsin", "byeongsin", "byungshin", "jiral", "jilal", "jonna", "jolla",
+    "gaesaekki", "saekki", "dakchyeo", "michin", "yadong", "seksu", "sekkusu", "byeontae", "ganggan", "changnyeo", "ttaltari", "anael", "eumgyeong", "jilssa"
+  ];
+  /* 영문·에스파냐어·프랑스어 금칙어: 단어 토큰 단위 정확 일치 (grape·analyst·Dickens·Sussex 같은 정상 단어 보호) */
+  var BLOCK_EN = [
+    "fuck", "fucks", "fucked", "fucker", "fucking", "fuk", "fuq", "phuck", "fack",
+    "shit", "shits", "shitty", "bitch", "bitches", "cunt", "cunts", "asshole", "assholes", "dick", "dicks", "pussy", "pussies",
+    "whore", "whores", "slut", "sluts", "rape", "raped", "raping", "rapes", "porn", "porno", "pornografia", "sex", "sexy", "sexo", "sexe",
+    "nigger", "nigga", "faggot", "bastard", "horny", "boob", "boobs", "penis", "vagina", "jizz", "milf", "xxx", "anal", "cum", "cumshot", "dildo",
+    "puta", "mierda", "joder", "cabron", "pendejo", "zorra", "violacion",
+    "putain", "merde", "connard", "salope", "baiser", "baise", "pute", "encule"
+  ];
+  /* 일본어·중국어 금칙어: 공백을 걷어낸 문자열에서 부분 검사 */
+  var BLOCK_CJK = [
+    "うんこ", "ちんこ", "まんこ", "おっぱい", "せっくす", "エロ", "アダルト", "レイプ",
+    "操你", "妈的", "傻逼", "色情", "做爱", "性爱", "婊子", "妓女", "强奸", "淫乱"
+  ];
+  var CHO = ["g", "kk", "n", "d", "tt", "r", "m", "b", "pp", "s", "ss", "", "j", "jj", "ch", "k", "t", "p", "h"];
+  var JUNG = ["a", "ae", "ya", "yae", "eo", "e", "yeo", "ye", "o", "wa", "wae", "oe", "yo", "u", "wo", "we", "wi", "yu", "eu", "ui", "i"];
+  var JONG = ["", "k", "k", "k", "n", "n", "n", "t", "l", "k", "m", "p", "l", "l", "l", "p", "m", "p", "p", "t", "t", "ng", "t", "t", "k", "t", "t", "p", "t", ""];
+  var JAMO = { "ㄱ": "g", "ㄲ": "kk", "ㄴ": "n", "ㄷ": "d", "ㄸ": "tt", "ㄹ": "r", "ㅁ": "m", "ㅂ": "b", "ㅃ": "pp", "ㅅ": "s", "ㅆ": "ss", "ㅇ": "", "ㅈ": "j", "ㅉ": "jj", "ㅊ": "ch", "ㅋ": "k", "ㅌ": "t", "ㅍ": "p", "ㅎ": "h", "ㅏ": "a", "ㅐ": "ae", "ㅑ": "ya", "ㅒ": "yae", "ㅓ": "eo", "ㅔ": "e", "ㅕ": "yeo", "ㅖ": "ye", "ㅗ": "o", "ㅘ": "wa", "ㅙ": "wae", "ㅚ": "oe", "ㅛ": "yo", "ㅜ": "u", "ㅝ": "wo", "ㅞ": "we", "ㅟ": "wi", "ㅠ": "yu", "ㅡ": "eu", "ㅢ": "ui", "ㅣ": "i" };
+  var EN_SET = {};
+  for (var bi = 0; bi < BLOCK_EN.length; bi++) EN_SET[BLOCK_EN[bi]] = 1;
+
+  function stripInvisible(s) {
+    return String(s == null ? "" : s).normalize("NFKC").toLowerCase()
+      .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\u00AD\u180E]/g, "");
+  }
+  function collapseRep(s) { return String(s).replace(/(.)\1+/g, "$1"); }
+  function hangulForms(raw) {
+    var ko = "", roma = "";
+    for (var i = 0; i < raw.length; i++) {
+      var c = raw.charCodeAt(i);
+      if (c >= 0xAC00 && c <= 0xD7A3) {
+        ko += raw.charAt(i);
+        var s = c - 0xAC00;
+        roma += CHO[Math.floor(s / 588)] + JUNG[Math.floor((s % 588) / 28)] + JONG[s % 28];
+      } else if (c >= 0x3131 && c <= 0x318E) {
+        ko += raw.charAt(i);
+        var j = JAMO[raw.charAt(i)];
+        roma += (j == null ? "" : j);
+      }
+    }
+    return { ko: ko, roma: roma };
+  }
+  function leet(s) {
+    return s.replace(/[0@$!]/g, function (c) { return ({ "0": "o", "@": "a", "$": "s", "!": "i" })[c]; })
+      .replace(/1/g, "i").replace(/3/g, "e").replace(/4/g, "a").replace(/5/g, "s").replace(/7/g, "t").replace(/8/g, "b");
+  }
+  function tokens(s) {
+    var t = s.replace(/[^a-z]+/g, " ").trim();
+    return t ? t.split(/\s+/) : [];
   }
   function isCleanNick(v) {
-    var raw = String(v == null ? "" : v).trim();
+    var raw = stripInvisible(v).trim();
     if (!raw) return false;
-    var n = normNick(raw);
-    var compact = n.replace(/(.)\1+/g, "$1");
-    for (var i = 0; i < BLOCK.length; i++) {
-      var w = normNick(BLOCK[i]);
-      if (!w) continue;
-      if (n.indexOf(w) !== -1 || compact.indexOf(w) !== -1) return false;
+    var hf = hangulForms(raw);
+    var ko = hf.ko, koC = collapseRep(ko), roma = hf.roma, romaC = collapseRep(roma);
+    var i;
+    for (i = 0; i < BLOCK_KO.length; i++) {
+      var wk = BLOCK_KO[i];
+      if (wk && (ko.indexOf(wk) !== -1 || koC.indexOf(wk) !== -1)) return false;
     }
+    for (i = 0; i < BLOCK_ROMA.length; i++) {
+      var wr = BLOCK_ROMA[i];
+      if (wr && (roma.indexOf(wr) !== -1 || romaC.indexOf(wr) !== -1)) return false;
+    }
+    var nospace = raw.replace(/\s+/g, "");
+    for (i = 0; i < BLOCK_CJK.length; i++) {
+      if (nospace.indexOf(BLOCK_CJK[i]) !== -1) return false;
+    }
+    var t1 = tokens(raw).concat(tokens(leet(raw)));
+    var t2 = tokens(raw.replace(/[0@$!]/g, "")).concat(tokens(leet(raw)));
+    var all = t1.concat(t2);
+    for (i = 0; i < all.length; i++) {
+      var tok = all[i], tokC = collapseRep(tok);
+      if (EN_SET[tok] || EN_SET[tokC]) return false;
+      if (BLOCK_ROMA.indexOf(tok) !== -1 || BLOCK_ROMA.indexOf(tokC) !== -1) return false;
+    }
+    var joined = tokens(raw).join(""), joinedL = tokens(leet(raw)).join("");
+    if (BLOCK_ROMA.indexOf(joined) !== -1 || BLOCK_ROMA.indexOf(collapseRep(joined)) !== -1 || BLOCK_ROMA.indexOf(joinedL) !== -1) return false;
     return true;
   }
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
@@ -53,6 +114,10 @@
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
     });
+  }
+  function clipChars(s, n) {
+    try { return Array.from(String(s == null ? "" : s)).slice(0, n).join(""); }
+    catch (e) { return String(s == null ? "" : s).slice(0, n); }
   }
   var CFG = {
     reaction: { field: "value", dir: "asc", fmt: function (it) { return Number(it.value) + "ms"; } },
@@ -131,7 +196,7 @@
           for (var ri = 0; ri < rows.length; ri++) {
             var r = rows[ri], dup = false;
             for (var ki = 0; ki < kept.length; ki++) {
-              if (Number(kept[ki].value) === Number(r.value) && String(kept[ki].detail) === String(r.detail) && Math.abs(Number(kept[ki].createdAt || 0) - Number(r.createdAt || 0)) < 180000) { dup = true; break; }
+              if (Number(kept[ki].value) === Number(r.value) && String(kept[ki].nick) === String(r.nick) && String(kept[ki].detail) === String(r.detail) && Math.abs(Number(kept[ki].createdAt || 0) - Number(r.createdAt || 0)) < 180000) { dup = true; break; }
             }
             if (!dup) kept.push(r);
           }
@@ -150,14 +215,14 @@
   }
 
   function save(testId, value, detail, nick) {
-    nick = String(nick == null ? "" : nick).trim().slice(0, 20);
+    nick = clipChars(String(nick == null ? "" : nick).trim(), 20);
     if (!nick || !isCleanNick(nick)) return Promise.reject(new Error("bad-nick"));
     return ready.then(function (ok) {
       if (!ok || !db) throw new Error("no-db");
       return fs.addDoc(fs.collection(db, "playground_records", testId, "scores"), {
-        nick: String(nick).slice(0, 20) || DEFAULT_NICK,
+        nick: clipChars(nick, 20) || DEFAULT_NICK,
         value: Math.round(Number(value) || 0),
-        detail: String(detail || "").slice(0, 40),
+        detail: clipChars(detail || "", 40),
         createdAt: Date.now()
       });
     });
@@ -172,8 +237,8 @@
     if (btn) btn.addEventListener("click", function () {
       var testId = box.getAttribute("data-lb-register");
       var value = Math.round(Number(box.getAttribute("data-value")) || 0);
-      var detail = String(box.getAttribute("data-detail") || "").slice(0, 40);
-      var nick = (input && input.value ? input.value : "").trim().slice(0, 20) || defaultNick();
+      var detail = clipChars(box.getAttribute("data-detail") || "", 40);
+      var nick = clipChars((input && input.value ? input.value : "").trim(), 20) || defaultNick();
       if (!isCleanNick(nick)) {
         if (status) status.textContent = BAD_NICK_MSG;
         btn.disabled = false;
@@ -197,18 +262,22 @@
     });
   }
 
+  var LATEST_TESTS = { archetype: 1, decision: 1, resilience: 1 };
   /* 결과 화면에 보드+닉네임 폼을 붙이고, 완주 기록을 자동 등록한다. */
   function attach(root, testId, value, detail) {
     if (!root) return;
-    var d = String(detail == null ? "" : detail).slice(0, 40);
+    var d = clipChars(detail == null ? "" : detail, 40);
     var saved = "";
     try { saved = localStorage.getItem("pg_nick") || ""; } catch (e) {}
     var autoNick = (saved && isCleanNick(saved)) ? saved : defaultNick();
+    var isLatest = !!LATEST_TESTS[testId];
+    var regTitle = isLatest ? "🏆 최근 참여 기록에 자동 등록" : "🏆 상위 10명 기록에 자동 등록";
+    var regDesc = isLatest ? "완주한 기록이 최근 참여 순으로 기록 보드에 자동으로 등록됩니다. 닉네임을 바꿔 다시 등록할 수도 있습니다." : "완주한 기록이 다른 방문자도 볼 수 있는 기록 보드에 자동으로 등록됩니다. 닉네임을 바꿔 다시 등록할 수도 있습니다.";
     var wrap = document.createElement("div");
     wrap.className = "lb-wrap";
     wrap.innerHTML = '<div class="lb-register" data-lb-register="' + testId + '" data-value="' + Math.round(Number(value) || 0) + '" data-detail="' + esc(d) + '">' +
-      '<h4>🏆 상위 10명 기록에 자동 등록</h4>' +
-      '<p class="lb-register-desc">완주한 기록이 다른 방문자도 볼 수 있는 기록 보드에 자동으로 등록됩니다. 닉네임을 바꿔 다시 등록할 수도 있습니다.</p>' +
+      '<h4>' + regTitle + '</h4>' +
+      '<p class="lb-register-desc">' + regDesc + '</p>' +
       '<div class="lb-form"><input class="lb-nick" type="text" maxlength="20" value="' + esc(autoNick) + '" placeholder="닉네임 (미입력 시 익명의 도전자)" aria-label="닉네임"><button class="btn btn-primary btn-sm lb-submit" type="button">닉네임으로 다시 등록</button></div>' +
       '<p class="lb-status" role="status"></p></div>' +
       '<div class="lb-board" data-lb-test="' + testId + '"></div>';
@@ -251,7 +320,7 @@
       (function (barEl) {
         var inp = barEl.querySelector(".nick-input"), btn = barEl.querySelector(".nick-save"), st = barEl.querySelector(".lb-status");
         btn.addEventListener("click", function () {
-          var nick = (inp.value || "").trim().slice(0, 20) || defaultNick();
+          var nick = clipChars((inp.value || "").trim(), 20) || defaultNick();
           if (!isCleanNick(nick)) { st.textContent = BAD_NICK_MSG; return; }
           try { localStorage.setItem("pg_nick", nick); } catch (e) {}
           syncNickInputs(nick);
