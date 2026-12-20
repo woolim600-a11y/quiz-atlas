@@ -51,6 +51,13 @@
     if (map[trimmed]) return map[trimmed];
     var m;
     if ((m = trimmed.match(/^문항 (\d+) \/ (\d+)$/))) return PAT[lang].q.replace("$1", m[1]).replace("$2", m[2]);
+    if ((m = trimmed.match(/^(\d+)문항 중 (\d+)문항 정답 · 정답률 (\d+)%$/))) {
+      if (lang === "en") return m[2] + " / " + m[1] + " correct · " + m[3] + "%";
+      if (lang === "ja") return m[1] + "問中" + m[2] + "問正解 · 正答率" + m[3] + "%";
+      if (lang === "zh-CN") return m[1] + " 题中 " + m[2] + " 题正确 · 正确率 " + m[3] + "%";
+      if (lang === "es") return m[2] + " de " + m[1] + " correctas · " + m[3] + "% de acierto";
+      return m[2] + " bonnes réponses sur " + m[1] + " · " + m[3] + "%";
+    }
     if ((m = trimmed.match(/^완료율 (\d+)%$/))) return PAT[lang].done.replace("$1", m[1]);
     if ((m = trimmed.match(/^Q(\d+) · (.+)$/))) { var l = map[m[2]] || m[2]; return "Q" + m[1] + " · " + l; }
     if ((m = trimmed.match(/^(.+?) · (.+?)↔(.+)$/))) { return (map[m[1]] || m[1]) + " · " + (map[m[2]] || m[2]) + " ↔ " + (map[m[3]] || m[3]); }

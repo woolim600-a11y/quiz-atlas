@@ -106,6 +106,7 @@
         });
         var res = data.results.filter(function (r) { return r.code === code; })[0] || data.results[0];
         var isFocus = data.id === "focus_archetype";
+        var isResilience = data.id === "stress_resilience";
         var radar = axisRadarSVG(axes, axisInfo.map(function (x) { return x.pctWin; }));
         var bars = axisInfo.map(function (x) {
           return '<div class="rs-row win"><span>' + esc(x.axis.label) + '</span><i style="--w:' + x.pctWin + '%"></i><b>' + x.pctWin + '%</b></div>' +
@@ -113,16 +114,18 @@
         }).join("");
         var body = (res.description || "").split(/\n+/).filter(Boolean).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
         var list = function (arr) { return (arr || []).map(function (s) { return "<li>" + esc(s) + "</li>"; }).join(""); };
-        var cautions = isFocus ? res.blind_spots : res.bias_alerts;
-        var routines = isFocus ? res.practical_routines : res.decision_checklist;
-        var fit = isFocus ? res.compatible_env : res.compatible_strategy;
-        var cLabel = isFocus ? "⚠ 주의할 점 · 블라인드 스팟" : "⚠ 주의할 점 · 편향 알림";
-        var rLabel = isFocus ? "↻ 실전 루틴" : "☑ 결정 체크리스트";
+        var cautions = isFocus || isResilience ? res.blind_spots : res.bias_alerts;
+        var routines = isFocus || isResilience ? res.practical_routines : res.decision_checklist;
+        var fit = isFocus || isResilience ? res.compatible_env : res.compatible_strategy;
+        var cLabel = isFocus || isResilience ? "⚠ 주의할 점 · 블라인드 스팟" : "⚠ 주의할 점 · 편향 알림";
+        var rLabel = isFocus || isResilience ? "↻ 실전 루틴" : "☑ 결정 체크리스트";
+        var fitLabel = isFocus || isResilience ? "잘 맞는 환경" : "잘 맞는 전략";
+        var lbId = isResilience ? "resilience" : (isFocus ? "archetype" : "decision");
         var summary = "[" + data.title + "] " + res.code + " · " + res.name + " — " + res.subtitle + " | " + axisInfo.map(function (x) { return x.axis.label + " " + x.win.label + " " + x.pctWin + "%"; }).join(", ");
         var url = location.origin + location.pathname;
 
         root.innerHTML = shell('<div class="result-card">' +
-          '<div class="result-head"><div><div class="result-kicker">' + esc(data.title.toUpperCase()) + ' · ' + esc(res.code) + '</div><h2 class="result-type">' + esc(res.name) + ' <span>' + esc(res.code) + '</span></h2><p class="result-tagline">' + esc(res.subtitle) + '</p></div></div>' +
+          '<div class="result-head"><div><div class="result-kicker"><span>' + esc(data.title) + '</span> · ' + esc(res.code) + '</div><h2 class="result-type">' + esc(res.name) + ' <span>' + esc(res.code) + '</span></h2><p class="result-tagline">' + esc(res.subtitle) + '</p></div></div>' +
           '<div class="quiz-badges">' + axisInfo.map(function (x) { return '<span class="badge gold">' + esc(x.win.label) + ' ' + x.pctWin + '%</span>'; }).join("") + '</div>' +
           '<div style="background:var(--paper-2);border:1px solid var(--line);border-radius:18px;padding:16px 18px 12px;margin:24px 0 8px">' +
             '<div style="font-size:12px;letter-spacing:.16em;color:var(--gold);font-weight:600;margin-bottom:6px">3-AXIS PROFILE</div>' + radar + '</div>' +
@@ -133,7 +136,7 @@
             '<div class="result-col caution"><h4>' + cLabel + '</h4><ul>' + list(cautions) + '</ul></div>' +
           '</div>' +
           '<div class="result-col" style="background:#f4f0e4;border-color:rgba(169,133,79,.25)"><h4>' + rLabel + '</h4><ul>' + list(routines) + '</ul></div>' +
-          '<div class="result-col" style="margin-top:18px;background:linear-gradient(150deg,var(--navy),#1b2c47);color:#dbe4ec;border:none"><h4 style="color:#f1e9d7;font-family:var(--serif)">' + (isFocus ? "잘 맞는 환경" : "잘 맞는 전략") + '</h4><p style="margin:0;color:#b9c7d8;font-size:14.5px;line-height:1.85">' + esc(fit) + '</p></div>' +
+          '<div class="result-col" style="margin-top:18px;background:linear-gradient(150deg,var(--navy),#1b2c47);color:#dbe4ec;border:none"><h4 style="color:#f1e9d7;font-family:var(--serif)">' + fitLabel + '</h4><p style="margin:0;color:#b9c7d8;font-size:14.5px;line-height:1.85">' + esc(fit) + '</p></div>' +
           '<div class="result-actions"><button class="btn btn-primary btn-sm" id="aqCopy">결과 요약 복사</button><button class="btn btn-ghost btn-sm" id="aqShare">결과 공유하기</button><button class="btn btn-ghost btn-sm" id="aqRetry">다시 테스트하기</button></div>' +
           '<p style="font-size:12.5px;color:var(--muted);margin-top:16px">' + esc(data.disclaimer) + '</p>' +
           '</div>');
@@ -142,7 +145,7 @@
         document.getElementById("aqShare").addEventListener("click", function () { window.QAShare(data.title + " | " + brief.brand.name, summary, url); });
         document.getElementById("aqRetry").addEventListener("click", function () { renderIntro(); root.scrollIntoView({ behavior: "smooth", block: "start" }); });
         try { localStorage.setItem("qa_last_" + data.id, JSON.stringify({ code: res.code, at: Date.now() })); } catch (e) {}
-        if (window.PGLeaderboard) window.PGLeaderboard.attach(root, isFocus ? "archetype" : "decision", 1, res.code + " · " + res.name);
+        if (window.PGLeaderboard) window.PGLeaderboard.attach(root, lbId, 1, res.code + " · " + res.name);
       }
       renderIntro();
     }

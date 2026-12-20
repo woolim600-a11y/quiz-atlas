@@ -59,7 +59,12 @@
     color: { field: "value", dir: "desc", fmt: function (it) { return "Lv." + Number(it.value); } },
     vocab: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 15"; } },
     archetype: { field: "createdAt", dir: "desc", fmt: function (it) { return fmtDate(it.createdAt); } },
-    decision: { field: "createdAt", dir: "desc", fmt: function (it) { return fmtDate(it.createdAt); } }
+    decision: { field: "createdAt", dir: "desc", fmt: function (it) { return fmtDate(it.createdAt); } },
+    resilience: { field: "createdAt", dir: "desc", fmt: function (it) { return fmtDate(it.createdAt); } },
+    logic: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 12"; } },
+    spelling: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 15"; } },
+    idioms: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 15"; } },
+    geography: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 15"; } }
   };
   function defaultNick() {
     var n = null;

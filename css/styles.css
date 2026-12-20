@@ -148,7 +148,8 @@ section.block{padding:76px 0}
 .q-stage{animation:qin .38s cubic-bezier(.2,.7,.2,1)}
 @keyframes qin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .q-num{font-family:var(--serif);font-size:13px;letter-spacing:.14em;color:var(--gold);margin-bottom:10px}
-.q-text{font-family:var(--serif);font-size:clamp(21px,2.4vw,27px);font-weight:700;line-height:1.45;margin-bottom:28px;letter-spacing:-.02em}
+.q-text{font-family:var(--serif);font-size:clamp(21px,2.4vw,27px);font-weight:700;line-height:1.45;margin-bottom:28px;letter-spacing:-.02em;white-space:pre-line}
+.q-flag{font-size:58px;line-height:1;margin:0 0 12px}
 .q-options{display:grid;gap:12px}
 .q-option{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:18px 20px;background:#fbf9f4;border:1px solid var(--line);border-radius:14px;font-size:15.5px;color:var(--ink-2);line-height:1.55;transition:.2s;font-weight:500}
 .q-option:hover{border-color:var(--gold-2);background:#fffdf8;transform:translateX(3px)}
@@ -225,7 +226,7 @@ section.block{padding:76px 0}
 .score-facts b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 .review-list{margin:22px 0 0;display:grid;gap:10px}
 .review-item{padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:#fbf9f4;font-size:14.5px}
-.review-item .ri-q{font-weight:600;color:var(--ink);margin-bottom:4px}
+.review-item .ri-q{font-weight:600;color:var(--ink);margin-bottom:4px;white-space:pre-line}
 .review-item .ri-a{color:var(--ink-2)}
 .review-item.ok{border-left:3px solid var(--ok)}
 .review-item.no{border-left:3px solid var(--warn)}
