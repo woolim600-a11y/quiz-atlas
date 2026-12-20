@@ -53,6 +53,7 @@
     if ((m = trimmed.match(/^문항 (\d+) \/ (\d+)$/))) return PAT[lang].q.replace("$1", m[1]).replace("$2", m[2]);
     if ((m = trimmed.match(/^완료율 (\d+)%$/))) return PAT[lang].done.replace("$1", m[1]);
     if ((m = trimmed.match(/^Q(\d+) · (.+)$/))) { var l = map[m[2]] || m[2]; return "Q" + m[1] + " · " + l; }
+    if ((m = trimmed.match(/^(.+?) · (.+?)↔(.+)$/))) { return (map[m[1]] || m[1]) + " · " + (map[m[2]] || m[2]) + " ↔ " + (map[m[3]] || m[3]); }
     if ((m = trimmed.match(/^(\d+)문항 · 약 (\d+)분 · (\d+)개 유형 · 응답은 서버로 전송되지 않습니다$/))) {
       if (lang === "en") return m[1] + " questions · about " + m[2] + " min · " + m[3] + " types · responses never leave your device";
       if (lang === "ja") return m[1] + "問 · 約" + m[2] + "分 · " + m[3] + "タイプ · 回答はサーバーに送信されません";
@@ -122,7 +123,7 @@
     mo.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
   var sc = document.createElement("script");
-  sc.src = "/data/i18n-" + lang + ".js?v=1";
+  sc.src = "/data/i18n-" + lang + ".js?v=2";
   sc.onload = function () { map = window.PG_I18N_MAP || {}; boot(); };
   sc.onerror = function () {};
   document.head.appendChild(sc);
