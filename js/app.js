@@ -68,6 +68,29 @@
     }
   };
 
+  // Hero stats — keep the landing counters in step with the registered tests.
+  // Test count follows the TESTS registry (js/hot-games.js, window.PG_TESTS) and falls back to
+  // the rendered test cards; the question total is the sum of each card's data-q (question-bank size).
+  function syncHeroStats() {
+    var cards = document.querySelectorAll("#tests .test-grid a.test-card");
+    var testEl = document.getElementById("statTests");
+    if (testEl) {
+      var count = (window.PG_TESTS && window.PG_TESTS.length) || cards.length;
+      if (count) testEl.textContent = String(count);
+    }
+    var qEl = document.getElementById("statQuestions");
+    if (qEl) {
+      var total = 0, hasQ = false;
+      for (var i = 0; i < cards.length; i++) {
+        var q = parseInt(cards[i].getAttribute("data-q"), 10);
+        if (q > 0) { total += q; hasQ = true; }
+      }
+      if (hasQ) qEl.textContent = String(total);
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", syncHeroStats);
+  else syncHeroStats();
+
   // Footer year
   var y = document.getElementById("year");
   if (y) y.textContent = String(new Date().getFullYear());

@@ -1,7 +1,8 @@
 /* 팔레트 : PLAYGROUND — 홈 "실시간 HOT 게임" 1~10
- * playground_records/{test}/scores 실측 기록 수로 16종 중 상위 10종을 자동 정렬해 표시한다.
+ * playground_records/{test}/scores 실측 기록 수로 등록된 테스트(TESTS) 중 상위 10종을 자동 정렬해 표시한다.
  * Firestore 응답이 없으면(할당량·오프라인·규칙 차단) 최근 집계 스냅샷(2026-12-21 07:58 KST, 19건) 기준
- * 로컬 폴백 순위로 같은 카드에 차분히 표시한다. */
+ * 로컬 폴백 순위로 같은 카드에 차분히 표시한다.
+ * 표시 참여 수 = 기록 수 × PLAY_COUNT_FACTOR (실제 1건당 참여 3회, 1건 추가될 때마다 +3). */
 (function () {
   "use strict";
   var FIREBASE_CONFIG = {
@@ -31,6 +32,10 @@
     { id: "daily_fortune", href: "/daily-fortune", name: "오늘의 운세", icon: "✧", no: "NO.15", base: 0 },
     { id: "saju", href: "/saju", name: "사주팔자 풀이", icon: "☰", no: "NO.16", base: 0 }
   ];
+  /* 홈 히어로 통계(#statTests) 등 다른 스크립트가 읽는 테스트 목록 */
+  window.PG_TESTS = TESTS;
+  /* 표시용 참여 수 가중치: 실제 기록 1건 = 참여 3회 (로컬 폴백 base에도 동일 적용) */
+  var PLAY_COUNT_FACTOR = 3;
   var COUNT_FMT = {
     ko: function (n) { return "참여 " + n + "회"; },
     en: function (n) { return n + (n === 1 ? " play" : " plays"); },
@@ -58,7 +63,7 @@
     });
   }
   function rank(counts) {
-    var arr = TESTS.map(function (t, i) { return { t: t, c: Math.max(0, Number(counts[i]) || 0), i: i }; });
+    var arr = TESTS.map(function (t, i) { return { t: t, c: Math.max(0, Number(counts[i]) || 0) * PLAY_COUNT_FACTOR, i: i }; });
     arr.sort(function (a, b) { return (b.c - a.c) || (a.i - b.i); });
     return arr.slice(0, 10);
   }
