@@ -34,6 +34,7 @@
           cw.addEventListener('unhandledrejection', function (e) { window.__qaErrors.push('rejection: ' + String(e.reason)); });
           var res = cw.performance.getEntriesByType('resource') || [];
           window.__qaResources = res.map(function (r) { return { name: r.name, status: r.responseStatus || 0, dur: Math.round(r.duration) }; });
+          var sy = Number(p.get('scroll') || 0); if (sy > 0) { try { cw.scrollTo(0, sy); } catch (e) {} }
         } catch (e) {}
       });
       f.src = src;
