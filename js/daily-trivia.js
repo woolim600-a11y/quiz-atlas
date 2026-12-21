@@ -184,7 +184,7 @@
         '<div><span>최장 스트릭</span><b>' + rec.longestStreak + '</b></div>' +
         '<div><span>획득 배지</span><b>' + badgeHtml + '</b></div>' +
       '</div>' +
-      (rec.todayCompleted ? '<p class="dt-today-note">오늘의 세션을 이미 마쳤습니다. 다시 풀어도 스트릭은 하루 한 번만 늘어납니다.</p>' : '') +
+      ((rec.todayCompleted && rec.lastCompletedDate === state.todayKey) ? '<p class="dt-today-note">오늘의 세션을 이미 마쳤습니다. 다시 풀어도 스트릭은 하루 한 번만 늘어납니다.</p>' : '') +
       '<button class="btn btn-primary" id="dtStart" style="margin-top:22px">오늘의 10문항 시작하기 →</button>' +
       '<p style="font-size:12.5px;color:var(--muted);margin-top:16px">같은 날에는 몇 번을 다시 들어와도 같은 10문항이 출제됩니다. 스트릭은 브라우저에만 저장됩니다.</p>' +
       '</div>';

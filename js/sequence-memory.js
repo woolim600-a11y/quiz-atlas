@@ -239,19 +239,22 @@
     var mLabel = modeLabel(state.mode);
     var seqLast = state.cleared > 0 ? Math.min(data.gridProgression.sequenceLength.maxLength, 2 + state.cleared) : 0;
     var recList = function (arr) { return (arr || []).map(function (s) { return "<li>" + esc(s) + "</li>"; }).join(""); };
-    var summary = "[" + data.title + "] 도달 레벨 Lv." + state.cleared + " · " + g.label + " · " + mLabel + " 모드" + (seqLast ? " · 시퀀스 " + seqLast + "개" : "");
+    var clearedZero = state.cleared <= 0;
+    var reachedLabel = clearedZero ? "1단계 도전" : ("Lv." + state.cleared);
+    var levelHead = clearedZero ? "도전 결과" : "도달 레벨";
+    var summary = "[" + data.title + "] " + (clearedZero ? "1단계 도전" : ("도달 레벨 Lv." + state.cleared)) + " · " + g.label + " · " + mLabel + " 모드" + (seqLast ? " · 시퀀스 " + seqLast + "개" : "");
     var url = location.origin + location.pathname;
 
     root.innerHTML = '<div class="result-card">' +
       '<div class="result-kicker">SEQUENCE MEMORY · ' + esc(data.no) + '</div>' +
-      '<h2 class="result-type"><span>도달 레벨</span> <span>Lv.' + state.cleared + '</span></h2>' +
+      '<h2 class="result-type"><span>' + levelHead + '</span> <span>' + reachedLabel + '</span></h2>' +
       '<p class="result-tagline">' + esc(g.label) + '</p>' +
       '<div class="score-ring"><div class="score-facts">' +
         '<div><span>등급</span><b>' + esc(g.label) + '</b></div>' +
-        '<div><span>도달 레벨</span><b>Lv.' + state.cleared + '</b></div>' +
+        '<div><span>' + levelHead + '</span><b>' + reachedLabel + '</b></div>' +
         '<div><span>마지막 시퀀스 길이</span><b>' + seqLast + '개</b></div>' +
         '<div><span>모드</span><b>' + esc(mLabel) + '</b></div>' +
-        '<div><span>개인 최고 기록</span><b>Lv.' + best + (isBest ? ' <span>✦ 신기록</span>' : (bestMode ? ' (' + esc(modeLabel(bestMode)) + ')' : '')) + '</b></div>' +
+        '<div><span>개인 최고 기록</span><b>' + (best > 0 ? ('Lv.' + best + (isBest ? ' <span>✦ 신기록</span>' : (bestMode ? ' (' + esc(modeLabel(bestMode)) + ')' : ''))) : '아직 없음') + '</b></div>' +
       '</div></div>' +
       '<div class="result-body"><p>' + esc(g.summary) + '</p></div>' +
       '<div class="result-col" style="margin-top:6px"><h4>↻ 다음 단계 훈련 팁</h4><p style="margin:0;font-size:14.5px;line-height:1.8">' + esc(g.tip) + '</p></div>' +
