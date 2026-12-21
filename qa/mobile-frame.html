@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>팔레트 : PLAYGROUND · 모바일 QA 프레임</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: #dcd6ca; color: #152238; font-family: system-ui, sans-serif; }
+    .bar { padding: 5px 12px; font-size: 12px; display: flex; gap: 14px; align-items: center; color: #2c3a52; }
+    .bar b { color: #152238; }
+    .wrap { display: flex; justify-content: center; padding: 4px 0 10px; }
+    iframe { border: 1px solid #8f8a7e; border-radius: 6px; background: #f4f0e8; box-shadow: 0 18px 50px rgba(0,0,0,.35); }
+  </style>
+</head>
+<body>
+  <div class="bar"><b>QA 프레임</b><span id="label">390 × 844</span><span>?w=390&amp;h=844&amp;src=%2F</span></div>
+  <div class="wrap"><iframe id="frame" title="mobile preview" width="390" height="844" src="/"></iframe></div>
+  <script>
+    (function () {
+      var p = new URLSearchParams(location.search);
+      var w = Math.max(320, Math.min(480, Number(p.get('w')) || 390));
+      var h = Math.max(560, Math.min(960, Number(p.get('h')) || 844));
+      var src = p.get('src') || '/';
+      var f = document.getElementById('frame');
+      window.__qaErrors = [];
+      window.__qaResources = [];
+      f.width = w; f.height = h;
+      f.addEventListener('load', function () {
+        try {
+          var cw = f.contentWindow;
+          window.__qaErrors = [];
+          cw.addEventListener('error', function (e) { window.__qaErrors.push('error: ' + (e.message || (e.target && e.target.src) || e.type)); }, true);
+          cw.addEventListener('unhandledrejection', function (e) { window.__qaErrors.push('rejection: ' + String(e.reason)); });
+          var res = cw.performance.getEntriesByType('resource') || [];
+          window.__qaResources = res.map(function (r) { return { name: r.name, status: r.responseStatus || 0, dur: Math.round(r.duration) }; });
+        } catch (e) {}
+      });
+      f.src = src;
+      document.getElementById('label').textContent = w + ' × ' + h;
+
+      window.__qa = function () {
+        try {
+          var cw = f.contentWindow, d = f.contentDocument;
+          var R = function (el) { if (!el) return null; var b = el.getBoundingClientRect(); return { x: Math.round(b.left * 10) / 10, y: Math.round(b.top * 10) / 10, r: Math.round(b.right * 10) / 10, b: Math.round(b.bottom * 10) / 10, w: Math.round(b.width * 10) / 10, h: Math.round(b.height * 10) / 10 }; };
+          var q = function (s) { return d.querySelector(s); };
+          var header = q('.site-header'), inner = q('.header-inner'), brand = q('.brand'), mark = q('.brand-mark');
+          var btext = brand ? brand.querySelector('span:not(.brand-mark)') : null;
+          var small = q('.brand small'), toggle = q('.nav-toggle'), nav = q('#mainNav'), lang = q('#langSelect');
+          var stats = q('.hero-stats'), hero = q('.hero'), tests = q('#tests'), banner = q('.home-banner-wrap'), sbCard = q('.home-banner-wrap .sb-card');
+          var cs = btext ? cw.getComputedStyle(btext) : null, css = small ? cw.getComputedStyle(small) : null;
+          var iw = cw.innerWidth;
+          var kids = [brand, lang, toggle].filter(Boolean).map(R);
+          var overlaps = [];
+          if (brand && lang) { var br = R(brand), lr = R(lang); if (br.r > lr.x + 0.5) overlaps.push('brand/lang ' + br.r + '>' + lr.x); }
+          if (lang && toggle) { var lr2 = R(lang), tr = R(toggle); if (lr2.r > tr.x + 0.5) overlaps.push('lang/toggle ' + lr2.r + '>' + tr.x); }
+          var statRects = stats ? [].map.call(stats.children, R) : [];
+          var rows = {}; statRects.forEach(function (r) { var k = Math.round(r.y / 8); rows[k] = (rows[k] || 0) + 1; });
+          return {
+            w: w, h: h, innerW: iw, innerH: cw.innerHeight,
+            url: cw.location.pathname + cw.location.search,
+            docScrollW: d.documentElement.scrollWidth, bodyScrollW: d.body.scrollWidth, overflowX: d.documentElement.scrollWidth > iw + 0.5,
+            css: [].map.call(d.styleSheets, function (s) { return s.href; }).filter(Boolean).map(function (h) { return h.split('/').pop(); }),
+            header: R(header), inner: R(inner), brand: R(brand), mark: R(mark), btext: R(btext), small: R(small), toggle: R(toggle), lang: R(lang), nav: R(nav),
+            brandFont: cs ? cs.fontSize : null, brandLH: cs ? cs.lineHeight : null, brandWS: cs ? cs.whiteSpace : null,
+            btextScrollW: btext ? Math.round(btext.scrollWidth) : null, smallScrollW: small ? Math.round(small.scrollWidth) : null,
+            smallFont: css ? css.fontSize : null, smallLS: css ? css.letterSpacing : null,
+            brandLines: btext ? Math.round(R(btext).h / (parseFloat(cs ? cs.lineHeight : 0) || 1)) : null,
+            clipsTop: brand ? (R(brand).y < 0 || R(brand).y < R(header).y - 0.5) : null,
+            clipsInHeader: brand && header ? (R(brand).y >= R(header).y - 0.5 && R(brand).b <= R(header).b + 0.5) : null,
+            kidsInside: kids.every(function (k) { return k.x >= -0.5 && k.r <= iw + 0.5; }),
+            overlaps: overlaps,
+            hero: R(hero), stats: R(stats), statRects: statRects, statRows: Object.keys(rows).length, statRowCounts: Object.keys(rows).map(function (k) { return rows[k]; }),
+            statOverflow: stats ? [].map.call(stats.children, function (el) { return el.scrollWidth > el.clientWidth + 1; }) : [],
+            banner: R(banner), sbCard: R(sbCard), sbTitle: R(q('.home-banner-wrap .sb-title')), sbDesc: R(q('.home-banner-wrap .sb-desc')), sbCta: R(q('.home-banner-wrap .sb-cta')),
+            bannerOrder: !!(hero && banner && tests) ? (R(hero).b <= R(banner).y + 3 && R(banner).b <= R(tests).y + 3) : null,
+            bannerLink: q('.home-banner-wrap .sb-card') ? q('.home-banner-wrap .sb-card').getAttribute('href') : null,
+            bannerCount: d.querySelectorAll('.home-banner-wrap').length + '/' + d.querySelectorAll('.sister-banner').length,
+            heroBannerGap: (hero && banner) ? Math.round(R(banner).y - R(hero).b) : null,
+            bannerTestsGap: (banner && tests) ? Math.round(R(tests).y - R(banner).b) : null,
+            errors: window.__qaErrors.slice(),
+            resources: window.__qaResources,
+            badResources: window.__qaResources.filter(function (r) { return r.status >= 400 || r.status === 0 && r.dur === 0; }).map(function (r) { return r.name + ' ' + r.status; }),
+            globals: { PGI18n: typeof cw.PGI18n, lang: cw.document ? cw.document.documentElement.lang : null, langSel: !!lang },
+            title: d.title
+          };
+        } catch (e) { return { error: String(e) }; }
+      };
+    })();
+  </script>
+</body>
+</html>
