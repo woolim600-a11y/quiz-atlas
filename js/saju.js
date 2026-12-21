@@ -439,7 +439,7 @@
       '<h4 class="sj-yf-title">' + esc(da.stem.title) + '</h4>' +
       '<p>' + esc(da.stem.tone) + '</p>' +
       '<div class="result-columns">' +
-        '<div class="result-col"><h4>✦ ' + esc(da.stem.title) + '</h4><ul>' + doList + '</ul></div>' +
+        '<div class="result-col"><h4><span aria-hidden="true">✦</span> <span>' + esc(da.stem.title) + '</span></h4><ul>' + doList + '</ul></div>' +
         '<div class="result-col caution"><h4>' + esc(L("result.section.cautions")) + '</h4><p>' + esc(da.stem.avoid) + '</p></div>' +
       '</div>' +
       '<div class="result-col sj-rel-col"><h4>' + esc(da.rel.label) + '</h4><p>' + esc(da.rel.tone) + '</p><p class="sj-tip">' + esc(da.stem.tip) + '</p><p class="sj-tip">' + esc(da.rel.tip) + '</p></div>' +
