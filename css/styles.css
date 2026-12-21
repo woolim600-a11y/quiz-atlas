@@ -331,7 +331,7 @@ section.block{padding:76px 0}
   .hero p.lead{display:none}
   .hero p.lead-m{display:block;margin-top:14px;font-size:15px;line-height:1.75;max-width:none}
   .hero-cta{gap:6px;margin-top:22px}
-  .hero-cta .btn{padding:10px 15px;font-size:13px}
+  .hero-cta .btn{padding:10px 12px;font-size:12.5px}
   .hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-top:26px;padding-top:18px;align-items:start}
   .hero-stats div{min-width:0}
   .hero-stats div strong{font-size:clamp(20px,5.4vw,26px);line-height:1.1}
@@ -453,6 +453,11 @@ input.lb-nick{flex:1;min-width:180px;max-width:100%;padding:10px 12px;border:1px
   .hot-icon{width:26px;height:26px;border-radius:8px;font-size:12.5px}
   .hot-name{font-size:14px;line-height:1.35;margin-bottom:8px}
   .hot-meta{font-size:10.5px}
+}
+@media (max-width:400px){
+  .home-banner-wrap .sb-title{font-size:13.5px}
+  .home-banner-wrap .sb-desc{font-size:10.5px}
+  .lang-select{font-size:11px;padding:6px 16px 6px 6px;background-position:right 5px center}
 }
 
 /* ---------- NO.12 Sequence Memory ---------- */
