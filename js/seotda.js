@@ -2261,7 +2261,7 @@ function describeOnlineAction(room, actorUid, action, paid) {
   var nick = (room.players[actorUid] && room.players[actorUid].nick) || '?';
   var who = actorUid === state.uid ? T('나') : nick;
   if (action === 'check' || action === 'die') return who + ': ' + actionVerb(action);
-  return who + ': ' + actionVerb(action) + ' ' + fmt(paid) + T('냥');
+  return who + ': ' + actionVerb(action) + ' ' + fmt(paid) + T('칩');
 }
 function buildFoldResult(room, adapter, winIdx, pot) {
   var rows = room.order.map(function (u, i) {
@@ -3041,7 +3041,7 @@ function renderQueue() {
     $('sdCopyCode').textContent = UX('room', 'copy_code');
     var total = mode === '3p' ? 3 : 2;
     var joined = (online.room && online.room.order) ? online.room.order.length : 1;
-    $('sdQueueInfo').textContent = UX('room', 'players_count', { joined: joined, total: total }) + ' · ' + UX('lobby', 'invite_text', { host: state.nickname, code: queue.code });
+    $('sdQueueInfo').textContent = UX('room', 'players_count', { joined: joined, total: total }) + ' · ' + UX('room', 'invite_text', { host: state.nickname, code: queue.code });
     $('sdQueueAiBtn').textContent = UX('matching', 'switch_to_ai');
     $('sdQueueCancelBtn').textContent = UX('room', 'leave_room');
     $('sdQueueNote').textContent = T('방은 열어 둔 채 AI 대전으로 먼저 연습할 수 있습니다. 다른 참가자가 입장하면 바로 온라인 대전으로 바뀝니다.');
@@ -3794,7 +3794,7 @@ function tickLoop() {
 
 function init() {
   window.__sdErrs = [];
-  window.addEventListener('error', function (e) { try { window.__sdErrs.push(String(e.message || e.error)); } catch (x) {} });
+  window.addEventListener('error', function (e) { try { window.__sdErrs.push(String(e.message || e.error) + (e.error && e.error.stack ? ' @ ' + String(e.error.stack).split('\n').slice(0, 3).join(' <- ').slice(0, 400) : '')); } catch (x) {} });
   window.addEventListener('unhandledrejection', function (e) { try { window.__sdErrs.push('rej:' + String(e.reason)); } catch (x) {} });
   loadState();
   loadBrainCache();
