@@ -1496,6 +1496,13 @@ var aiTimer = null;
 var roundTimer = null;
 var aiAttachedKey = '';
 
+function shuffle(arr) {
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
 function settingsFromState() {
   return { cardCount: state.cardMode === '3' ? 3 : 2, seats: state.seats === '3' ? 3 : 2 };
 }
