@@ -3,7 +3,7 @@
 성향·판단·반응속도·색채 민감도·어휘력·회복 탄력성·논리·맞춤법·사자성어·세계 지리·자동차 브랜드 100종·타일 시퀀스 메모리·데일리 상식 퀴즈·일상 소비·기록 아키타입을 실제로 측정하는 정적 인터랙티브 테스트 웹앱.
 정적 웹 앱. 테스트 응답은 클라이언트에서 처리되며, 상위 10명 기록은 Firestore `playground_records/{test}/scores`에 저장됩니다.
 
-## 테스트 14종
+## 테스트 16종
 | No. | 경로 | 모듈 | 엔진 | 원고 |
 |---|---|---|---|---|
 | 01 | `/archetype` | 집중 아키타입 테스트 (12문항·3축 E/B/R·8유형) | `js/axis-quiz.js` | 3팀장(오리) `focus_archetype` |
@@ -20,14 +20,17 @@
 | 12 | `/sequence-memory` | 타일 시퀀스 메모리 (무한 레벨·3×3→4×4→5×5·2모드·C~S+) | `js/sequence-memory.js` | 1팀장(아사) `sequence_memory` |
 | 13 | `/daily-trivia` | 데일리 상식 퀴즈 (70문항 은행·매일 10문항·15초 스피드·스트릭·C~S+) | `js/daily-trivia.js` | 1팀장(아사) `daily_trivia` |
 | 14 | `/consumption-archetype` | 일상 소비·기록 아키타입 (3축 12문항·8유형) | `js/axis-quiz.js` | 1팀장(아사) `consumption_archetype` |
+| 15 | `/daily-fortune` | 오늘의 운세 (생년월일·띠 + KST 날짜 FNV-1a 32bit 시드·총운 55~98점·4대 영역·행운 3요소·스트릭·공유 카드) | `js/daily-fortune.js` | 3팀장(오리) `daily_fortune` |
+| 16 | `/saju` | 사주팔자 풀이 (1900~2030 만세력·입춘 년주·12절 월주·JDN 일주·오자둔 시주·오행 균형·2026 병오년 연운·오늘의 조언) | `js/saju.js` | 1팀장(아사) `saju` |
 
 ## 구조
 ```
-index.html            홈 (히어로·테스트 카드 14종·제작 원칙·다크 밴드·CTA·RELAY PEN 배너)
+index.html            홈 (히어로·테스트 카드 16종·제작 원칙·다크 밴드·CTA·RELAY PEN 배너)
 archetype/ decision/ reaction/ color/ vocab/      기존 테스트 페이지
 resilience/ logic/ spelling/ idioms/ geography/   신규 5종 테스트 페이지 (소개·원리·FAQ·관련 테스트 포함)
 car-brands/             NO.11 자동차 브랜드 100종 페이지 + logos/ (중립 파일명 로컬 로고 11종)
 sequence-memory/ daily-trivia/ consumption-archetype/   NO.12~NO.14 페이지 (소개·원리·FAQ·관련 테스트 포함)
+daily-fortune/ saju/   NO.15·NO.16 페이지 (소개·원리·FAQ·관련 테스트 포함)
 about/ privacy/ contact/                          서비스 페이지
 css/styles.css        전체 디자인 시스템 (반응형 390~1440)
 js/leaderboard.js     항목별 상위 10명 기록 보드 (Firestore playground_records) + 공개 닉네임 설정·비속어 검열
@@ -40,6 +43,9 @@ data/archetype-brief.js  3팀장 원고 2종 (focus_archetype, decision_archetyp
 data/resilience-brief.js 3팀장 원고 (stress_resilience)
 data/logic.js / spelling.js / idioms.js / geography.js / car-brands.js  텍스트 퀴즈 5종 데이터
 data/sequence-memory.js / daily-trivia.js / consumption-archetype.js  NO.12~NO.14 데이터
+data/daily-fortune.js / saju.js / saju-terms.js  NO.15·NO.16 데이터(1900~2030 12절기 절입 시각 포함)
+js/daily-fortune.js 오늘의 운세 엔진(KST 날짜 FNV-1a 시드·스트릭·공유 카드)
+js/saju.js 사주풀이 엔진(만세력 계산·오행·십성·연운·오늘의 조언)
 js/sequence-memory.js 타일 시퀀스 메모리 엔진 · js/daily-trivia.js 데일리 상식 퀴즈 엔진(날짜 시드·스트릭)
 js/relay-pen-banner.js 결과 화면·홈 하단 자매 서비스 RELAY PEN 에디토리얼 배너
 data/vocab.js / vocab3.js 3팀장 어휘 15문항 + C~S+ 등급표

@@ -43,6 +43,17 @@
     if (nav && nav.parentNode) nav.parentNode.insertBefore(sel, nav.nextSibling); else host.appendChild(sel);
   }
   injectSelector();
+  window.PGI18n = {
+    lang: lang,
+    t: function (s) {
+      if (!s) return s;
+      if (map && map[s]) return map[s];
+      if (lang === "ko") return s;
+      var tr = null;
+      try { tr = translateText(s); } catch (e) {}
+      return tr || s;
+    }
+  };
   if (lang === "ko") return;
 
   var HANGUL = /[\uac00-\ud7a3]/;
@@ -59,6 +70,20 @@
       return m[2] + " bonnes réponses sur " + m[1] + " · " + m[3] + "%";
     }
     if ((m = trimmed.match(/^완료율 (\d+)%$/))) return PAT[lang].done.replace("$1", m[1]);
+    if ((m = trimmed.match(/^오늘 (\d{4}-\d{2}-\d{2})$/))) {
+      if (lang === "en") return "Today, " + m[1];
+      if (lang === "ja") return m[1] + " の今日";
+      if (lang === "zh-CN") return "今天 " + m[1];
+      if (lang === "es") return "Hoy, " + m[1];
+      return "Aujourd'hui, " + m[1];
+    }
+    if ((m = trimmed.match(/^(\d+)일째$/))) {
+      if (lang === "en") return "Day " + m[1];
+      if (lang === "ja") return m[1] + "日目";
+      if (lang === "zh-CN") return "第 " + m[1] + " 天";
+      if (lang === "es") return "Día " + m[1];
+      return "Jour " + m[1];
+    }
     if ((m = trimmed.match(/^Q(\d+) · (.+)$/))) { var l = map[m[2]] || m[2]; return "Q" + m[1] + " · " + l; }
     if ((m = trimmed.match(/^(.+?) · (.+?)↔(.+)$/))) { return (map[m[1]] || m[1]) + " · " + (map[m[2]] || m[2]) + " ↔ " + (map[m[3]] || m[3]); }
     if ((m = trimmed.match(/^(\d+)문항 · 약 (\d+)분 · (\d+)개 유형 · 응답은 서버로 전송되지 않습니다$/))) {

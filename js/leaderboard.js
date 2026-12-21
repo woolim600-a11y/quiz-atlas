@@ -167,7 +167,9 @@
     car_brands: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 100"; } },
     sequence_memory: { field: "value", dir: "desc", fmt: function (it) { return "Lv." + Number(it.value); } },
     daily_trivia: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 1,500"; } },
-    consumption_archetype: { field: "createdAt", dir: "desc", fmt: function (it) { return fmtDate(it.createdAt); } }
+    consumption_archetype: { field: "createdAt", dir: "desc", fmt: function (it) { return fmtDate(it.createdAt); } },
+    daily_fortune: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 98"; } },
+    saju: { field: "createdAt", dir: "desc", fmt: function (it) { return fmtDate(it.createdAt); } }
   };
   function defaultNick() {
     var n = null;
@@ -319,7 +321,7 @@
     });
   }
 
-  var LATEST_TESTS = { archetype: 1, decision: 1, resilience: 1, consumption_archetype: 1 };
+  var LATEST_TESTS = { archetype: 1, decision: 1, resilience: 1, consumption_archetype: 1, saju: 1 };
   /* 결과 화면에 보드+닉네임 폼을 붙이고, 완주 기록을 자동 등록한다. */
   function attach(root, testId, value, detail) {
     if (!root) return;
