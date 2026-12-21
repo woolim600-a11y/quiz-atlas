@@ -229,6 +229,8 @@
 #seotdaApp .mode-card{display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-align:left; min-width:0; min-height:84px; padding:14px 14px 12px; border-radius:16px; border:1px solid rgba(196,162,107,.28); background:rgba(255,255,255,.04); color:var(--ink); transition:border-color .2s, background .2s, transform .15s;}
 #seotdaApp .mode-card:hover{border-color:rgba(236,215,164,.6); background:rgba(196,162,107,.1);}
 #seotdaApp .mode-card:active{transform:translateY(1px);}
+#seotdaApp .mode-card > label, #seotdaApp .mode-card > span{max-width:100%; min-width:0; align-self:stretch;}
+#seotdaApp .mode-card label, #seotdaApp .mode-card span{overflow-wrap:anywhere;}
 #seotdaApp .mode-card b{font-family:var(--font-display); font-size:17px; color:var(--gold-strong); font-weight:700;}
 #seotdaApp .mode-card span{font-size:12.5px; color:var(--muted); line-height:1.5;}
 #seotdaApp .mode-card.primary{background:linear-gradient(160deg,rgba(196,162,107,.24),rgba(196,162,107,.08)); border-color:rgba(236,215,164,.55);}
