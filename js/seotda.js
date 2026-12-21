@@ -1,7 +1,7 @@
 /* 팔레트 : PLAYGROUND — NO.17 실시간 온라인 섯다 (멀티 대전 + 전 유저 패턴 통합 학습 AI)
- * 미니앱 mini-apps/seotda 의 엔진(화투 20장 SVG · 족보·특수패 판정 · 2/3장 베팅 엔진)을 그대로 가져와
+ * 화투 20장 SVG · 족보·특수패 판정 · 2/3장 베팅 엔진 위에
  * online 멀티(Firestore seotda_rooms · seotda_matchmaking)와 전 유저 학습 두뇌(global_ai_brain/seotda_v1)를 얹었다.
- * UX 카피·족보표·AI 배지: 3팀장 납품 data/seotda-ux.js (6개국어)
+ * UX 카피·족보표·AI 배지: data/seotda-ux.js (6개국어)
  * 랭킹: playground_records/seotda/scores (보유자산 · PGLeaderboard.attach) */
 (function () {
   'use strict';
@@ -297,7 +297,7 @@ function getBrain(force) {
   });
   return brain.loading;
 }
-/* AI 학습 단계 1~5 (3팀장 UX 기준: 누적 10·30·75·150판에서 열림) */
+/* AI 학습 단계 1~5 (누적 10·30·75·150판에서 열림) */
 function brainLevel(totalHands) {
   var t = Math.max(0, totalHands || 0);
   if (t >= 150) return 5;
@@ -1716,6 +1716,14 @@ function startBetRound() {
   if (G.turn === -1) { beginRoundWithoutTurns(); return; }
   scheduleTurn();
 }
+/* 한국어 주격 조사 이/가: 마지막 글자의 받침 유무((c-0xAC00)%28)로 고른다. 국어 외에는 조사가 번역문에 포함된다. */
+function koreanJosa(name) {
+  var s = String(name || '').replace(/\s+$/, '');
+  if (!s) return '가';
+  var c = s.charCodeAt(s.length - 1);
+  if (c >= 0xAC00 && c <= 0xD7A3) return (c - 0xAC00) % 28 > 0 ? '이' : '가';
+  return '가';
+}
 function settleFoldWin(winner) {
   if (!winner) { goMenu(); return; }
   var pot = G.pot;
@@ -1731,7 +1739,7 @@ function settleFoldWin(winner) {
   });
   G.result = {
     type: 'fold', kind: 'fold', winners: [winner.id], foldWin: true, pot: pot, rows: rows,
-    note: winner.id === 0 ? T('상대가 다이했습니다 — 판돈을 가져갑니다') : winner.name + T('가 판돈을 가져갔습니다')
+    note: winner.id === 0 ? T('상대가 다이했습니다 — 판돈을 가져갑니다') : winner.name + T(koreanJosa(winner.name) + ' 판돈을 가져갔습니다')
   };
   G.pot = 0;
   finishAiHand('fold');
@@ -2739,6 +2747,16 @@ function stepOnline(room) {
   }
   if (g.phase === 'result') onOnlineResult(room);
 }
+/* 활성 탭 복귀 보완: 백그라운드 탭은 타이머가 지연되므로, 화면이 다시 보이자마자 방장 진행을 즉시 재개한다. */
+try {
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    if (app.screen === 'online' && online.room) stepOnline(online.room);
+  });
+  window.addEventListener('pageshow', function () {
+    if (!document.hidden && app.screen === 'online' && online.room) stepOnline(online.room);
+  });
+} catch (e) {}
 
 /* 결과 화면으로 넘어온 온라인 한 판: 랭킹 등록(1회) + 전 유저 두뇌 누적(1회) + 전적 갱신 */
 function onOnlineResult(room) {
@@ -2800,7 +2818,7 @@ function attachResultLeaderboard(key, result) {
 }
 
 
-/* ===== UX 문구 (3팀장 납품 data/seotda-ux.js · 6개국어) ===== */
+/* ===== UX 문구 (data/seotda-ux.js · 6개국어) ===== */
 function UX(section, path, vars) {
   var data = window.PG_SEOTDA_UX || {};
   var lang = curLang();
@@ -2853,7 +2871,7 @@ function buildDom() {
     '<div class="topbar">' +
       '<div class="brand"><span class="brand-mark" aria-hidden="true"></span><div class="sd-h">실시간 온라인 섯다</div></div>' +
       '<span class="chips-pill" id="sdBalPill"><span class="coin" aria-hidden="true"></span><span id="sdBal">5,000칩</span></span>' +
-      '<button class="tb-btn sd-nick" id="sdNickBtn" type="button" aria-label="닉네임 변경">플레이어</button>' +
+      '<button class="tb-btn sd-nick" id="sdNickBtn" type="button" aria-label="닉네임 변경"><span class="sd-nick-txt">플레이어</span></button>' +
       '<button class="tb-btn" id="sdJokboBtn" type="button">족보표</button>' +
       '<button class="tb-btn" id="sdMuteBtn" type="button" aria-pressed="false">소리 켜짐</button>' +
       '<button class="ai-pill" id="sdBrainBtn" type="button" aria-live="polite">AI Lv.1 · 전 유저 학습 연결 중</button>' +
@@ -2980,7 +2998,7 @@ function buildDom() {
         '<input class="text-input" id="sdNickInput" type="text" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder="예: 섯다꾼">' +
         '<p class="field-err" id="sdNickErr"></p>' +
         '<div class="sheet-actions">' +
-          '<button class="ghost" type="button" data-sdclose="sdSheetNick">취소</button>' +
+          '<button class="ghost" id="sdNickCancelBtn" type="button" data-sdclose="sdSheetNick">취소</button>' +
           '<button class="cta" id="sdNickSave" type="button">저장</button>' +
         '</div>' +
       '</div>' +
@@ -2991,7 +3009,12 @@ function buildDom() {
 /* ===== 상단 바 ===== */
 function renderTop() {
   $('sdBal').textContent = fmt(state.balance) + T('칩');
-  $('sdNickBtn').textContent = state.nickname;
+  var nickTxt = $('sdNickBtn').querySelector('.sd-nick-txt');
+  if (nickTxt) nickTxt.textContent = state.nickname; else $('sdNickBtn').textContent = state.nickname;
+  $('sdJokboBtn').textContent = T('족보표');
+  $('sdLeaveBtn').textContent = T('나가기');
+  $('sdNickCancelBtn').textContent = T('취소');
+  $('sdNickSave').textContent = T('저장');
   $('sdMuteBtn').textContent = state.muted ? T('소리 꺼짐') : T('소리 켜짐');
   $('sdMuteBtn').setAttribute('aria-pressed', state.muted ? 'true' : 'false');
   var prof = brainProfile();
@@ -3072,6 +3095,7 @@ function tCombo(s) {
     if ((m = part.match(/^(\d+)월 \+ (\d+)월$/))) return TF('{a}월 + {b}월', { a: m[1], b: m[2] });
     if ((m = part.match(/^(\d+)월 \+ (\d+)월 · (\d+)끗$/))) return TF('{a}월 + {b}월 · {k}끗', { a: m[1], b: m[2], k: m[3] });
     if ((m = part.match(/^(\d+)월 땡$/))) return TF('{a}월 땡', { a: m[1] });
+    if (/ 승리$/.test(part)) { var wl = T(part.slice(0, -3)); return curLang() === 'ja' ? wl + T('승리') : wl + ' ' + T('승리'); }
     return part;
   }).join(' · ');
 }

@@ -1,5 +1,5 @@
 /* 팔레트 : PLAYGROUND — NO.17 실시간 온라인 섯다 전용 스타일
-   mini-apps/seotda 의 짙은 펠트 테이블 CSS를 #seotdaApp 아래로 스코프하고,
+   짙은 펠트 테이블 스타일을 #seotdaApp 아래로 스코프하고,
    PLAYGROUND 에디토리얼 팔레트(딥 네이비 + 웜 골드)로 색을 다시 맞춘다. */
 #seotdaApp *, #seotdaApp *::before, #seotdaApp *::after{ box-sizing: border-box; }#seotdaApp [hidden]{ display: none !important; }#seotdaApp{
     --felt-0: #06120E;
@@ -218,23 +218,25 @@
 #seotdaApp .hall{background:linear-gradient(180deg,#16233a 0%,#0c1628 100%);}
 #seotdaApp .ai-pill{max-width:100%;}
 #seotdaApp .panel-kicker{font-size:11px; font-weight:700; letter-spacing:.2em; color:var(--gold); margin:0 0 8px; text-transform:uppercase;}
-#seotdaApp .topbar .sd-nick{max-width:96px; overflow:hidden; text-overflow:ellipsis;}
+#seotdaApp .topbar .sd-nick{max-width:100%; min-width:0; padding:0 10px; overflow:hidden;}
+#seotdaApp .topbar .sd-nick .sd-nick-txt{display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 
 /* ── 메뉴 / 대기 화면 ── */
 #seotdaApp .sd-panel{background:rgba(4,10,22,.44); border:1px solid rgba(196,162,107,.24); border-radius:18px; padding:18px 16px 16px;}
 #seotdaApp .sd-menu{display:flex; flex-direction:column; gap:12px;}
 #seotdaApp .sd-menu .seg-block{margin:0;}
-#seotdaApp .mode-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:4px;}
-#seotdaApp .mode-card{display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-align:left; min-height:84px; padding:14px 14px 12px; border-radius:16px; border:1px solid rgba(196,162,107,.28); background:rgba(255,255,255,.04); color:var(--ink); transition:border-color .2s, background .2s, transform .15s;}
+#seotdaApp .mode-grid{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; margin-top:4px;}
+#seotdaApp .mode-card{display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-align:left; min-width:0; min-height:84px; padding:14px 14px 12px; border-radius:16px; border:1px solid rgba(196,162,107,.28); background:rgba(255,255,255,.04); color:var(--ink); transition:border-color .2s, background .2s, transform .15s;}
 #seotdaApp .mode-card:hover{border-color:rgba(236,215,164,.6); background:rgba(196,162,107,.1);}
 #seotdaApp .mode-card:active{transform:translateY(1px);}
 #seotdaApp .mode-card b{font-family:var(--font-display); font-size:17px; color:var(--gold-strong); font-weight:700;}
 #seotdaApp .mode-card span{font-size:12.5px; color:var(--muted); line-height:1.5;}
 #seotdaApp .mode-card.primary{background:linear-gradient(160deg,rgba(196,162,107,.24),rgba(196,162,107,.08)); border-color:rgba(236,215,164,.55);}
-#seotdaApp .mode-card.join{gap:6px;}
-#seotdaApp .sd-join-row{display:flex; gap:6px; width:100%;}
-#seotdaApp .sd-join-row input{flex:1 1 auto; min-width:0; height:44px; padding:0 10px; border-radius:12px; border:1px solid rgba(196,162,107,.34); background:rgba(0,0,0,.32); color:var(--ink); font-size:16px; font-weight:700; letter-spacing:.14em; text-transform:uppercase;}
+#seotdaApp .mode-card.join{gap:6px; min-width:0;}
+#seotdaApp .sd-join-row{display:flex; gap:6px; width:100%; min-width:0;}
+#seotdaApp .sd-join-row input{flex:1 1 0; width:0; min-width:0; height:44px; padding:0 10px; border-radius:12px; border:1px solid rgba(196,162,107,.34); background:rgba(0,0,0,.32); color:var(--ink); font-size:16px; font-weight:700; letter-spacing:.14em; text-transform:uppercase;}
 #seotdaApp .sd-join-row input::placeholder{letter-spacing:.02em; font-weight:500; font-size:13px; text-transform:none; color:var(--faint);}
+#seotdaApp .sd-join-row .cta.sm{flex:0 0 auto; white-space:nowrap;}
 #seotdaApp .cta.sm{min-height:44px; padding:0 14px; font-size:14px; width:auto; margin:0;}
 #seotdaApp .ghost.sm{min-height:40px; padding:0 12px; font-size:13px; width:auto; margin:0;}
 #seotdaApp .sd-queue{display:flex;}
@@ -262,7 +264,8 @@
 #seotdaApp [hidden]{display:none !important;}
 @media (max-width: 640px){
   #seotdaApp{padding:6px;}
-  #seotdaApp .mode-grid{grid-template-columns:1fr 1fr; gap:8px;}
+  #seotdaApp .mode-grid{grid-template-columns:1fr; gap:8px;}
+  #seotdaApp .mode-card.join{grid-column:1 / -1;}
   #seotdaApp .mode-card{min-height:78px; padding:12px 12px 10px;}
   #seotdaApp .mode-card b{font-size:15.5px;}
   #seotdaApp .mode-card span{font-size:11.5px;}

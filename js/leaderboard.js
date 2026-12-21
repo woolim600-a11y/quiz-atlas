@@ -153,6 +153,40 @@
     var base = map["unknown"];
     return base + " [" + code + "]";
   }
+  function lbLang() {
+    try { if (window.PGI18n && window.PGI18n.lang) return window.PGI18n.lang; } catch (e) {}
+    return "ko";
+  }
+  function lbT(s) {
+    try { if (window.PGI18n && typeof window.PGI18n.t === "function") return window.PGI18n.t(s); } catch (e) {}
+    return s;
+  }
+  var LB_LOCALE = { ko: "ko-KR", en: "en-US", ja: "ja-JP", "zh-CN": "zh-CN", es: "es-ES", fr: "fr-FR" };
+  /* 섯다 기록 보드 detail(‘다이 승리’·‘다이’·‘재경기’·‘승리 · 38광땡’)을 현재 언어 표기로 바꾼다. */
+  var SEOTDA_DETAIL = {
+    en: { win: "Win", foldWin: "Win by fold", fold: "Fold", rematch: "Rematch", sep: " · " },
+    ja: { win: "勝利", foldWin: "ダイ勝ち", fold: "ダイ", rematch: "再勝負", sep: " · " },
+    "zh-CN": { win: "获胜", foldWin: "对手弃牌胜", fold: "弃牌", rematch: "再战", sep: " · " },
+    es: { win: "Victoria", foldWin: "Victoria por retirada", fold: "Retirada", rematch: "Revancha", sep: " · " },
+    fr: { win: "Victoire", foldWin: "Victoire par couché", fold: "Couché", rematch: "Revanche", sep: " · " }
+  };
+  function seotdaDetail(detail) {
+    var s = String(detail == null ? "" : detail);
+    var lg = lbLang();
+    if (!s || lg === "ko") return s;
+    var tab = SEOTDA_DETAIL[lg] || SEOTDA_DETAIL.en;
+    if (s === "다이 승리") return tab.foldWin;
+    if (s === "다이") return tab.fold;
+    if (s === "재경기") return tab.rematch;
+    var parts = s.split(" · ");
+    if (parts.length > 1) {
+      var head = parts[0].trim();
+      parts[0] = head === "승리" ? tab.win : lbT(head);
+      for (var i = 1; i < parts.length; i++) parts[i] = lbT(parts[i].trim());
+      return parts.join(tab.sep);
+    }
+    return lbT(s);
+  }
   var CFG = {
     reaction: { field: "value", dir: "asc", fmt: function (it) { return Number(it.value) + "ms"; } },
     color: { field: "value", dir: "desc", fmt: function (it) { return "Lv." + Number(it.value); } },
@@ -170,7 +204,7 @@
     consumption_archetype: { field: "createdAt", dir: "desc", fmt: function (it) { return fmtDate(it.createdAt); } },
     daily_fortune: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 98"; } },
     saju: { field: "createdAt", dir: "desc", fmt: function (it) { return fmtDate(it.createdAt); } },
-    seotda: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value).toLocaleString("ko-KR") + "칩"; } }
+    seotda: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value).toLocaleString(LB_LOCALE[lbLang()] || "ko-KR") + lbT("칩"); }, detailFmt: seotdaDetail }
   };
   function defaultNick() {
     var n = null;
@@ -205,7 +239,7 @@
     return '<ol class="lb-list">' + st.rows.map(function (it, i) {
       return '<li class="lb-item' + (i < 3 ? ' lb-top' : '') + '"><span class="lb-rank">' + (i + 1) + '</span>' +
         '<strong class="lb-name">' + esc(it.nick) + '</strong>' +
-        '<span class="lb-detail">' + esc(it.detail) + '</span>' +
+        '<span class="lb-detail">' + esc(CFG[testId].detailFmt ? CFG[testId].detailFmt(it.detail) : it.detail) + '</span>' +
         '<b class="lb-val">' + CFG[testId].fmt(it) + '</b></li>';
     }).join("") + '</ol>';
   }
@@ -417,6 +451,11 @@
       var t = boards[j].getAttribute("data-lb-test");
       if (t && CFG[t] && !seen[t]) { seen[t] = 1; load(t); }
     }
+    try {
+      window.addEventListener("pg-i18n-ready", function () {
+        for (var k in stores) { if (stores[k] && stores[k].rows && stores[k].rows.length) render(k); }
+      });
+    } catch (e) {}
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
