@@ -79,7 +79,7 @@ h3{font-size:21px}
   radial-gradient(900px 480px at 88% -8%, rgba(127,155,181,.25), transparent 60%),
   radial-gradient(700px 420px at 0% 100%, rgba(169,133,79,.13), transparent 60%)}
 .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center}
-.hero h1 em{font-style:normal;color:var(--gold);position:relative;white-space:nowrap}
+.hero h1 em{font-style:normal;color:var(--gold);position:relative}
 .hero p.lead{margin-top:24px;max-width:560px}
 .hero p.lead-m{display:none}
 .hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:36px}
