@@ -166,7 +166,9 @@
     state.todayKey = dateKeyOf(p);
     var rec = loadStreak();
     var eff = effectiveStreak(rec, state.todayKey);
-    var badgeText = rec.earnedBadges.length ? rec.earnedBadges.map(badgeLabel).join(" · ") : "아직 없음";
+    var badgeHtml = rec.earnedBadges.length
+      ? rec.earnedBadges.map(function (b) { return '<span>' + esc(badgeLabel(b)) + '</span>'; }).join(' · ')
+      : '아직 없음';
     root.innerHTML = '<div class="q-stage" style="text-align:center;padding:10px 4px 4px">' +
       '<div class="result-kicker">DAILY TRIVIA · ' + esc(data.no) + '</div>' +
       '<h2 style="margin:12px 0 14px">' + esc(data.title) + '</h2>' +
@@ -178,9 +180,9 @@
         '<span class="badge gold">' + esc(state.todayKey) + '</span>' +
       '</div>' +
       '<div class="dt-streak-box">' +
-        '<div><span>연속 스트릭</span><b>' + eff + '일</b></div>' +
-        '<div><span>최장 스트릭</span><b>' + rec.longestStreak + '일</b></div>' +
-        '<div><span>획득 배지</span><b>' + esc(badgeText) + '</b></div>' +
+        '<div><span>연속 스트릭</span><b>' + eff + '</b></div>' +
+        '<div><span>최장 스트릭</span><b>' + rec.longestStreak + '</b></div>' +
+        '<div><span>획득 배지</span><b>' + badgeHtml + '</b></div>' +
       '</div>' +
       (rec.todayCompleted ? '<p class="dt-today-note">오늘의 세션을 이미 마쳤습니다. 다시 풀어도 스트릭은 하루 한 번만 늘어납니다.</p>' : '') +
       '<button class="btn btn-primary" id="dtStart" style="margin-top:22px">오늘의 10문항 시작하기 →</button>' +
@@ -212,7 +214,7 @@
       '<div class="quiz-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="진행률"><i style="width:' + pct + '%"></i></div>' +
       '<div class="quiz-step"><span>문항 ' + (state.idx + 1) + ' / ' + SESSION_SIZE + '</span><span>점수 ' + state.score + '</span></div>' +
       '<div class="q-stage">' +
-        '<div class="dt-qhead"><span class="q-num" style="margin:0">Q' + (state.idx + 1) + ' · ' + esc(q.topic) + ' · ' + esc(DIFF_LABEL[q.difficulty] || q.difficulty) + '</span>' +
+        '<div class="dt-qhead"><span class="q-num" style="margin:0">Q' + (state.idx + 1) + ' · <span>' + esc(q.topic) + '</span> · <span>' + esc(DIFF_LABEL[q.difficulty] || q.difficulty) + '</span></span>' +
         '<span class="dt-timer" id="dtTimer"><b id="dtTimerNum">15</b><small>초</small><i id="dtTimerBar" style="width:100%"></i></span></div>' +
         '<div class="q-text">' + esc(q.question) + '</div>' +
         '<div class="q-options" id="dtOptions">' + opts + '</div>' +
@@ -291,9 +293,11 @@
     var streak = updateStreakOnComplete(state.todayKey);
     var rec = streak.rec;
     var secs = (state.totalTimeMs / 1000).toFixed(1);
-    var badges = rec.earnedBadges.length ? rec.earnedBadges.map(badgeLabel).join(" · ") : "아직 없음";
+    var badgesHtml = rec.earnedBadges.length
+      ? rec.earnedBadges.map(function (b) { return '<span>' + esc(badgeLabel(b)) + '</span>'; }).join(' · ')
+      : '아직 없음';
     var newBadgeText = streak.newly.length
-      ? '<p class="dt-newbadge">✦ 새 배지 획득: ' + esc(streak.newly.map(function (m) { return m.badge + " (" + m.message + ")"; }).join(" / ")) + '</p>'
+      ? '<p class="dt-newbadge"><span>✦ 새 배지 획득:</span> ' + streak.newly.map(function (m) { return '<span>' + esc(m.badge) + '</span> <span>(' + esc(m.message) + ')</span>'; }).join(' ') + '</p>'
       : "";
     var review = "";
     state.questions.forEach(function (q, i) {
@@ -312,9 +316,10 @@
       '<div class="score-ring"><div class="score-facts">' +
         '<div><span>오늘 점수</span><b>' + state.score + ' / 1,500</b></div>' +
         '<div><span>정답</span><b>' + state.correct + ' / ' + SESSION_SIZE + '</b></div>' +
-        '<div><span>정답 입력 시간 합</span><b>' + secs + '초</b></div>' +
-        '<div><span>연속 스트릭</span><b>' + rec.currentStreak + '일 (최장 ' + rec.longestStreak + '일)</b></div>' +
-        '<div><span>획득 배지</span><b>' + esc(badges) + '</b></div>' +
+        '<div><span>정답 입력 시간 합</span><b>' + secs + ' <span>초</span></b></div>' +
+        '<div><span>연속 스트릭</span><b>' + rec.currentStreak + '</b></div>' +
+        '<div><span>최장 스트릭</span><b>' + rec.longestStreak + '</b></div>' +
+        '<div><span>획득 배지</span><b>' + badgesHtml + '</b></div>' +
       '</div></div>' +
       newBadgeText +
       '<div class="result-body"><p>' + esc(g.summary) + '</p></div>' +

@@ -82,9 +82,9 @@
     var steps = (data.howToPlay || []).map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("");
     var modeBtns =
       '<button type="button" class="seq-mode' + (state.mode === "classic" ? " active" : "") + '" data-mode="classic">' +
-        '<b>' + esc(K.classic) + ' · ♥ ' + classicLives + '</b><span>' + esc(data.modes.classic.description) + '</span></button>' +
+        '<b>클래식 · ♥ 3</b><span>' + esc(data.modes.classic.description) + '</span></button>' +
       '<button type="button" class="seq-mode' + (state.mode === "suddenDeath" ? " active" : "") + '" data-mode="suddenDeath">' +
-        '<b>' + esc(K.suddenDeath) + ' · ♥ ' + suddenLives + '</b><span>' + esc(data.modes.suddenDeath.description) + '</span></button>';
+        '<b>서든데스 · ♥ 1</b><span>' + esc(data.modes.suddenDeath.description) + '</span></button>';
     root.innerHTML = '<div class="q-stage" style="text-align:center;padding:10px 4px 4px">' +
       '<div class="result-kicker">SEQUENCE MEMORY · ' + esc(data.no) + '</div>' +
       '<h2 style="margin:12px 0 14px">' + esc(data.title) + '</h2>' +
@@ -250,8 +250,8 @@
         '<div><span>등급</span><b>' + esc(g.label) + '</b></div>' +
         '<div><span>도달 레벨</span><b>Lv.' + state.cleared + '</b></div>' +
         '<div><span>마지막 시퀀스 길이</span><b>' + seqLast + '개</b></div>' +
-        '<div><span>모드</span><b>' + esc(mLabel) + ' · ♥ ' + modeLives(state.mode) + '</b></div>' +
-        '<div><span>개인 최고 기록</span><b>Lv.' + best + (isBest ? ' ✦ 신기록' : (bestMode ? ' (' + esc(modeLabel(bestMode)) + ')' : '')) + '</b></div>' +
+        '<div><span>모드</span><b>' + esc(mLabel) + '</b></div>' +
+        '<div><span>개인 최고 기록</span><b>Lv.' + best + (isBest ? ' <span>✦ 신기록</span>' : (bestMode ? ' (' + esc(modeLabel(bestMode)) + ')' : '')) + '</b></div>' +
       '</div></div>' +
       '<div class="result-body"><p>' + esc(g.summary) + '</p></div>' +
       '<div class="result-col" style="margin-top:6px"><h4>↻ 다음 단계 훈련 팁</h4><p style="margin:0;font-size:14.5px;line-height:1.8">' + esc(g.tip) + '</p></div>' +
