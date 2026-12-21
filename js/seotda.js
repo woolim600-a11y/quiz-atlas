@@ -1785,7 +1785,8 @@ function settleShowdown(order, cardsByUid, folded, committed, pot) {
 
 function makeShowdownRows(res, pot, awards) {
   return res.rows.map(function (r) {
-    var p = G.players.find(function (x) { return x.id === r.id; });
+    var pid = r.id === 'me' ? 0 : intOr(String(r.id).slice(2), -1);
+    var p = G.players.filter(function (x) { return x.id === pid; })[0] || G.players[0];
     var sel = selectBest(p.cards);
     var aw = (awards && awards[p.id]) || 0;
     return {
@@ -3792,6 +3793,9 @@ function tickLoop() {
 }
 
 function init() {
+  window.__sdErrs = [];
+  window.addEventListener('error', function (e) { try { window.__sdErrs.push(String(e.message || e.error)); } catch (x) {} });
+  window.addEventListener('unhandledrejection', function (e) { try { window.__sdErrs.push('rej:' + String(e.reason)); } catch (x) {} });
   loadState();
   loadBrainCache();
   Sound.setMuted(state.muted);
