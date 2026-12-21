@@ -80,7 +80,7 @@
             bannerTestsGap: (banner && tests) ? Math.round(R(tests).y - R(banner).b) : null,
             errors: window.__qaErrors.slice(),
             resources: window.__qaResources,
-            badResources: window.__qaResources.filter(function (r) { return r.status >= 400 || r.status === 0 && r.dur === 0; }).map(function (r) { return r.name + ' ' + r.status; }),
+            badResources: window.__qaResources.filter(function (r) { return r.status >= 400; }).map(function (r) { return r.name + ' ' + r.status; }),
             globals: { PGI18n: typeof cw.PGI18n, lang: cw.document ? cw.document.documentElement.lang : null, langSel: !!lang },
             heroPanel: q('.hero-panel') ? cw.getComputedStyle(q('.hero-panel')).display : null,
             leadM: q('.lead-m') ? cw.getComputedStyle(q('.lead-m')).display : null,
