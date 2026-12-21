@@ -437,7 +437,7 @@
   }
 
   /* ---------- boot ---------- */
-  (function boot() {
+  function boot() {
     var saved = loadIdentity();
     if (saved) {
       state.mode = saved.birthDate ? "birth" : "zodiac";
@@ -452,5 +452,8 @@
     } else {
       renderIntro();
     }
-  })();
+  }
+  /* leaderboard.js(module) 실행 이후에 부트해야 자동 등록·보드 연동이 준비된다 */
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
 })();
