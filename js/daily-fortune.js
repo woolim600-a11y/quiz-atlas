@@ -193,7 +193,7 @@
     }
     html += '<p class="df-err" id="dfErr" role="alert"></p>' +
       '<button class="btn btn-primary" id="dfView" type="button">' + esc(ui("df.ui.button_view")) + ' →</button>' +
-      '<p class="df-foot-note">' + esc(ui("df.ui.label_updated")) + ' · ' + esc(ui("df.ui.label_kst")) + '</p>' +
+      '<p class="df-foot-note">' + esc(ui("df.ui.label_updated")) + ((window.PGI18n && window.PGI18n.lang === "ja") ? '・' : ' · ') + esc(ui("df.ui.label_kst")) + '</p>' +
       '</div>';
     root.innerHTML = html;
 

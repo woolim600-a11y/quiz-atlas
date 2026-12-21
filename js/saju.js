@@ -498,7 +498,16 @@
     document.getElementById("sjCopy").addEventListener("click", function () { window.QACopy(shareTitle + "\n" + shareText + "\n" + url, L("result.copied")); });
     document.getElementById("sjAgain").addEventListener("click", function () { state.result = null; renderIntro(); });
 
-    if (window.PGLeaderboard) window.PGLeaderboard.attach(root, "saju", 1, dmHanja + " · " + hanjaLine);
+    /* 공개 보드에는 원국 8글자를 노출하지 않고 일간 + 대표 오행 요약만 전달한다(생년월일시 역추론 방지). */
+    var dayEl = ELEMENTS[Math.floor(B.dayStemIndex / 2)];
+    var elName = elementName(dayEl);
+    var elSummary = elName;
+    if (lang === "en") elSummary = elName + " energy";
+    else if (lang === "ja") elSummary = elName + "の気";
+    else if (lang === "zh-CN") elSummary = elName + "气";
+    else if (lang === "es") elSummary = "energía de " + elName;
+    else if (lang === "fr") elSummary = "énergie " + elName;
+    if (window.PGLeaderboard) window.PGLeaderboard.attach(root, "saju", 1, dmHanja + " · " + elSummary);
   }
 
   renderIntro();
