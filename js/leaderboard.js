@@ -164,7 +164,10 @@
     spelling: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 15"; } },
     idioms: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 15"; } },
     geography: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 15"; } },
-    car_brands: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 100"; } }
+    car_brands: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 100"; } },
+    sequence_memory: { field: "value", dir: "desc", fmt: function (it) { return "Lv." + Number(it.value); } },
+    daily_trivia: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 1,500"; } },
+    consumption_archetype: { field: "createdAt", dir: "desc", fmt: function (it) { return fmtDate(it.createdAt); } }
   };
   function defaultNick() {
     var n = null;
@@ -316,7 +319,7 @@
     });
   }
 
-  var LATEST_TESTS = { archetype: 1, decision: 1, resilience: 1 };
+  var LATEST_TESTS = { archetype: 1, decision: 1, resilience: 1, consumption_archetype: 1 };
   /* 결과 화면에 보드+닉네임 폼을 붙이고, 완주 기록을 자동 등록한다. */
   function attach(root, testId, value, detail) {
     if (!root) return;
@@ -336,6 +339,8 @@
       '<p class="lb-status" role="status"></p></div>' +
       '<div class="lb-board" data-lb-test="' + testId + '"></div>';
     root.appendChild(wrap);
+    /* 결과 화면 하단 공통 지점: 자매 서비스 RELAY PEN 에디토리얼 배너 */
+    if (window.PGRelayPenBanner) window.PGRelayPenBanner.mount(root);
     bindRegister(wrap);
     var box = wrap.querySelector(".lb-register");
     var status = wrap.querySelector(".lb-status");
