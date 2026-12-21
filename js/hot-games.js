@@ -84,8 +84,15 @@
   /* 1) 즉시 로컬 기준 순위로 그려 두고(빈 화면 방지) */
   render(baseline(), false);
 
-  /* 2) playground_records 실측 기록 수 집계 → 도착하면 순위 갱신 */
+  /* 2) playground_records 실측 기록 수 집계 → 도착하면 순위 갱신
+   * 할당량 초과(429) 같은 실패가 확인되면 6시간 동안은 재시도하지 않고 로컬 폴백만 표시한다.
+   * 먼저 첫 번째 보드 하나만 조회해 실패 시 요청을 1회로 제한한다. */
+  var FAIL_KEY = "pg_hot_live_fail", FAIL_TTL = 6 * 60 * 60 * 1000;
+  function shouldTry() { try { var t = Number(localStorage.getItem(FAIL_KEY) || 0); return !(t && Date.now() - t < FAIL_TTL); } catch (e) { return true; } }
+  function markFail() { try { localStorage.setItem(FAIL_KEY, String(Date.now())); } catch (e) {} }
+  function clearFail() { try { localStorage.removeItem(FAIL_KEY); } catch (e) {} }
   function fetchCounts() {
+    if (!shouldTry()) return Promise.resolve(null);
     return new Promise(function (resolve) {
       var done = false;
       function finish(v) { if (!done) { done = true; resolve(v); } }
@@ -97,14 +104,19 @@
         var appMod = mods[0], fsMod = mods[1];
         var app = appMod.initializeApp(FIREBASE_CONFIG, "pg-hot-games");
         var db = fsMod.getFirestore(app);
-        return Promise.all(TESTS.map(function (t) {
-          var col = fsMod.collection(db, "playground_records", t.id, "scores");
-          return fsMod.getCountFromServer(col).then(function (snap) { return Number(snap.data().count) || 0; }).catch(function () { return 0; });
-        }));
+        function count(id) {
+          var col = fsMod.collection(db, "playground_records", id, "scores");
+          return fsMod.getCountFromServer(col).then(function (snap) { return Number(snap.data().count) || 0; });
+        }
+        return count(TESTS[0].id).then(function (first) {
+          return Promise.all(TESTS.slice(1).map(function (t) { return count(t.id).catch(function () { return 0; }); })).then(function (rest) {
+            return [first].concat(rest);
+          });
+        });
       }).then(function (counts) {
         var total = counts.reduce(function (a, b) { return a + b; }, 0);
-        finish(total > 0 ? counts : null);
-      }).catch(function () { finish(null); });
+        if (total > 0) { clearFail(); finish(counts); } else { clearFail(); finish(null); }
+      }).catch(function () { markFail(); finish(null); });
     });
   }
   fetchCounts().then(function (counts) {
