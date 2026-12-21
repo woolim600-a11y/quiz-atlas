@@ -19,7 +19,7 @@
   <script>
     (function () {
       var p = new URLSearchParams(location.search);
-      var w = Math.max(320, Math.min(480, Number(p.get('w')) || 390));
+      var w = Math.max(320, Math.min(1440, Number(p.get('w')) || 390));
       var h = Math.max(560, Math.min(960, Number(p.get('h')) || 844));
       var src = p.get('src') || '/';
       var f = document.getElementById('frame');
@@ -82,7 +82,8 @@
             resources: window.__qaResources,
             badResources: window.__qaResources.filter(function (r) { return r.status >= 400 || r.status === 0 && r.dur === 0; }).map(function (r) { return r.name + ' ' + r.status; }),
             globals: { PGI18n: typeof cw.PGI18n, lang: cw.document ? cw.document.documentElement.lang : null, langSel: !!lang },
-            title: d.title
+            title: d.title,
+            hot: (function(){ var hs = q('#hot-games'), hg = q('#hotGrid'), cards = hg ? [].slice.call(hg.children) : []; return { exists: !!hs, rect: R(hs), afterBanner: (hs && banner) ? R(hs).y >= R(banner).b - 1 : null, beforeTests: (hs && tests) ? R(hs).b <= R(tests).y + 1 : null, count: cards.length, ranks: cards.map(function(c){ var r=c.querySelector('.hot-rank'); return r ? r.textContent : null; }), names: cards.map(function(c){ var r=c.querySelector('.hot-name'); return r ? r.textContent : null; }), counts: cards.map(function(c){ var r=c.querySelector('.hot-count'); return r ? r.textContent : null; }), firstRect: cards[0] ? R(cards[0]) : null, lastRect: cards[cards.length-1] ? R(cards[cards.length-1]) : null, cols: (function(){ var ys={}; cards.forEach(function(c){ var y=Math.round(R(c).y); ys[y]=1; }); return cards.length ? Math.round(cards.filter(function(c){ return Math.round(R(c).y) === Math.round(R(cards[0]).y); }).length) : 0; })(), overflowX: cards.some(function(c){ var r=R(c); return r.x < -0.5 || r.r > iw + 0.5; }), sources: hs ? hs.getAttribute('data-source') : null, heading: q('#hotTitle') ? q('#hotTitle').textContent : null }; })()
           };
         } catch (e) { return { error: String(e) }; }
       };

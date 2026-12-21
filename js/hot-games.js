@@ -1,0 +1,114 @@
+/* 팔레트 : PLAYGROUND — 홈 "실시간 HOT 게임" 1~10
+ * playground_records/{test}/scores 실측 기록 수로 16종 중 상위 10종을 자동 정렬해 표시한다.
+ * Firestore 응답이 없으면(할당량·오프라인·규칙 차단) 최근 집계 스냅샷(2026-12-21 07:58 KST, 19건) 기준
+ * 로컬 폴백 순위로 같은 카드에 차분히 표시한다. */
+(function () {
+  "use strict";
+  var FIREBASE_CONFIG = {
+    apiKey: "AIzaSyAOREa3LeiJUOWNmZ9IxvPck3CQTOZ-hhA",
+    authDomain: "atelier-select.firebaseapp.com",
+    projectId: "atelier-select",
+    storageBucket: "atelier-select.firebasestorage.app",
+    messagingSenderId: "962177254631",
+    appId: "1:962177254631:web:300486c8f0617a5f67ce42"
+  };
+  /* 순서 = 동점(같은 기록 수) 시 우선순위 겸 로컬 폴백 기준. base = 최근 집계 참여 건수 */
+  var TESTS = [
+    { id: "color", href: "/color", name: "색채 민감도 테스트", icon: "◐", no: "NO.04", base: 5 },
+    { id: "vocab", href: "/vocab", name: "한국어 어휘력·문해력", icon: "✎", no: "NO.05", base: 3 },
+    { id: "reaction", href: "/reaction", name: "반응속도 측정기", icon: "◷", no: "NO.03", base: 2 },
+    { id: "resilience", href: "/resilience", name: "스트레스·회복 탄력성 아키타입", icon: "◉", no: "NO.06", base: 2 },
+    { id: "car_brands", href: "/car-brands", name: "자동차 브랜드 100종", icon: "❖", no: "NO.11", base: 1 },
+    { id: "geography", href: "/geography", name: "세계 지리·수도·국기", icon: "◎", no: "NO.10", base: 1 },
+    { id: "idioms", href: "/idioms", name: "사자성어·한자성어 감각", icon: "文", no: "NO.09", base: 1 },
+    { id: "spelling", href: "/spelling", name: "한국어 맞춤법·띄어쓰기", icon: "✓", no: "NO.08", base: 1 },
+    { id: "logic", href: "/logic", name: "논리 추론·패턴 감각", icon: "▣", no: "NO.07", base: 1 },
+    { id: "decision", href: "/decision", name: "의사결정 아키타입", icon: "◇", no: "NO.02", base: 1 },
+    { id: "archetype", href: "/archetype", name: "집중 아키타입", icon: "◈", no: "NO.01", base: 1 },
+    { id: "sequence_memory", href: "/sequence-memory", name: "타일 시퀀스 메모리", icon: "▦", no: "NO.12", base: 0 },
+    { id: "daily_trivia", href: "/daily-trivia", name: "데일리 상식 퀴즈", icon: "✦", no: "NO.13", base: 0 },
+    { id: "consumption_archetype", href: "/consumption-archetype", name: "일상 소비·기록 아키타입", icon: "◫", no: "NO.14", base: 0 },
+    { id: "daily_fortune", href: "/daily-fortune", name: "오늘의 운세", icon: "✧", no: "NO.15", base: 0 },
+    { id: "saju", href: "/saju", name: "사주팔자 풀이", icon: "☰", no: "NO.16", base: 0 }
+  ];
+  var COUNT_FMT = {
+    ko: function (n) { return "참여 " + n + "회"; },
+    en: function (n) { return n + (n === 1 ? " play" : " plays"); },
+    ja: function (n) { return n + "回プレイ"; },
+    "zh-CN": function (n) { return n + "次参与"; },
+    es: function (n) { return n + (n === 1 ? " partida" : " partidas"); },
+    fr: function (n) { return n + (n === 1 ? " partie" : " parties"); }
+  };
+  var DEADLINE_MS = 4500;
+  var grid = document.getElementById("hotGrid");
+  if (!grid) return;
+  var section = document.getElementById("hot-games");
+  var lastKey = "";
+  var live = false;
+
+  function curLang() {
+    try { if (window.PGI18n && window.PGI18n.lang) return window.PGI18n.lang; } catch (e) {}
+    var q = new URLSearchParams(location.search).get("lang");
+    if (q) return q;
+    try { return localStorage.getItem("pg_lang") || "ko"; } catch (e) { return "ko"; }
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+  function rank(counts) {
+    var arr = TESTS.map(function (t, i) { return { t: t, c: Math.max(0, Number(counts[i]) || 0), i: i }; });
+    arr.sort(function (a, b) { return (b.c - a.c) || (a.i - b.i); });
+    return arr.slice(0, 10);
+  }
+  function render(counts, isLive) {
+    var top = rank(counts);
+    var key = curLang() + "|" + (isLive ? "L" : "F") + "|" + top.map(function (x) { return x.t.id + ":" + x.c; }).join(",");
+    if (key === lastKey) return;
+    lastKey = key;
+    var fmt = COUNT_FMT[curLang()] || COUNT_FMT.ko;
+    grid.innerHTML = top.map(function (x, i) {
+      var r = i + 1;
+      return '<li class="hot-card' + (r <= 3 ? " is-top" : "") + '">' +
+        '<a href="' + x.t.href + '">' +
+        '<span class="hot-top"><span class="hot-rank">' + r + '</span><span class="hot-icon" aria-hidden="true">' + x.t.icon + '</span></span>' +
+        '<strong class="hot-name">' + esc(x.t.name) + '</strong>' +
+        '<span class="hot-meta"><span class="hot-no">' + x.t.no + '</span><span class="hot-count">' + esc(fmt(x.c)) + '</span></span>' +
+        '</a></li>';
+    }).join("");
+    if (section) section.setAttribute("data-source", isLive ? "live" : "fallback");
+  }
+  function baseline() { return TESTS.map(function (t) { return t.base; }); }
+
+  /* 1) 즉시 로컬 기준 순위로 그려 두고(빈 화면 방지) */
+  render(baseline(), false);
+
+  /* 2) playground_records 실측 기록 수 집계 → 도착하면 순위 갱신 */
+  function fetchCounts() {
+    return new Promise(function (resolve) {
+      var done = false;
+      function finish(v) { if (!done) { done = true; resolve(v); } }
+      setTimeout(function () { finish(null); }, DEADLINE_MS);
+      Promise.all([
+        import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js")
+      ]).then(function (mods) {
+        var appMod = mods[0], fsMod = mods[1];
+        var app = appMod.initializeApp(FIREBASE_CONFIG, "pg-hot-games");
+        var db = fsMod.getFirestore(app);
+        return Promise.all(TESTS.map(function (t) {
+          var col = fsMod.collection(db, "playground_records", t.id, "scores");
+          return fsMod.getCountFromServer(col).then(function (snap) { return Number(snap.data().count) || 0; }).catch(function () { return 0; });
+        }));
+      }).then(function (counts) {
+        var total = counts.reduce(function (a, b) { return a + b; }, 0);
+        finish(total > 0 ? counts : null);
+      }).catch(function () { finish(null); });
+    });
+  }
+  fetchCounts().then(function (counts) {
+    live = !!counts;
+    render(live ? counts : baseline(), live);
+  });
+})();
