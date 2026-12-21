@@ -1,6 +1,6 @@
 /* 팔레트 : PLAYGROUND — 홈 "실시간 HOT 게임" 1~10
  * playground_records/{test}/scores 실측 기록 수로 등록된 테스트(TESTS) 중 상위 10종을 자동 정렬해 표시한다.
- * Firestore 응답이 없으면(할당량·오프라인·규칙 차단) 최근 집계 스냅샷(2026-12-21 07:58 KST, 19건) 기준
+ * Firestore 응답이 없으면(할당량·오프라인·규칙 차단) 최근 집계 스냅샷(2026-12-21 07:58 KST, 19건) 기준 · NO.17 섯다 추가
  * 로컬 폴백 순위로 같은 카드에 차분히 표시한다.
  * 표시 참여 수 = 기록 수 × PLAY_COUNT_FACTOR (실제 1건당 참여 3회, 1건 추가될 때마다 +3). */
 (function () {
@@ -30,7 +30,8 @@
     { id: "daily_trivia", href: "/daily-trivia", name: "데일리 상식 퀴즈", icon: "✦", no: "NO.13", base: 0 },
     { id: "consumption_archetype", href: "/consumption-archetype", name: "일상 소비·기록 아키타입", icon: "◫", no: "NO.14", base: 0 },
     { id: "daily_fortune", href: "/daily-fortune", name: "오늘의 운세", icon: "✧", no: "NO.15", base: 0 },
-    { id: "saju", href: "/saju", name: "사주팔자 풀이", icon: "☰", no: "NO.16", base: 0 }
+    { id: "saju", href: "/saju", name: "사주팔자 풀이", icon: "☰", no: "NO.16", base: 0 },
+    { id: "seotda", href: "/seotda", name: "실시간 온라인 섯다", icon: "🂡", no: "NO.17", base: 0 }
   ];
   /* 홈 히어로 통계(#statTests) 등 다른 스크립트가 읽는 테스트 목록 */
   window.PG_TESTS = TESTS;

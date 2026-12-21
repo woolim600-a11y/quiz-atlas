@@ -1,0 +1,270 @@
+/* 팔레트 : PLAYGROUND — NO.17 실시간 온라인 섯다 전용 스타일
+   mini-apps/seotda 의 짙은 펠트 테이블 CSS를 #seotdaApp 아래로 스코프하고,
+   PLAYGROUND 에디토리얼 팔레트(딥 네이비 + 웜 골드)로 색을 다시 맞춘다. */
+#seotdaApp *, #seotdaApp *::before, #seotdaApp *::after{ box-sizing: border-box; }#seotdaApp [hidden]{ display: none !important; }#seotdaApp{
+    --felt-0: #06120E;
+    --felt-1: #0B241C;
+    --felt-2: #103529;
+    --wood-0: #140D08;
+    --wood-1: #1E140B;
+    --wood-2: #3A2414;
+    --wood-line: #6B4A20;
+    --gold: #E3B964;
+    --gold-strong: #F4D48A;
+    --gold-dim: #A8823E;
+    --ink: #F3E9D2;
+    --muted: #B7C9BD;
+    --faint: #8AA195;
+    --crimson: #C8432F;
+    --win: #7FE0A6;
+    --lose: #F0A192;
+    --font-display: Hanna, 'Do Hyeon', Pretendard, sans-serif;
+    --font-read: Pretendard, system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    --font-num: 'Barlow Condensed', 'Bodoni Moda', Pretendard, sans-serif;
+  }#seotdaApp{ -webkit-text-size-adjust: 100%; }#seotdaApp, #seotdaApp{ min-height: 100%; }#seotdaApp{
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--font-read);
+    font-size: 15px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+    background:
+      radial-gradient(130% 90% at 50% -10%, #16463A 0%, #0B241D 44%, #06110D 100%) fixed;
+  }#seotdaApp button, #seotdaApp input{ font: inherit; color: inherit; }#seotdaApp button{ cursor: pointer; }#seotdaApp :focus-visible{ outline: 2px solid var(--gold-strong); outline-offset: 2px; }#seotdaApp svg{ display: block; }#seotdaApp .shell{
+    position: relative;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 10px 12px calc(20px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }#seotdaApp .topbar{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 4px 2px; }#seotdaApp .brand{ display: flex; align-items: center; gap: 8px; margin-right: auto; min-width: 0; }#seotdaApp .brand-mark{
+    width: 28px; height: 28px; border-radius: 50%; flex: 0 0 auto;
+    background: radial-gradient(circle at 34% 32%, #F8D98A 0%, #E3B964 40%, #C8432F 72%, #7A1F1A 100%);
+    box-shadow: 0 0 0 2px rgba(227,185,100,.35), 0 2px 8px rgba(0,0,0,.5);
+  }#seotdaApp .brand h1{ margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 26px; line-height: 1; color: var(--gold-strong); letter-spacing: .02em; }#seotdaApp .chips-pill{
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 12px; border-radius: 999px;
+    background: rgba(0,0,0,.38); border: 1px solid rgba(227,185,100,.32);
+    font-family: var(--font-num); font-size: 19px; font-weight: 600; color: var(--gold-strong); line-height: 1;
+    white-space: nowrap;
+  }#seotdaApp .coin{
+    width: 15px; height: 15px; border-radius: 50%; flex: 0 0 auto;
+    background: radial-gradient(circle at 34% 30%, #FFE9A8, #C89432 75%);
+    box-shadow: inset 0 0 0 2px rgba(110,74,18,.65);
+  }#seotdaApp .tb-btn{
+    min-height: 44px; padding: 0 12px; border-radius: 12px;
+    border: 1px solid rgba(227,185,100,.3); background: rgba(227,185,100,.08);
+    color: var(--ink); font-weight: 600; font-size: 14px;
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  }#seotdaApp .tb-btn:active{ transform: translateY(1px); }#seotdaApp .tb-btn.mode{ color: var(--gold-strong); font-size: 13px; }#seotdaApp .tb-btn .spec{ display: inline-flex; }#seotdaApp .ai-pill{
+    display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px;
+    background: rgba(0,0,0,.38); border: 1px solid rgba(227,185,100,.28);
+    font-size: 12px; font-weight: 600; color: #E4D3AB; white-space: nowrap;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+  }#seotdaApp .cols{ display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 14px; align-items: start; }#seotdaApp .cols > *{ min-width: 0; }@media (max-width: 900px){#seotdaApp .cols{ grid-template-columns: 1fr; } }#seotdaApp .hall{
+    background: linear-gradient(180deg, #22160C 0%, #140D07 100%);
+    border: 1px solid var(--wood-line); border-radius: 18px;
+    padding: 12px 12px 10px;
+    box-shadow: 0 10px 26px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.05);
+    position: sticky; top: 10px;
+  }@media (max-width: 900px){#seotdaApp .hall{ position: static; } }#seotdaApp .hall-head{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }#seotdaApp .hall-head h2{ margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 21px; color: var(--gold-strong); letter-spacing: .02em; line-height: 1.1; }#seotdaApp .hall-clock{
+    font-size: 11.5px; color: #E4D3AB; background: rgba(0,0,0,.4);
+    padding: 4px 9px; border-radius: 999px; border: 1px solid rgba(227,185,100,.24);
+    white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
+  }#seotdaApp .hall-clock svg{ width: 12px; height: 12px; }#seotdaApp .hall-toggle{
+    display: none; margin-left: auto; min-height: 44px; padding: 0 12px;
+    border-radius: 12px; border: 1px solid rgba(227,185,100,.3);
+    background: rgba(227,185,100,.08); color: var(--ink); font-size: 13px; font-weight: 600;
+  }#seotdaApp .hall-summary{
+    display: none; width: 100%; min-height: 44px; margin-top: 8px; padding: 0 10px;
+    border-radius: 12px; border: 1px solid rgba(227,185,100,.22);
+    background: rgba(0,0,0,.28); color: #EADFC6; font-size: 13px; text-align: left;
+  }#seotdaApp .hall-body{ margin-top: 8px; }#seotdaApp .hall-me{
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 10px; border-radius: 12px; background: rgba(0,0,0,.3);
+    border: 1px solid rgba(227,185,100,.16); font-size: 13.5px;
+  }#seotdaApp .hall-me .lbl{ color: var(--faint); font-size: 12px; }#seotdaApp .hall-me strong{ color: var(--gold-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }#seotdaApp .nick-btn{
+    margin-left: auto; min-height: 44px; padding: 0 10px; flex: 0 0 auto;
+    border-radius: 10px; border: 1px solid rgba(227,185,100,.3);
+    background: rgba(227,185,100,.1); color: var(--ink); font-size: 12.5px; font-weight: 600;
+  }#seotdaApp .hall-list{ list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; max-height: 372px; overflow: auto; }#seotdaApp .hall-row{ display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 10px; font-size: 13.5px; color: #EADFC6; }#seotdaApp .hall-row .rk{
+    width: 24px; height: 24px; flex: 0 0 auto; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--font-num); font-weight: 700; font-size: 15px; color: #C9B27F; background: rgba(255,255,255,.05);
+  }#seotdaApp .hall-row.top1 .rk{ color: #2A1A06; background: radial-gradient(circle at 35% 30%, #FFE9A8, #D2A244); }#seotdaApp .hall-row.top2 .rk{ color: #1E2228; background: radial-gradient(circle at 35% 30%, #F2F5F9, #AEB8C4); }#seotdaApp .hall-row.top3 .rk{ color: #2A1608; background: radial-gradient(circle at 35% 30%, #F0C29A, #C4834E); }#seotdaApp .hall-row .line{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }#seotdaApp .hall-row .nm{ color: var(--ink); font-weight: 600; }#seotdaApp .hall-row .bal{ font-family: var(--font-num); font-size: 16px; font-weight: 600; color: var(--gold-strong); }#seotdaApp .hall-row.me{ background: rgba(227,185,100,.14); border: 1px solid rgba(227,185,100,.36); }#seotdaApp .hall-row.me .rk{ color: #2A1A06; background: var(--gold); }#seotdaApp .hall-foot{ margin: 8px 2px 0; font-size: 11.5px; color: #A3927A; }@media (max-width: 900px){#seotdaApp .hall-toggle{ display: inline-flex; align-items: center; }#seotdaApp .hall.collapsed .hall-body{ display: none; }#seotdaApp .hall.collapsed .hall-summary{ display: block; }
+  }#seotdaApp .stage{ position: relative; min-width: 0; }#seotdaApp .table{
+    position: relative;
+    border-radius: 26px;
+    border: 2px solid var(--wood-line);
+    background: radial-gradient(120% 85% at 50% 36%, #18523F 0%, #0F352A 48%, #071B15 100%);
+    box-shadow: inset 0 0 80px rgba(0,0,0,.62), inset 0 0 0 6px rgba(0,0,0,.24), 0 16px 36px rgba(0,0,0,.5);
+    padding: 14px clamp(10px, 3vw, 22px) calc(14px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 10px;
+    overflow: hidden;
+    min-height: min(78dvh, 720px);
+  }#seotdaApp .table::before{
+    content: ''; position: absolute; inset: 12px; border-radius: 20px;
+    border: 1px solid rgba(227,185,100,.14); pointer-events: none;
+  }#seotdaApp .seats{ display: flex; justify-content: center; gap: clamp(10px, 4vw, 26px); flex-wrap: wrap; padding-top: 2px; min-height: 10px; }#seotdaApp .seat{
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    padding: 8px 12px 9px; border-radius: 16px;
+    background: rgba(0,0,0,.24); border: 1px solid rgba(227,185,100,.14);
+    transition: box-shadow .25s, border-color .25s, opacity .25s;
+    min-width: 122px; max-width: 100%;
+  }#seotdaApp .seat.turn{ border-color: rgba(244,212,138,.75); box-shadow: 0 0 0 1px rgba(244,212,138,.4), 0 0 22px rgba(244,212,138,.22); }#seotdaApp .seat.folded{ opacity: .55; }#seotdaApp .seat-head{ display: flex; align-items: baseline; gap: 8px; font-size: 13px; max-width: 100%; }#seotdaApp .seat-name{ font-weight: 700; color: var(--ink); white-space: nowrap; }#seotdaApp .seat-tag{ align-self: center; font-size: 10.5px; font-weight: 700; color: var(--gold-strong); padding: 1px 6px; border-radius: 999px; background: rgba(227,185,100,.14); border: 1px solid rgba(227,185,100,.3); white-space: nowrap; }#seotdaApp .seat-chips{ font-family: var(--font-num); font-size: 15px; color: var(--gold); white-space: nowrap; }#seotdaApp .seat-cards{ display: flex; gap: 4px; perspective: 700px; }#seotdaApp .seat-status{ font-size: 12px; min-height: 17px; color: #CFE3D8; text-align: center; line-height: 1.35; }#seotdaApp .seat-status strong{ color: var(--gold-strong); font-weight: 700; }#seotdaApp .card{
+    position: relative; width: var(--cw, 60px); aspect-ratio: 2 / 3;
+    border-radius: 8px; overflow: hidden; flex: 0 0 auto;
+    background: #0B1F19;
+    box-shadow: 0 4px 10px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.55);
+  }#seotdaApp .card .card-svg{ width: 100%; height: 100%; }#seotdaApp .card.slot{ background: rgba(255,255,255,.035); border: 1px dashed rgba(227,185,100,.25); box-shadow: none; }#seotdaApp .seat .card{ --cw: clamp(46px, 13vw, 62px); }#seotdaApp .me .card{ --cw: clamp(82px, 23vw, 112px); border-radius: 12px; }#seotdaApp .card.best{ box-shadow: 0 0 0 2.5px var(--gold-strong), 0 0 16px rgba(244,212,138,.55), 0 4px 10px rgba(0,0,0,.45); }#seotdaApp .card.unused{ opacity: .52; filter: saturate(.7); }@keyframes flipIn{#seotdaApp from{ transform: rotateY(86deg) scale(.97); opacity: .25; }#seotdaApp to{ transform: none; opacity: 1; } }#seotdaApp .card.revealed{ animation: flipIn .34s cubic-bezier(.2,.7,.2,1) both; }@keyframes peekPulse{#seotdaApp 0%, #seotdaApp 100%{ box-shadow: 0 0 0 2px rgba(244,212,138,.55), 0 0 14px rgba(244,212,138,.3), 0 4px 10px rgba(0,0,0,.45); }#seotdaApp 50%{ box-shadow: 0 0 0 2.5px rgba(244,212,138,.95), 0 0 26px rgba(244,212,138,.55), 0 4px 10px rgba(0,0,0,.45); }
+  }#seotdaApp .card.peek{ touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; animation: peekPulse 1.8s ease-in-out infinite; }#seotdaApp .card.peek .cover{
+    position: absolute; inset: 0;
+    clip-path: inset(calc(var(--peel, 0) * 100%) 0 0 0);
+    will-change: clip-path; pointer-events: none;
+  }#seotdaApp .card.peek .cover .card-svg{ width: 100%; height: 100%; }#seotdaApp .card.peek.auto .cover{ transition: clip-path .82s cubic-bezier(.3,.7,.2,1); }#seotdaApp .card.peek .peel-hint{
+    position: absolute; left: 0; right: 0; bottom: 10%;
+    text-align: center; font-size: 11.5px; font-weight: 700; color: #FFE9B0;
+    text-shadow: 0 1px 4px #000, 0 0 8px rgba(0,0,0,.8);
+  }@media (prefers-reduced-motion: reduce){#seotdaApp .card.peek{ animation: none; box-shadow: 0 0 0 2px rgba(244,212,138,.8), 0 4px 10px rgba(0,0,0,.45); }#seotdaApp .card.revealed{ animation: none; }
+  }#seotdaApp .center{ display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 2px 0; }#seotdaApp .pot{
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 7px 16px 7px 12px; border-radius: 999px;
+    background: rgba(0,0,0,.32); border: 1px solid rgba(227,185,100,.24);
+  }#seotdaApp .pot-chips{ position: relative; width: 26px; height: 26px; flex: 0 0 auto; }#seotdaApp .pot-chips i{
+    position: absolute; width: 20px; height: 20px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #F7D98C, #C24C32 78%);
+    border: 2px dashed rgba(255,238,196,.8);
+  }#seotdaApp .pot-chips i:nth-child(1){ left: 0; top: 5px; }#seotdaApp .pot-chips i:nth-child(2){ left: 4px; top: 2px; }#seotdaApp .pot-chips i:nth-child(3){ left: 8px; top: 0; }#seotdaApp .pot-label{ font-size: 12px; color: var(--muted); }#seotdaApp .pot-amt{ font-family: var(--font-num); font-size: 27px; font-weight: 700; line-height: 1; color: var(--gold-strong); }#seotdaApp .pot-amt small{ font-size: 15px; font-weight: 600; margin-left: 1px; }#seotdaApp .round-line{ font-size: 12.5px; color: #C6D9CD; min-height: 18px; text-align: center; }#seotdaApp .round-line b{ color: var(--gold-strong); font-weight: 700; }#seotdaApp .me{ display: flex; flex-direction: column; align-items: center; gap: 8px; }#seotdaApp .me-cards{ display: flex; gap: clamp(6px, 2.5vw, 12px); justify-content: center; perspective: 900px; }#seotdaApp .hand-tag{
+    min-height: 26px; font-size: 13px; font-weight: 600; color: var(--gold-strong);
+    background: rgba(0,0,0,.32); border: 1px solid rgba(227,185,100,.22);
+    padding: 3px 12px; border-radius: 999px; text-align: center; max-width: 100%;
+  }#seotdaApp .hand-tag:empty{ display: none; }#seotdaApp .actions{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-top: auto; }#seotdaApp .act{
+    min-height: 52px; padding: 4px 3px; border-radius: 14px;
+    border: 1px solid rgba(227,185,100,.36);
+    background: linear-gradient(180deg, #244C3E 0%, #163329 100%);
+    color: #F7EED8; font-weight: 700; font-size: 15px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    transition: transform .08s, filter .15s, opacity .15s;
+  }#seotdaApp .act small{ font-family: var(--font-num); font-weight: 600; font-size: 13.5px; color: var(--gold-strong); letter-spacing: .02em; line-height: 1.1; }#seotdaApp .act:active:not(:disabled){ transform: translateY(1px) scale(.985); filter: brightness(1.15); }#seotdaApp .act:disabled{ opacity: .3; }#seotdaApp .act.die{ border-color: rgba(226,116,96,.5); background: linear-gradient(180deg, #4A231D 0%, #2E1512 100%); }#seotdaApp .act.die small{ color: #F0B3A6; }#seotdaApp .act.call:not(:disabled){ border-color: rgba(244,212,138,.7); }#seotdaApp .ticker{ min-height: 19px; text-align: center; font-size: 12.5px; color: #BFD3C6; }#seotdaApp .overlay{
+    position: absolute; inset: 0; z-index: 5;
+    display: flex; align-items: center; justify-content: center;
+    padding: 14px; border-radius: 26px;
+    background: rgba(3,10,8,.66);
+    -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  }#seotdaApp .panel{
+    width: min(100%, 430px); max-height: 100%; overflow: auto;
+    background: linear-gradient(180deg, #241910 0%, #150F09 100%);
+    border: 1px solid var(--wood-line); border-radius: 22px;
+    padding: 18px 16px; text-align: center;
+    box-shadow: 0 18px 44px rgba(0,0,0,.65);
+  }#seotdaApp .panel-title{ margin: 0 0 2px; font-family: var(--font-display); font-weight: 400; font-size: 30px; color: var(--gold-strong); letter-spacing: .03em; line-height: 1.15; }#seotdaApp .panel-sub{ margin: 0 0 12px; font-size: 13px; color: var(--muted); }#seotdaApp .seg-block{ margin: 10px 0 0; text-align: left; }#seotdaApp .seg-label{ font-size: 12px; color: var(--faint); margin: 0 0 5px 2px; }#seotdaApp .seg{ display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }#seotdaApp .seg-btn{
+    min-height: 46px; border-radius: 12px; border: 1px solid rgba(227,185,100,.26);
+    background: rgba(0,0,0,.3); color: #E6DAC1; font-weight: 600; font-size: 14px;
+    transition: background .15s, color .15s, border-color .15s;
+  }#seotdaApp .seg-btn.on{ background: linear-gradient(180deg, #F4D48A, #D5A648); color: #24170A; border-color: #F4D48A; }#seotdaApp .panel-meta{ margin: 12px 0 0; font-size: 13.5px; color: #E4D8BF; }#seotdaApp .panel-meta b{ font-family: var(--font-num); font-size: 17px; color: var(--gold-strong); }#seotdaApp .panel-stats{ margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }#seotdaApp .cta{
+    width: 100%; min-height: 54px; margin-top: 12px; border-radius: 16px; border: 0;
+    background: linear-gradient(180deg, #F7DB98 0%, #D2A244 100%);
+    color: #24170A; font-size: 17px; font-weight: 800; letter-spacing: .01em;
+    box-shadow: 0 6px 16px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.5);
+  }#seotdaApp .cta:active{ transform: translateY(1px); }#seotdaApp .cta:disabled{ opacity: .4; }#seotdaApp .cta.charge{ background: linear-gradient(180deg, #7FD6AE 0%, #3B8E6D 100%); color: #08160F; }#seotdaApp .ghost{
+    min-height: 48px; padding: 0 14px; border-radius: 14px;
+    border: 1px solid rgba(227,185,100,.3); background: rgba(0,0,0,.25);
+    color: var(--ink); font-weight: 600; font-size: 14px;
+  }#seotdaApp .res-title{ margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 40px; line-height: 1.1; letter-spacing: .03em; }#seotdaApp .res-title.win{ color: var(--gold-strong); text-shadow: 0 0 22px rgba(244,212,138,.35); }#seotdaApp .res-title.lose{ color: #D8C6B4; }#seotdaApp .res-title.rematch{ color: #9FD4F0; }#seotdaApp .res-amount{ margin: 4px 0 0; font-family: var(--font-num); font-size: 28px; font-weight: 700; color: var(--gold-strong); }#seotdaApp .res-amount.minus{ color: var(--lose); }#seotdaApp .res-rows{ display: flex; flex-direction: column; gap: 6px; margin: 12px 0 6px; }#seotdaApp .res-row{ display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 12px; background: rgba(0,0,0,.28); border: 1px solid transparent; text-align: left; }#seotdaApp .res-row.won{ border-color: rgba(244,212,138,.55); background: rgba(227,185,100,.12); }#seotdaApp .res-row .rname{ width: 52px; flex: 0 0 auto; font-size: 12.5px; font-weight: 700; color: #EDE2C8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }#seotdaApp .res-row .rcards{ display: flex; gap: 3px; flex: 0 0 auto; }#seotdaApp .res-row .rcards .card{ --cw: 34px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,.45); }#seotdaApp .res-row .rinfo{ min-width: 0; flex: 1; font-size: 11.5px; color: #B9CEC1; line-height: 1.28; }#seotdaApp .res-row .rinfo b{ display: block; color: var(--gold-strong); font-size: 13.5px; font-weight: 700; }#seotdaApp .res-row .rdelta{ font-family: var(--font-num); font-weight: 700; font-size: 17px; flex: 0 0 auto; }#seotdaApp .res-row .rdelta.plus{ color: var(--win); }#seotdaApp .res-row .rdelta.minus{ color: var(--lose); }#seotdaApp .res-note{ margin: 6px 0 0; font-size: 12.5px; color: var(--muted); min-height: 17px; }#seotdaApp .res-btns{ display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: stretch; }#seotdaApp .res-btns .cta{ margin-top: 8px; }#seotdaApp .res-btns .ghost{ margin-top: 8px; }#seotdaApp .backdrop{
+    position: fixed; inset: 0; z-index: 40;
+    background: rgba(2,8,6,.74);
+    display: flex; align-items: flex-end; justify-content: center; padding: 8px;
+  }@media (min-width: 640px){#seotdaApp .backdrop{ align-items: center; } }#seotdaApp .sheet{
+    width: min(100%, 540px); max-height: min(88dvh, 780px);
+    display: flex; flex-direction: column; overflow: hidden;
+    background: linear-gradient(180deg, #241910 0%, #140E08 100%);
+    border: 1px solid var(--wood-line); border-radius: 22px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.7);
+  }#seotdaApp .sheet-head{ display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 16px 10px; border-bottom: 1px solid rgba(227,185,100,.16); }#seotdaApp .sheet-head h2{ margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 24px; color: var(--gold-strong); letter-spacing: .02em; }#seotdaApp .sheet-body{ padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); overflow: auto; }#seotdaApp .sheet-actions{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }#seotdaApp .sheet-actions .cta{ margin-top: 0; min-height: 50px; font-size: 15px; }#seotdaApp .sheet-actions .ghost{ min-height: 50px; }#seotdaApp .jk-group{ margin: 12px 2px 4px; font-size: 12.5px; font-weight: 700; color: var(--faint); display: flex; align-items: baseline; gap: 6px; }#seotdaApp .jk-group:first-child{ margin-top: 0; }#seotdaApp .jk-group span{ font-weight: 400; font-size: 11.5px; }#seotdaApp .jk-list{ list-style: none; margin: 0; padding: 0; }#seotdaApp .jk-list li{ display: grid; grid-template-columns: 92px minmax(0, 1fr); column-gap: 8px; row-gap: 1px; padding: 7px 6px; border-bottom: 1px dashed rgba(227,185,100,.13); font-size: 13px; }#seotdaApp .jk-list li b{ color: var(--gold-strong); font-size: 14px; }#seotdaApp .jk-list li span{ color: #CBD9CF; }#seotdaApp .jk-list li em{ grid-column: 2; font-style: normal; color: #9DB3A6; font-size: 12px; line-height: 1.4; }#seotdaApp .jk-note{ margin: 12px 0 0; padding: 9px 10px; border-radius: 12px; background: rgba(0,0,0,.28); border: 1px solid rgba(227,185,100,.14); font-size: 12.5px; color: #C9D9CE; line-height: 1.5; }#seotdaApp .field-label{ display: block; margin: 4px 2px 6px; font-size: 13px; color: var(--muted); text-align: left; }#seotdaApp .text-input{
+    width: 100%; min-height: 50px; padding: 0 14px; border-radius: 12px;
+    border: 1px solid rgba(227,185,100,.35); background: rgba(0,0,0,.35);
+    color: var(--ink); font-size: 16px; font-weight: 600;
+  }#seotdaApp .text-input:focus{ outline: 2px solid var(--gold-strong); outline-offset: 1px; }#seotdaApp .field-err{ margin: 6px 2px 0; min-height: 16px; font-size: 12px; color: var(--lose); text-align: left; }#seotdaApp .set-note{ margin: 10px 0 0; font-size: 12px; color: var(--faint); text-align: left; }
+
+/* ── PLAYGROUND 에디토리얼 팔레트 오버라이드 (deep navy + warm gold) ── */
+#seotdaApp{
+  --felt-0:#08111f; --felt-1:#101d33; --felt-2:#172a46;
+  --wood-0:#0b1220; --wood-1:#101a2c; --wood-2:#1b2c48; --wood-line:#5a6b86;
+  --gold:#c4a26b; --gold-strong:#ecd7a4; --gold-dim:#8f7547;
+  --ink:#f2ebda; --muted:#b8c4d6; --faint:#8796ad;
+  --crimson:#c8432f; --win:#8fe0b0; --lose:#f0a192;
+  --font-display:"Noto Serif KR",Georgia,serif;
+  --font-read:"Noto Sans KR",Pretendard,system-ui,-apple-system,sans-serif;
+  --font-num:"Noto Serif KR",Georgia,serif;
+  background:radial-gradient(120% 80% at 50% -10%, #1a2c48 0%, #0d1830 46%, #070e1b 100%);
+  color:var(--ink); font-family:var(--font-read); line-height:1.45;
+  border-radius:20px; padding:10px; position:relative; overflow:hidden;
+}
+#seotdaApp .shell{max-width:100%; padding:6px 4px 10px;}
+#seotdaApp .table{
+  background:radial-gradient(120% 85% at 50% 36%, #213b60 0%, #132645 48%, #0a1528 100%);
+  border-color:var(--wood-line);
+  min-height:0;
+}
+#seotdaApp .brand h1{font-family:var(--font-display); font-weight:700; font-size:24px; color:var(--gold-strong);}
+#seotdaApp .card{background:#0a1628;}
+#seotdaApp .seat{background:rgba(4,10,22,.34);}
+#seotdaApp .seat-status{color:#cfdaea;}
+#seotdaApp .hall{background:linear-gradient(180deg,#16233a 0%,#0c1628 100%);}
+#seotdaApp .ai-pill{max-width:100%;}
+#seotdaApp .panel-kicker{font-size:11px; font-weight:700; letter-spacing:.2em; color:var(--gold); margin:0 0 8px; text-transform:uppercase;}
+#seotdaApp .topbar .sd-nick{max-width:96px; overflow:hidden; text-overflow:ellipsis;}
+
+/* ── 메뉴 / 대기 화면 ── */
+#seotdaApp .sd-panel{background:rgba(4,10,22,.44); border:1px solid rgba(196,162,107,.24); border-radius:18px; padding:18px 16px 16px;}
+#seotdaApp .sd-menu{display:flex; flex-direction:column; gap:12px;}
+#seotdaApp .sd-menu .seg-block{margin:0;}
+#seotdaApp .mode-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:4px;}
+#seotdaApp .mode-card{display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-align:left; min-height:84px; padding:14px 14px 12px; border-radius:16px; border:1px solid rgba(196,162,107,.28); background:rgba(255,255,255,.04); color:var(--ink); transition:border-color .2s, background .2s, transform .15s;}
+#seotdaApp .mode-card:hover{border-color:rgba(236,215,164,.6); background:rgba(196,162,107,.1);}
+#seotdaApp .mode-card:active{transform:translateY(1px);}
+#seotdaApp .mode-card b{font-family:var(--font-display); font-size:17px; color:var(--gold-strong); font-weight:700;}
+#seotdaApp .mode-card span{font-size:12.5px; color:var(--muted); line-height:1.5;}
+#seotdaApp .mode-card.primary{background:linear-gradient(160deg,rgba(196,162,107,.24),rgba(196,162,107,.08)); border-color:rgba(236,215,164,.55);}
+#seotdaApp .mode-card.join{gap:6px;}
+#seotdaApp .sd-join-row{display:flex; gap:6px; width:100%;}
+#seotdaApp .sd-join-row input{flex:1 1 auto; min-width:0; height:44px; padding:0 10px; border-radius:12px; border:1px solid rgba(196,162,107,.34); background:rgba(0,0,0,.32); color:var(--ink); font-size:16px; font-weight:700; letter-spacing:.14em; text-transform:uppercase;}
+#seotdaApp .sd-join-row input::placeholder{letter-spacing:.02em; font-weight:500; font-size:13px; text-transform:none; color:var(--faint);}
+#seotdaApp .cta.sm{min-height:44px; padding:0 14px; font-size:14px; width:auto; margin:0;}
+#seotdaApp .ghost.sm{min-height:40px; padding:0 12px; font-size:13px; width:auto; margin:0;}
+#seotdaApp .sd-queue{display:flex;}
+#seotdaApp .sd-queue-panel{width:100%; text-align:center;}
+#seotdaApp .sd-queue-panel .panel-title{margin:0 0 6px;}
+#seotdaApp .sd-code{display:flex; align-items:center; justify-content:center; gap:10px; margin:12px 0 4px; flex-wrap:wrap;}
+#seotdaApp .sd-code span{font-size:12px; color:var(--muted); letter-spacing:.08em;}
+#seotdaApp .sd-code strong{font-family:var(--font-display); font-size:30px; letter-spacing:.16em; color:var(--gold-strong); padding:4px 14px; border-radius:12px; border:1px dashed rgba(196,162,107,.5); background:rgba(0,0,0,.3);}
+#seotdaApp .sd-dots{display:flex; justify-content:center; gap:7px; margin:14px 0 4px;}
+#seotdaApp .sd-dots i{width:9px; height:9px; border-radius:50%; background:var(--gold); opacity:.25; animation:sdDot 1.2s infinite;}
+#seotdaApp .sd-dots i:nth-child(2){animation-delay:.2s;} #seotdaApp .sd-dots i:nth-child(3){animation-delay:.4s;}
+@keyframes sdDot{0%,100%{opacity:.2; transform:scale(.85);} 50%{opacity:1; transform:scale(1.15);}}
+#seotdaApp .sd-queue-btns{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:12px;}
+#seotdaApp .sd-queue-btns .cta, #seotdaApp .sd-queue-btns .ghost{width:auto; margin:0; flex:0 0 auto;}
+#seotdaApp .sd-timer{height:5px; border-radius:99px; background:rgba(255,255,255,.08); overflow:hidden; margin-top:6px;}
+#seotdaApp .sd-timer-bar{display:block; height:100%; width:100%; background:linear-gradient(90deg,var(--gold),var(--gold-strong)); transition:width .3s linear;}
+#seotdaApp .sd-timer.low .sd-timer-bar{background:linear-gradient(90deg,#c8432f,#f0a192);}
+#seotdaApp .sd-roomchip{position:absolute; top:10px; left:12px; z-index:2; font-size:11.5px; font-weight:700; letter-spacing:.1em; color:var(--gold-strong); background:rgba(0,0,0,.4); border:1px solid rgba(196,162,107,.3); padding:4px 10px; border-radius:999px;}
+#seotdaApp .sd-table-foot{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; flex-wrap:wrap;}
+#seotdaApp .sd-res-attach{margin-top:4px; text-align:left;}
+#seotdaApp .overlay .panel{max-height:100%; overflow:auto;}
+#seotdaApp .sd-toast{position:absolute; left:50%; bottom:14px; transform:translateX(-50%); z-index:30; background:rgba(8,16,30,.94); border:1px solid rgba(196,162,107,.5); color:var(--gold-strong); font-size:13px; font-weight:600; padding:9px 14px; border-radius:999px; box-shadow:0 8px 22px rgba(0,0,0,.45); max-width:92%; text-align:center;}
+#seotdaApp .sd-linkbtn{background:none; border:none; color:var(--gold-strong); font-size:12.5px; font-weight:600; text-decoration:underline; text-underline-offset:3px; padding:6px;}
+#seotdaApp .seat .sd-alert{color:var(--lose); font-weight:700;}
+#seotdaApp [hidden]{display:none !important;}
+@media (max-width: 640px){
+  #seotdaApp{padding:6px;}
+  #seotdaApp .mode-grid{grid-template-columns:1fr 1fr; gap:8px;}
+  #seotdaApp .mode-card{min-height:78px; padding:12px 12px 10px;}
+  #seotdaApp .mode-card b{font-size:15.5px;}
+  #seotdaApp .mode-card span{font-size:11.5px;}
+  #seotdaApp .sd-code strong{font-size:25px;}
+}

@@ -169,7 +169,8 @@
     daily_trivia: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 1,500"; } },
     consumption_archetype: { field: "createdAt", dir: "desc", fmt: function (it) { return fmtDate(it.createdAt); } },
     daily_fortune: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 98"; } },
-    saju: { field: "createdAt", dir: "desc", fmt: function (it) { return fmtDate(it.createdAt); } }
+    saju: { field: "createdAt", dir: "desc", fmt: function (it) { return fmtDate(it.createdAt); } },
+    seotda: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value).toLocaleString("ko-KR") + "칩"; } }
   };
   function defaultNick() {
     var n = null;
