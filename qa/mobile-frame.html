@@ -20,7 +20,7 @@
     (function () {
       var p = new URLSearchParams(location.search);
       var w = Math.max(320, Math.min(1440, Number(p.get('w')) || 390));
-      var h = Math.max(560, Math.min(960, Number(p.get('h')) || 844));
+      var h = Math.max(560, Math.min(1500, Number(p.get("h")) || 844));
       var src = p.get('src') || '/';
       var f = document.getElementById('frame');
       window.__qaErrors = [];
