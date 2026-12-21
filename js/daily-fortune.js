@@ -332,6 +332,28 @@
   }
 
   /* ---------- result ---------- */
+  function shareCardInner(r, parts) {
+    var tierLabel = tierOf(r.overall.score).label_ko;
+    return '<span class="df-sc-kicker">DAILY FORTUNE · NO.15</span>' +
+      '<span class="df-sc-date">' + esc(r.date) + '</span>' +
+      '<strong class="df-sc-title">' + esc(parts.title) + '</strong>' +
+      '<span class="df-sc-sub">' + esc(parts.subtitle) + '</span>' +
+      '<span class="df-sc-score"><b>' + r.overall.score + '</b><i>' + esc(ui("df.ui.label_score_unit")) + '</i><em>' + esc(T(tierLabel)) + '</em></span>' +
+      '<span class="df-sc-lucky">' + esc(T(r.lucky.color.name_ko)) + ' · ' + r.lucky.number.value + ' · ' + esc(T(r.lucky.direction.name_ko)) + '</span>' +
+      '<span class="df-sc-foot">' + esc(T(ui("df.ui.share_footer"))) + '</span>';
+  }
+  var i18nRefreshBound = false;
+  function bindI18nRefresh() {
+    if (i18nRefreshBound) return;
+    i18nRefreshBound = true;
+    window.addEventListener("pg-i18n-ready", function () {
+      if (!state.result) return;
+      var card = document.querySelector(".df-share-card");
+      if (!card) return;
+      card.innerHTML = shareCardInner(state.result, shareParts(state.result));
+    });
+  }
+
   function renderResult() {
     var r = state.result;
     if (!r) { renderIntro(); return; }
@@ -365,7 +387,7 @@
     var ms = r.streak.milestone;
     var streakHtml = '<div class="df-streak">' +
       '<div class="df-streak-item"><span>' + esc(ui("df.ui.label_streak")) + '</span><b>' + r.streak.days + '일째</b></div>' +
-      (ms ? '<div class="df-milestone' + (r.streak.isMilestoneToday ? " is-new" : "") + '"><b>✦ ' + esc(ms.badge_ko) + '</b><span>' + esc(ms.copy_ko) + '</span></div>' : '') +
+      (ms ? '<div class="df-milestone' + (r.streak.isMilestoneToday ? " is-new" : "") + '"><b><span aria-hidden="true">✦</span> <span>' + esc(ms.badge_ko) + '</span></b><span>' + esc(ms.copy_ko) + '</span></div>' : '') +
       '<p class="df-nudge">' + esc(r.streak.nudge.ko) + '</p>' +
       '</div>';
 
@@ -400,15 +422,7 @@
       streakHtml +
       '<div class="df-share">' +
         '<h4>' + esc(ui("df.ui.label_share_title")) + '</h4>' +
-        '<div class="df-share-card">' +
-          '<span class="df-sc-kicker">DAILY FORTUNE · NO.15</span>' +
-          '<span class="df-sc-date">' + esc(r.date) + '</span>' +
-          '<strong class="df-sc-title">' + esc(parts.title) + '</strong>' +
-          '<span class="df-sc-sub">' + esc(parts.subtitle) + '</span>' +
-          '<span class="df-sc-score"><b>' + r.overall.score + '</b><i>' + esc(ui("df.ui.label_score_unit")) + '</i><em>' + esc(T(tier.label_ko)) + '</em></span>' +
-          '<span class="df-sc-lucky">' + esc(T(color.name_ko)) + ' · ' + number.value + ' · ' + esc(T(direction.name_ko)) + '</span>' +
-          '<span class="df-sc-foot">' + esc(ui("df.ui.share_footer")) + '</span>' +
-        '</div>' +
+        '<div class="df-share-card">' + shareCardInner(r, parts) + '</div>' +
         '<div class="result-actions">' +
           '<button class="btn btn-primary btn-sm" id="dfShare" type="button">' + esc(ui("df.ui.button_share")) + '</button>' +
           '<button class="btn btn-ghost btn-sm" id="dfCopy" type="button">' + esc(ui("df.ui.button_copy")) + '</button>' +
@@ -434,6 +448,7 @@
     });
 
     if (window.PGLeaderboard) window.PGLeaderboard.attach(root, "daily_fortune", r.overall.score, tier.label_ko);
+    bindI18nRefresh();
   }
 
   /* ---------- boot ---------- */
