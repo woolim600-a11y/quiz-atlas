@@ -391,6 +391,9 @@
     var score = base + timeBonus;
     var g = gradeFor(score);
     var gi = (g.i18n && (g.i18n[L] || g.i18n.ko)) || { label: g.grade, summary: "", tip: "" };
+    var hintIdx = Math.max(0, Math.min(D.hintRules.maxHints, state.hintsUsed));
+    var hintNote = UI["hintNote" + hintIdx] || "";
+    var summaryText = gi.summary + (hintNote ? " " + hintNote : "");
     var dateKey = state.mode === "daily" ? kstDateKey(0) : kstDateKey(0);
     var langCode = L === "zh" ? "ZH" : L.toUpperCase();
     var shareCode = "CRYPT-" + dateKeyCompact(dateKey) + "-" + langCode + "-" + score + "-" + g.grade;
@@ -418,7 +421,7 @@
         '<div><span>' + esc(t("mistakesLabel")) + '</span><b>' + state.wrongAttempts + '</b></div>' +
         '<div><span>' + esc(MODE_LABEL[state.mode] || state.mode) + '</span><b>' + esc(dateKey) + '</b></div>' +
       '</div></div>' +
-      '<div class="result-body"><p>' + esc(gi.summary) + '</p></div>' +
+      '<div class="result-body"><p>' + esc(summaryText) + '</p></div>' +
       '<div class="result-col" style="margin-top:6px"><h4>↻ ' + esc(gi.label) + '</h4><p style="margin:0;font-size:14.5px;line-height:1.8">' + esc(gi.tip) + '</p></div>' +
       '<div class="cg-result-extra"><p class="cg-code">' + esc(shareCode) + '</p>' +
         (state.mode === "daily" ? '<p class="cg-streak">' + esc(t("dailyStreakLabel", { n: streak.currentStreak })) + '</p>' : '') + '</div>' +
