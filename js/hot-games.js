@@ -31,7 +31,10 @@
     { id: "consumption_archetype", href: "/consumption-archetype", name: "일상 소비·기록 아키타입", icon: "◫", no: "NO.14", base: 0 },
     { id: "daily_fortune", href: "/daily-fortune", name: "오늘의 운세", icon: "✧", no: "NO.15", base: 0 },
     { id: "saju", href: "/saju", name: "사주팔자 풀이", icon: "☰", no: "NO.16", base: 0 },
-    { id: "seotda", href: "/seotda", name: "실시간 온라인 섯다", icon: "🂡", no: "NO.17", base: 0 }
+    { id: "seotda", href: "/seotda", name: "실시간 온라인 섯다", icon: "🂡", no: "NO.17", base: 0 },
+    { id: "cryptogram", href: "/cryptogram", name: "명언 암호 해독", icon: "⟠", no: "NO.18", base: 0 },
+    { id: "dual_nback", href: "/dual-nback", name: "듀얼 N-백 입문 챌린지", icon: "⊞", no: "NO.19", base: 0 },
+    { id: "mental_math", href: "/mental-math", name: "멘탈 매스 60초 스피드런", icon: "∑", no: "NO.20", base: 0 }
   ];
   /* 홈 히어로 통계(#statTests) 등 다른 스크립트가 읽는 테스트 목록 */
   window.PG_TESTS = TESTS;

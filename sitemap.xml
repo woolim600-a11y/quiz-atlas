@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://quiz-atlas-iota.vercel.app/</loc>
-    <lastmod>2026-12-21</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="ko" href="https://quiz-atlas-iota.vercel.app/"/>
@@ -272,5 +272,44 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://quiz-atlas-iota.vercel.app/seotda?lang=es"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://quiz-atlas-iota.vercel.app/seotda?lang=fr"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://quiz-atlas-iota.vercel.app/seotda"/>
+  </url>
+  <url>
+    <loc>https://quiz-atlas-iota.vercel.app/cryptogram</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://quiz-atlas-iota.vercel.app/cryptogram"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quiz-atlas-iota.vercel.app/cryptogram?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://quiz-atlas-iota.vercel.app/cryptogram?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://quiz-atlas-iota.vercel.app/cryptogram?lang=zh-CN"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://quiz-atlas-iota.vercel.app/cryptogram?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://quiz-atlas-iota.vercel.app/cryptogram?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quiz-atlas-iota.vercel.app/cryptogram"/>
+  </url>
+  <url>
+    <loc>https://quiz-atlas-iota.vercel.app/dual-nback</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://quiz-atlas-iota.vercel.app/dual-nback"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quiz-atlas-iota.vercel.app/dual-nback?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://quiz-atlas-iota.vercel.app/dual-nback?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://quiz-atlas-iota.vercel.app/dual-nback?lang=zh-CN"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://quiz-atlas-iota.vercel.app/dual-nback?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://quiz-atlas-iota.vercel.app/dual-nback?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quiz-atlas-iota.vercel.app/dual-nback"/>
+  </url>
+  <url>
+    <loc>https://quiz-atlas-iota.vercel.app/mental-math</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://quiz-atlas-iota.vercel.app/mental-math"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quiz-atlas-iota.vercel.app/mental-math?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://quiz-atlas-iota.vercel.app/mental-math?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://quiz-atlas-iota.vercel.app/mental-math?lang=zh-CN"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://quiz-atlas-iota.vercel.app/mental-math?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://quiz-atlas-iota.vercel.app/mental-math?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quiz-atlas-iota.vercel.app/mental-math"/>
   </url>
 </urlset>

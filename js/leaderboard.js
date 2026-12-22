@@ -204,7 +204,10 @@
     consumption_archetype: { field: "createdAt", dir: "desc", fmt: function (it) { return fmtDate(it.createdAt); } },
     daily_fortune: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 98"; } },
     saju: { field: "createdAt", dir: "desc", fmt: function (it) { return fmtDate(it.createdAt); } },
-    seotda: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value).toLocaleString(LB_LOCALE[lbLang()] || "ko-KR") + lbT("칩"); }, detailFmt: seotdaDetail }
+    seotda: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value).toLocaleString(LB_LOCALE[lbLang()] || "ko-KR") + lbT("칩"); }, detailFmt: seotdaDetail },
+    cryptogram: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value).toLocaleString(LB_LOCALE[lbLang()] || "ko-KR") + " / 1,200"; } },
+    dual_nback: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value).toLocaleString(LB_LOCALE[lbLang()] || "ko-KR") + " / 5,840"; } },
+    mental_math: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value).toLocaleString(LB_LOCALE[lbLang()] || "ko-KR"); } }
   };
   function defaultNick() {
     var n = null;

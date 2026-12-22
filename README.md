@@ -3,7 +3,7 @@
 성향·판단·반응속도·색채 민감도·어휘력·회복 탄력성·논리·맞춤법·사자성어·세계 지리·자동차 브랜드 100종·타일 시퀀스 메모리·데일리 상식 퀴즈·일상 소비·기록 아키타입을 실제로 측정하는 정적 인터랙티브 테스트 웹앱.
 정적 웹 앱. 테스트 응답은 클라이언트에서 처리되며, 상위 10명 기록은 Firestore `playground_records/{test}/scores`에 저장됩니다.
 
-## 테스트 17종
+## 테스트 20종
 | No. | 경로 | 모듈 | 엔진 | 원고 |
 |---|---|---|---|---|
 | 01 | `/archetype` | 집중 아키타입 테스트 (12문항·3축 E/B/R·8유형) | `js/axis-quiz.js` | 3팀장(오리) `focus_archetype` |
@@ -23,15 +23,19 @@
 | 15 | `/daily-fortune` | 오늘의 운세 (생년월일·띠 + KST 날짜 FNV-1a 32bit 시드·총운 55~98점·4대 영역·행운 3요소·스트릭·공유 카드) | `js/daily-fortune.js` | 3팀장(오리) `daily_fortune` |
 | 16 | `/saju` | 사주팔자 풀이 (1900~2030 만세력·입춘 년주·12절 월주·JDN 일주·오자둔 시주·오행 균형·2026 병오년 연운·오늘의 조언) | `js/saju.js` | 1팀장(아사) `saju` |
 | 17 | `/seotda` | 실시간 온라인 섯다 (멀티 대전 1:1·3인전·실시간 매칭·커밋-리빌 공정 셔플·30초 턴 타이머·전 유저 패턴 통합 학습 AI `global_ai_brain/seotda_v1`·보유 칩 TOP 10) | `js/seotda.js` + `data/seotda-ux.js` + `css/seotda.css` | 1팀장(아사) 스키마 + 3팀장(오리) UX 카피 |
+| 18 | `/cryptogram` | 명언 암호 해독 (6개국어×12편=72편·데일리 7편/언어 순환·힌트 2회·C~S+) | `js/cryptogram.js` | 1팀장(아사) `cryptogram` |
+| 19 | `/dual-nback` | 듀얼 N-백 입문 챌린지 (3×3 8활성칸·10초 튜토리얼 4스텝·3블록 20+n문항·1~3-Back 적응형·C~S+) | `js/dual-nback.js` | 1팀장(아사) `dual_nback` |
+| 20 | `/mental-math` | 멘탈 매스 60초 스피드런 (60초·6주제×3난이도 생성기·클래식/실생활·서든데스·C~S+) | `js/mental-math.js` | 1팀장(아사) `mental_math` |
 
 ## 구조
 ```
-index.html            홈 (히어로·테스트 카드 17종·제작 원칙·다크 밴드·CTA·RELAY PEN 배너)
+index.html            홈 (히어로·테스트 카드 20종·실시간 HOT·제작 원칙·다크 밴드·CTA·RELAY PEN 배너)
 archetype/ decision/ reaction/ color/ vocab/      기존 테스트 페이지
 resilience/ logic/ spelling/ idioms/ geography/   신규 5종 테스트 페이지 (소개·원리·FAQ·관련 테스트 포함)
 car-brands/             NO.11 자동차 브랜드 100종 페이지 + logos/ (중립 파일명 로컬 로고 11종)
 sequence-memory/ daily-trivia/ consumption-archetype/   NO.12~NO.14 페이지 (소개·원리·FAQ·관련 테스트 포함)
 daily-fortune/ saju/   NO.15·NO.16 페이지 (소개·원리·FAQ·관련 테스트 포함)
+cryptogram/ dual-nback/ mental-math/   NO.18~NO.20 페이지 (소개·원리·FAQ·관련 테스트 포함)
 about/ privacy/ contact/                          서비스 페이지
 css/styles.css        전체 디자인 시스템 (반응형 390~1440)
 js/leaderboard.js     항목별 상위 10명 기록 보드 (Firestore playground_records) + 공개 닉네임 설정·비속어 검열
@@ -45,9 +49,11 @@ data/resilience-brief.js 3팀장 원고 (stress_resilience)
 data/logic.js / spelling.js / idioms.js / geography.js / car-brands.js  텍스트 퀴즈 5종 데이터
 data/sequence-memory.js / daily-trivia.js / consumption-archetype.js  NO.12~NO.14 데이터
 data/daily-fortune.js / saju.js / saju-terms.js  NO.15·NO.16 데이터(1900~2030 12절기 절입 시각 포함)
+data/cryptogram.js / dual-nback.js / mental-math.js  NO.18~NO.20 데이터(1팀장 아사 6개국어 패키지)
 js/daily-fortune.js 오늘의 운세 엔진(KST 날짜 FNV-1a 시드·스트릭·공유 카드)
 js/saju.js 사주풀이 엔진(만세력 계산·오행·십성·연운·오늘의 조언)
 js/sequence-memory.js 타일 시퀀스 메모리 엔진 · js/daily-trivia.js 데일리 상식 퀴즈 엔진(날짜 시드·스트릭)
+js/cryptogram.js / dual-nback.js / mental-math.js  NO.18~NO.20 게임 엔진(6개국어 내장 i18n)
 js/relay-pen-banner.js 결과 화면·홈 하단 자매 서비스 RELAY PEN 에디토리얼 배너
 data/vocab.js / vocab3.js 3팀장 어휘 15문항 + C~S+ 등급표
 data/i18n-{en,ja,zh-CN,es,fr}.js  6개 언어 런타임 번역 맵
