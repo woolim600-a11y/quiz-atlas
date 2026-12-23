@@ -210,7 +210,9 @@
     mental_math: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value).toLocaleString(LB_LOCALE[lbLang()] || "ko-KR"); } },
     blind_5s: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value).toLocaleString(LB_LOCALE[lbLang()] || "ko-KR") + " / 3,000"; } },
     stroop_clash: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value).toLocaleString(LB_LOCALE[lbLang()] || "ko-KR"); } },
-    bigger_or_smaller: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 1,000"; } }
+    bigger_or_smaller: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 1,000"; } },
+    ant_flow: { field: "value", dir: "desc", fmt: function (it) { return "Lv." + Number(it.value); } },
+    triple_tiles: { field: "value", dir: "desc", fmt: function (it) { return "Stage " + Number(it.value); } }
   };
   function defaultNick() {
     var n = null;
