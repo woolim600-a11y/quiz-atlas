@@ -27,6 +27,7 @@
   --sans:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.7;font-size:16px;letter-spacing:-.01em;word-break:keep-all;overflow-x:hidden}
 ::selection{background:var(--gold-soft);color:var(--ink)}
