@@ -3,7 +3,7 @@
 성향·판단·반응속도·색채 민감도·어휘력·회복 탄력성·논리·맞춤법·사자성어·세계 지리·자동차 브랜드 100종·타일 시퀀스 메모리·데일리 상식 퀴즈·일상 소비·기록 아키타입을 실제로 측정하는 정적 인터랙티브 테스트 웹앱.
 정적 웹 앱. 테스트 응답은 클라이언트에서 처리되며, 상위 10명 기록은 Firestore `playground_records/{test}/scores`에 저장됩니다.
 
-## 테스트 20종
+## 테스트 23종
 | No. | 경로 | 모듈 | 엔진 | 원고 |
 |---|---|---|---|---|
 | 01 | `/archetype` | 집중 아키타입 테스트 (12문항·3축 E/B/R·8유형) | `js/axis-quiz.js` | 3팀장(오리) `focus_archetype` |
@@ -26,16 +26,20 @@
 | 18 | `/cryptogram` | 명언 암호 해독 (6개국어×12편=72편·데일리 7편/언어 순환·힌트 2회·C~S+) | `js/cryptogram.js` | 1팀장(아사) `cryptogram` |
 | 19 | `/dual-nback` | 듀얼 N-백 입문 챌린지 (3×3 8활성칸·10초 튜토리얼 4스텝·3블록 20+n문항·1~3-Back 적응형·C~S+) | `js/dual-nback.js` | 1팀장(아사) `dual_nback` |
 | 20 | `/mental-math` | 멘탈 매스 60초 스피드런 (60초·6주제×3난이도 생성기·클래식/실생활·서든데스·C~S+) | `js/mental-math.js` | 1팀장(아사) `mental_math` |
+| 21 | `/blind-5s` | 블라인드 5.000초 스톱 (3라운드·2초 카운터 숨김·5,000ms 목표·performance.now() 단조 시계·평균 절대오차 5등급·데일리/연습) | `js/blind-5s.js` | 게임 엔진 `blind_5s` |
+| 22 | `/stroop-clash` | 스트룹 컬러 클래시 (45초 타임어택·불일치 100%·6색 팔레트·색상명 배지 상시·서든데스/4색/무늬 옵션·C~S+) | `js/stroop-clash.js` | 게임 엔진 `stroop_clash` |
+| 23 | `/bigger-or-smaller` | 국가 크기·인구 비교 10연전 (60개국·비교 쌍 80·면적5+인구5 데일리·무제한 연습·이모지 공유·C~S+) | `js/bigger-or-smaller.js` | 게임 엔진 `bigger_or_smaller` |
 
 ## 구조
 ```
-index.html            홈 (히어로·테스트 카드 20종·실시간 HOT·제작 원칙·다크 밴드·CTA·RELAY PEN 배너)
+index.html            홈 (히어로·테스트 카드 23종·실시간 HOT·제작 원칙·다크 밴드·CTA·RELAY PEN 배너)
 archetype/ decision/ reaction/ color/ vocab/      기존 테스트 페이지
 resilience/ logic/ spelling/ idioms/ geography/   신규 5종 테스트 페이지 (소개·원리·FAQ·관련 테스트 포함)
 car-brands/             NO.11 자동차 브랜드 100종 페이지 + logos/ (중립 파일명 로컬 로고 11종)
 sequence-memory/ daily-trivia/ consumption-archetype/   NO.12~NO.14 페이지 (소개·원리·FAQ·관련 테스트 포함)
 daily-fortune/ saju/   NO.15·NO.16 페이지 (소개·원리·FAQ·관련 테스트 포함)
 cryptogram/ dual-nback/ mental-math/   NO.18~NO.20 페이지 (소개·원리·FAQ·관련 테스트 포함)
+blind-5s/ stroop-clash/ bigger-or-smaller/   NO.21~NO.23 페이지 (소개·원리·FAQ·관련 테스트 포함)
 about/ privacy/ contact/                          서비스 페이지
 css/styles.css        전체 디자인 시스템 (반응형 390~1440)
 js/leaderboard.js     항목별 상위 10명 기록 보드 (Firestore playground_records) + 공개 닉네임 설정·비속어 검열
@@ -54,6 +58,8 @@ js/daily-fortune.js 오늘의 운세 엔진(KST 날짜 FNV-1a 시드·스트릭�
 js/saju.js 사주풀이 엔진(만세력 계산·오행·십성·연운·오늘의 조언)
 js/sequence-memory.js 타일 시퀀스 메모리 엔진 · js/daily-trivia.js 데일리 상식 퀴즈 엔진(날짜 시드·스트릭)
 js/cryptogram.js / dual-nback.js / mental-math.js  NO.18~NO.20 게임 엔진(6개국어 내장 i18n)
+data/blind-5s.js / stroop-clash.js / bigger-or-smaller.js  NO.21~NO.23 데이터
+js/blind-5s.js / stroop-clash.js / bigger-or-smaller.js  NO.21~NO.23 게임 엔진(6개국어 내장 i18n)
 js/relay-pen-banner.js 결과 화면·홈 하단 자매 서비스 RELAY PEN 에디토리얼 배너
 data/vocab.js / vocab3.js 3팀장 어휘 15문항 + C~S+ 등급표
 data/i18n-{en,ja,zh-CN,es,fr}.js  6개 언어 런타임 번역 맵

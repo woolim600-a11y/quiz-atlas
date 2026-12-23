@@ -34,7 +34,10 @@
     { id: "seotda", href: "/seotda", name: "실시간 온라인 섯다", icon: "🂡", no: "NO.17", base: 0 },
     { id: "cryptogram", href: "/cryptogram", name: "명언 암호 해독", icon: "⟠", no: "NO.18", base: 0 },
     { id: "dual_nback", href: "/dual-nback", name: "듀얼 N-백 입문 챌린지", icon: "⊞", no: "NO.19", base: 0 },
-    { id: "mental_math", href: "/mental-math", name: "멘탈 매스 60초 스피드런", icon: "∑", no: "NO.20", base: 0 }
+    { id: "mental_math", href: "/mental-math", name: "멘탈 매스 60초 스피드런", icon: "∑", no: "NO.20", base: 0 },
+    { id: "blind_5s", href: "/blind-5s", name: "블라인드 5.000초 스톱", icon: "⏱", no: "NO.21", base: 0 },
+    { id: "stroop_clash", href: "/stroop-clash", name: "스트룹 컬러 클래시", icon: "🎨", no: "NO.22", base: 0 },
+    { id: "bigger_or_smaller", href: "/bigger-or-smaller", name: "국가 크기·인구 비교 10연전", icon: "🌍", no: "NO.23", base: 0 }
   ];
   /* 홈 히어로 통계(#statTests) 등 다른 스크립트가 읽는 테스트 목록 */
   window.PG_TESTS = TESTS;
