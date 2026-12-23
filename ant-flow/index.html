@@ -34,7 +34,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/styles.css?v=20">
+<link rel="stylesheet" href="/css/styles.css?v=21">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "개미 픽셀 플로우", "url": "https://quiz-atlas-iota.vercel.app/ant-flow", "applicationCategory": "GameApplication", "operatingSystem": "Any (Web browser)", "inLanguage": "ko-KR", "description": "바깥 테두리부터 같은 색 개미가 줄지어 픽셀을 나르는 무한 스테이지 퍼즐. 색깔 개미 상자를 탭해 대기 슬롯 5칸을 관리하고, 진공·되돌리기 부스터와 최고 기록 이어하기를 제공합니다.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "팔레트 : PLAYGROUND", "item": "https://quiz-atlas-iota.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "퍼즐·게임", "item": "https://quiz-atlas-iota.vercel.app/?category=puzzle"}, {"@type": "ListItem", "position": 3, "name": "개미 픽셀 플로우", "item": "https://quiz-atlas-iota.vercel.app/ant-flow"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "개미 픽셀 플로우는 어떤 규칙인가요?", "acceptedAnswer": {"@type": "Answer", "text": "픽셀 아트 보드의 바깥 테두리에서 빛나는 픽셀과 같은 색의 개미 상자를 탭하면, 그 색 개미들이 줄지어 나가 노출된 픽셀을 한 겹씩 나릅니다. 아직 드러나지 않은 색의 상자를 탭하면 대기 슬롯에 머물고, 대기 슬롯 5칸이 일할 픽셀이 없는 색으로 모두 막히면 실패합니다. 모든 픽셀을 나르면 레벨을 클리어하고 다음 레벨로 이어집니다."}}, {"@type": "Question", "name": "왜 어떤 상자는 바로 나가지 않고 대기 슬롯에 머무나요?", "acceptedAnswer": {"@type": "Answer", "text": "안쪽 색은 바깥 색 픽셀이 다 나가야 드러나기 때문입니다. 미리 상자를 대기 슬롯에 올려 두면, 바깥 겹을 나르는 순간 자기 차례가 되어 자동으로 줄지어 나갑니다. 다만 앞차례 색이 아직 남아 있는데 여러 색을 한꺼번에 대기 슬롯에 올리면 5칸이 금방 차니, 지금 빛나는 색부터 차분히 나르는 것이 안전합니다."}}, {"@type": "Question", "name": "클리어할 수 없는 판이 나오지는 않나요?", "acceptedAnswer": {"@type": "Answer", "text": "나오지 않습니다. 보드는 실루엣의 바깥부터 안쪽까지의 깊이를 색 밴드로 나누어 만들고, 한 밴드는 오직 한 가지 색입니다. 그래서 가장 바깥의 남은 밴드를 차례로 나르는 것만으로 모든 판을 반드시 클리어할 수 있습니다. 색 밴드마다 상자 개미 수가 실제 픽셀 수와 정확히 일치합니다."}}, {"@type": "Question", "name": "레벨은 끝이 있나요? 기록은 어떻게 저장되나요?", "acceptedAnswer": {"@type": "Answer", "text": "레벨은 최대 제한이 없는 무한 스테이지입니다. 레벨이 오를수록 보드 해상도와 색 수가 늘어나고, 실루엣과 팔레트는 레벨별 시드로 새로 생성됩니다. 최고 클리어 레벨과 진행 중인 판은 이 브라우저에 자동 저장되어 잊지 않고 이어서 할 수 있고, 레벨을 클리어하면 상위 10명 기록 보드에 도전 기록이 등록됩니다."}}]}</script>
@@ -105,7 +105,7 @@
   </div>
 </section>
 
-<script src="/data/ant-flow.js"></script><script src="/js/ant-flow.js?v=1"></script>
+<script src="/data/ant-flow.js"></script><script src="/js/ant-flow.js?v=2"></script>
 
 <section class="content-section" id="leaderboard">
   <div class="wrap-narrow">

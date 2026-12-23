@@ -937,6 +937,32 @@ html[lang="ja"] body, html[lang="zh-Hans"] body { word-break: normal; overflow-w
 .tt-stile{border:1px solid var(--line-strong);background:linear-gradient(180deg,#fffdf8,#f1eadb);box-shadow:0 2px 0 rgba(21,34,56,.14);cursor:pointer}
 .tt-stile.is-pick{border-color:var(--gold);box-shadow:0 0 0 2px rgba(226,189,58,.4)}
 .tt-stile.is-temp{border-style:dashed;background:#fbf9f4;cursor:pointer}
+/* ---------- LEVEL COMPLETE! auto-advance overlay (NO.24 · NO.25) ---------- */
+.af-canvas-wrap,.tt-board-wrap{position:relative}
+.af-clear{position:absolute;top:0;left:50%;transform:translateX(-50%);width:var(--cw,100%);max-width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(5px,1.5vw,11px);padding:14px 12px;border-radius:20px;border:1px solid rgba(226,189,58,.55);background:radial-gradient(circle at 50% 36%,rgba(40,60,92,.92),rgba(15,25,42,.96));box-shadow:0 18px 44px rgba(10,18,32,.45),inset 0 0 0 1px rgba(255,255,255,.06);color:#fffdf8;cursor:pointer;z-index:40;overflow:hidden;font:inherit;text-align:center;-webkit-appearance:none;appearance:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;animation:afClearIn .22s ease-out both}
+.af-clear:focus-visible{outline:2px solid var(--gold-2);outline-offset:3px}
+.af-clear::before{content:"";position:absolute;inset:-45%;background:conic-gradient(from 0deg,transparent 0 72%,rgba(226,189,58,.16) 84%,transparent 100%);animation:afClearSpin 2.6s linear infinite;pointer-events:none}
+.af-clear-stars{position:relative;font-size:12px;letter-spacing:.48em;padding-left:.48em;color:var(--gold-2);text-shadow:0 0 10px rgba(226,189,58,.7)}
+.af-clear-title{position:relative;font-family:var(--serif);font-weight:700;font-size:clamp(25px,5.2vw,44px);letter-spacing:.015em;line-height:1.05;background:linear-gradient(180deg,#fff8e2 0%,#f3d36a 55%,#c79a2c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(226,189,58,.35));animation:afClearPop .5s cubic-bezier(.2,.8,.25,1.15) both .05s}
+.af-clear-sub{position:relative;font-size:clamp(11.5px,2.1vw,14.5px);font-weight:700;letter-spacing:.12em;color:#e9eef7;font-variant-numeric:tabular-nums;white-space:nowrap}
+.af-clear-sub i{font-style:normal;color:var(--gold-2);margin:0 .45em}
+.af-clear-bar{position:relative;display:block;width:min(64%,240px);height:4px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
+.af-clear-bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#f3d36a,#fff3c4);box-shadow:0 0 10px rgba(243,211,106,.8);animation:afClearBar 1.8s linear forwards}
+.af-clear-hint{position:relative;font-size:10px;letter-spacing:.18em;color:rgba(233,238,247,.62);font-weight:600}
+@keyframes afClearSpin{to{transform:rotate(360deg)}}
+@keyframes afClearIn{from{opacity:0;transform:translateX(-50%) scale(.94)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes afClearPop{from{opacity:0;transform:scale(.78)}to{opacity:1;transform:scale(1)}}
+@keyframes afClearBar{to{width:100%}}
+@media (prefers-reduced-motion:reduce){.af-clear,.af-clear::before,.af-clear-title{animation:none}.af-clear-bar i{animation:afClearBar 1.8s linear forwards}}
+/* ---------- Game Over overlay (NO.24 · NO.25) ---------- */
+.af-over{position:absolute;top:0;left:50%;transform:translateX(-50%);width:var(--cw,100%);max-width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.5vw,12px);padding:14px 12px;border-radius:20px;border:1px solid rgba(226,87,76,.55);background:radial-gradient(circle at 50% 36%,rgba(72,34,40,.94),rgba(20,16,26,.97));box-shadow:0 18px 44px rgba(10,18,32,.5),inset 0 0 0 1px rgba(255,255,255,.06);color:#fffdf8;z-index:45;overflow:hidden;font:inherit;text-align:center;animation:afOverIn .24s ease-out both}
+.af-over-title{font-family:var(--serif);font-weight:700;font-size:clamp(26px,5vw,42px);line-height:1.05;letter-spacing:.01em;background:linear-gradient(180deg,#fff1ee 0%,#ff9c8c 55%,#d8503f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(226,87,76,.35))}
+.af-over-sub{font-size:clamp(11.5px,2vw,13.5px);line-height:1.55;color:#f1e6e2;max-width:300px;word-break:keep-all}
+.af-over-sub b{color:#ffd9cf}
+.af-over-btn{margin-top:4px;min-height:42px;padding:9px 22px;border-radius:999px;border:1px solid rgba(255,214,205,.45);background:linear-gradient(180deg,#e2574c,#b93a30);color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.28);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.af-over-btn:hover{filter:brightness(1.06)}
+.af-over-btn:active{transform:translateY(1px)}
+@keyframes afOverIn{from{opacity:0;transform:translateX(-50%) scale(.94)}to{opacity:1;transform:translateX(-50%) scale(1)}}
 @media (max-width:720px){
   .af-head{font-size:21px}
   .af-box{font-size:12.5px;padding:7px 10px;min-height:44px}

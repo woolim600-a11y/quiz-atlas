@@ -159,6 +159,20 @@
   var elSound = document.getElementById("ttSound");
   var elResult = document.getElementById("ttResult");
 
+  /* ---------- LEVEL COMPLETE! 중앙 오버레이 ---------- */
+  var elClear = document.createElement("button");
+  elClear.type = "button"; elClear.id = "ttClear"; elClear.className = "af-clear"; elClear.hidden = true;
+  elClear.setAttribute("aria-live", "assertive");
+  elBoardWrap.appendChild(elClear);
+  var elOver = document.createElement("div");
+  elOver.id = "ttOver"; elOver.className = "af-over"; elOver.hidden = true;
+  elOver.setAttribute("role", "dialog"); elOver.setAttribute("aria-modal", "false");
+  elBoardWrap.appendChild(elOver);
+  elOver.addEventListener("click", function (ev) {
+    var b = ev.target.closest ? ev.target.closest(".af-over-btn") : null;
+    if (b) retryAfterFail();
+  });
+
   /* ---------- state ---------- */
   var S = null;
   var BOOST = D.boosters || { undo: 1, pickout: 1, shuffle: 1 };
@@ -294,6 +308,8 @@
     if (S.slot.length >= SLOT) { fail(); return true; }
     return false;
   }
+  /* 클리어 시에는 win()이 저장한 '다음 스테이지' 상태를 덮어쓰지 않는다 */
+  function endAndSave() { if (S.phase !== "clear") saveState(); }
   function tapTile(id) {
     if (!S || S.phase !== "play" || S.pickMode) return;
     var t = tileOf(id);
@@ -316,11 +332,11 @@
     } else {
       msg("슬롯에 담았어요 (" + S.slot.length + "/" + SLOT + "). 같은 문양 3개가 모이면 사라집니다.");
     }
-    if (checkEnd()) { saveState(); return; }
+    if (checkEnd()) { endAndSave(); return; }
     saveState(); render();
   }
   function afterSlotChange() {
-    if (checkEnd()) { saveState(); return; }
+    if (checkEnd()) { endAndSave(); return; }
     saveState(); render();
   }
   function doUndo() {
@@ -409,7 +425,53 @@
     elResult.hidden = true;
     startStage(S.level, S.seed);
   }
+  /* ---------- LEVEL COMPLETE! 오버레이 · 자동 다음 스테이지 전환 ---------- */
+  var CLEAR_MS = 1800;
+  var clearTimer = null, clearLeft = 0, clearAt = 0;
+  function cancelClearTimer() {
+    if (clearTimer) { clearTimeout(clearTimer); clearTimer = null; }
+    clearLeft = 0; clearAt = 0;
+  }
+  function armClearTimer(ms) {
+    cancelClearTimer();
+    ms = Math.max(0, ms);
+    clearLeft = ms; clearAt = Date.now() + ms;
+    clearTimer = setTimeout(advanceFromClear, ms);
+  }
+  function pauseClearTimer() {
+    if (!clearTimer) return;
+    clearLeft = Math.max(0, clearAt - Date.now());
+    clearTimeout(clearTimer); clearTimer = null;
+  }
+  function resumeClearTimer() {
+    if (clearTimer || clearLeft <= 0 || !pendingNext || !S || S.phase !== "clear") return;
+    armClearTimer(clearLeft);
+  }
+  function showClear(lv, nextLevel) {
+    elClear.style.setProperty("--cw", boardLayout().boardW + "px");
+    elClear.innerHTML =
+      '<span class="af-clear-stars" aria-hidden="true">✦ ✦ ✦</span>' +
+      '<span class="af-clear-title">LEVEL COMPLETE!</span>' +
+      '<span class="af-clear-sub">LEVEL ' + lv + '<i>→</i>LEVEL ' + nextLevel + '</span>' +
+      '<span class="af-clear-bar" aria-hidden="true"><i></i></span>' +
+      '<span class="af-clear-hint">TAP TO CONTINUE</span>';
+    elClear.setAttribute("aria-label", "LEVEL COMPLETE! 스테이지 " + lv + " 클리어. 잠시 후 스테이지 " + nextLevel + "로 자동으로 넘어갑니다.");
+    elClear.hidden = false;
+    armClearTimer(CLEAR_MS);
+  }
+  function hideClear() {
+    cancelClearTimer();
+    elClear.hidden = true;
+    elClear.innerHTML = "";
+  }
+  function advanceFromClear() {
+    if (!S || S.phase !== "clear" || !pendingNext) { cancelClearTimer(); return; }
+    var nx = pendingNext; pendingNext = null;
+    hideClear();
+    startStage(nx.level, nx.seed);
+  }
   function win() {
+    if (!S || S.phase !== "play") return;
     S.phase = "clear";
     var lv = S.level;
     var best = loadBest();
@@ -419,49 +481,42 @@
     pendingNext = { level: nextLevel, seed: nextSeed };
     sfxWin();
     render();
-    elResult.hidden = false;
-    elResult.innerHTML =
-      '<div class="af-result-card">' +
-        '<div class="af-r-k">STAGE CLEAR ✦</div>' +
-        '<h3>스테이지 ' + lv + ' 클리어!</h3>' +
-        '<p>타일 ' + S.tiles.length + '개를 모두 짝지었어요. 최고 클리어 스테이지는 <b>' + best + '</b>입니다. 다음 스테이지는 층과 문양이 더 늘어납니다.</p>' +
-        '<div class="af-r-actions">' +
-          '<button type="button" class="btn btn-primary btn-sm" id="ttNext">다음 스테이지 ' + nextLevel + ' →</button>' +
-          '<button type="button" class="btn btn-ghost btn-sm" id="ttReplay">이 판 다시</button>' +
-        '</div>' +
-      '</div>';
-    document.getElementById("ttNext").addEventListener("click", function () {
-      elResult.hidden = true;
-      startStage(pendingNext.level, pendingNext.seed);
-    });
-    document.getElementById("ttReplay").addEventListener("click", function () {
-      elResult.hidden = true;
-      startStage(lv, S.seed);
-    });
-    if (window.PGLeaderboard) { try { window.PGLeaderboard.attach(elResult, "triple_tiles", lv, "스테이지 " + lv + " 클리어"); } catch (e) {} }
+    /* 기존 작은 결과 패널은 숨긴 채 리더보드 자동 등록 호스트로만 사용 */
+    elResult.hidden = true;
+    elResult.innerHTML = "";
+    var host = document.createElement("div");
+    host.hidden = true;
+    elResult.appendChild(host);
+    if (window.PGLeaderboard) { try { window.PGLeaderboard.attach(host, "triple_tiles", lv, "스테이지 " + lv + " 클리어"); } catch (e) {} }
+    showClear(lv, nextLevel);
+  }
+  function hideGameOver() { elOver.hidden = true; elOver.innerHTML = ""; }
+  function retryAfterFail() {
+    if (!S || S.phase !== "fail") return;
+    var lv = S.level;
+    hideGameOver();
+    startStage(lv, newSeed());
   }
   function fail() {
+    if (!S || S.phase !== "play") return;
     S.phase = "fail";
     S.pickMode = false;
     sfxFail();
     render();
-    elResult.hidden = false;
-    elResult.innerHTML =
-      '<div class="af-result-card is-fail">' +
-        '<div class="af-r-k">SLOTS FULL</div>' +
-        '<h3>대기 슬롯 7칸이 가득 찼어요</h3>' +
-        '<p>같은 문양 3개가 모이지 않은 채 슬롯이 다 찼어요. 되돌리기·빼기·섞기를 아껴 두면 막혔을 때 한 번 더 기회가 생깁니다.</p>' +
-        '<div class="af-r-actions">' +
-          '<button type="button" class="btn btn-primary btn-sm" id="ttRetry">스테이지 ' + S.level + ' 다시 도전</button>' +
-        '</div>' +
-      '</div>';
-    document.getElementById("ttRetry").addEventListener("click", function () {
-      elResult.hidden = true;
-      startStage(S.level, newSeed());
-    });
+    elResult.hidden = true;
+    elResult.innerHTML = "";
+    elClear.hidden = true; elClear.innerHTML = "";
+    elOver.style.setProperty("--cw", boardLayout().boardW + "px");
+    elOver.innerHTML =
+      '<span class="af-over-title">Game Over</span>' +
+      '<span class="af-over-sub">대기 슬롯 <b>' + SLOT + '칸</b>이 매치 없이 가득 찼어요. 같은 문양 3개를 모으지 못했습니다.</span>' +
+      '<button type="button" class="af-over-btn" id="ttRetry">Retry · 다시 도전</button>';
+    elOver.hidden = false;
   }
   function startStage(level, seed) {
     elResult.hidden = true;
+    pendingNext = null;
+    hideClear(); hideGameOver();
     var g = generate(level, seed);
     S = {
       level: level, seed: seed, tiles: g.tiles, cfg: g.cfg, slot: [], temp: [], lastAdded: null,
@@ -536,6 +591,13 @@
   elPick.addEventListener("click", togglePickMode);
   elShuffle.addEventListener("click", doShuffle);
   document.getElementById("ttRestart").addEventListener("click", restartSame);
+  elClear.addEventListener("click", advanceFromClear);
+  window.addEventListener("pagehide", pauseClearTimer);
+  window.addEventListener("beforeunload", cancelClearTimer);
+  window.addEventListener("pageshow", function (e) { if (e.persisted) resumeClearTimer(); });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) pauseClearTimer(); else resumeClearTimer();
+  });
   elSound.addEventListener("click", function () {
     soundOn = !soundOn;
     try { localStorage.setItem(D.soundKey, soundOn ? "1" : "0"); } catch (e) {}
