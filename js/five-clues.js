@@ -43,6 +43,11 @@
     return Math.floor((Date.UTC(+p[0], +p[1] - 1, +p[2]) - Date.UTC(2026, 0, 1)) / 86400000) + 1;
   }
   function dateCompact(k) { return String(k).replace(/-/g, ""); }
+  function streakT(key, days) {
+    var s = t(key, { days: days });
+    if (L === "fr" && Number(days) === 1) s = s.replace(/(\d+) jours/g, "$1 jour");
+    return s;
+  }
   function normalize(s) {
     try { s = String(s == null ? "" : s).normalize("NFKC"); } catch (e) { s = String(s == null ? "" : s); }
     return s.toLowerCase().replace(/[\s·.,'’‘"“”«»()\-_!?~:;]/g, "");
@@ -95,7 +100,7 @@
     var doneToday = dailyRec && dailyRec.dateKey === today;
     var steps = [t("howto1"), t("howto2"), t("howto3")].map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("");
     var streakHtml = streak.currentStreak > 0
-      ? '<p class="cg-streak">' + esc(t("streakLabel", { days: streak.currentStreak })) + ' · ' + esc(t("streakLongest", { days: streak.longestStreak || streak.currentStreak })) + '</p>' : "";
+      ? '<p class="cg-streak">' + esc(streakT("streakLabel", streak.currentStreak)) + ' · ' + esc(streakT("streakLongest", streak.longestStreak || streak.currentStreak)) + '</p>' : "";
     var dailySub = doneToday ? t("dailyDoneLine", { grade: dailyRec.grade || "", score: dailyRec.score }) : t("dailyNote", { n: D.riddles.length });
     root.innerHTML = '<div class="q-stage cg-intro fc-intro">' +
       '<div class="result-kicker">FIVE CLUES · ' + esc(D.no) + '</div>' +
@@ -301,7 +306,7 @@
       '<div class="result-col" style="margin-top:6px"><h4>↻ ' + esc(gi.label) + '</h4><p style="margin:0;font-size:14.5px;line-height:1.8">' + esc(gi.tip) + '</p></div>' +
       '<div class="cg-result-extra"><p class="cg-code">' + esc(code) + '</p>' +
         '<p class="cg-note">' + esc(t("slotLegend")) + '</p>' +
-        (rec.mode === "daily" ? '<p class="cg-streak">' + esc(t("streakLabel", { days: streak.currentStreak })) + '</p><p class="cg-note">' + esc(t("dailyNextNote")) + '</p>' : '<p class="cg-note">' + esc(t("archiveRatedNote")) + '</p>') +
+        (rec.mode === "daily" ? '<p class="cg-streak">' + esc(streakT("streakLabel", streak.currentStreak)) + '</p><p class="cg-note">' + esc(t("dailyNextNote")) + '</p>' : '<p class="cg-note">' + esc(t("archiveRatedNote")) + '</p>') +
       '</div>' +
       '<div class="result-actions">' +
         '<button class="btn btn-primary btn-sm" id="fcCopy">' + esc(t("copyResult")) + '</button>' +

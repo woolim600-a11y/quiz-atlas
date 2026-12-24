@@ -56,6 +56,22 @@
   };
   if (lang === "ko") return;
 
+  // Top menu labels: set explicitly so short words like "테스트" do not collide with other contexts.
+  var NAV_LABELS = {
+    en: ["Tests", "About", "Privacy", "Contact"],
+    ja: ["テスト", "紹介", "プライバシー", "お問い合わせ"],
+    "zh-CN": ["测试", "介绍", "隐私", "联系"],
+    es: ["Pruebas", "Acerca de", "Privacidad", "Contacto"],
+    fr: ["Tests", "À propos", "Confidentialité", "Contact"]
+  };
+  function fixNav() {
+    var nav = document.getElementById("mainNav");
+    var labels = NAV_LABELS[lang];
+    if (!nav || !labels) return;
+    var as = nav.querySelectorAll("a");
+    for (var i = 0; i < as.length && i < labels.length; i++) as[i].textContent = labels[i];
+  }
+
   var HANGUL = /[\uac00-\ud7a3]/;
   var map = null;
   function baseTranslate(trimmed) {
@@ -155,8 +171,8 @@
     mo.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
   var sc = document.createElement("script");
-  sc.src = "/data/i18n-" + lang + ".js?v=4";
-  sc.onload = function () { map = window.PG_I18N_MAP || {}; boot(); try { window.dispatchEvent(new Event("pg-i18n-ready")); } catch (e) {} };
+  sc.src = "/data/i18n-" + lang + ".js?v=5";
+  sc.onload = function () { map = window.PG_I18N_MAP || {}; fixNav(); boot(); try { window.dispatchEvent(new Event("pg-i18n-ready")); } catch (e) {} };
   sc.onerror = function () {};
   document.head.appendChild(sc);
 })();

@@ -201,6 +201,26 @@
     var tab = GRID_RECALL_MODE[lbLang()] || GRID_RECALL_MODE.en;
     return tab[s] || s;
   }
+  /* NO.29 keyword_2027 detail(3글자 코드)를 현재 언어의 키워드로 바꾼다. */
+  function keyword2027Detail(detail) {
+    var code = String(detail == null ? "" : detail).trim();
+    try {
+      var KD = window.PG_KEYWORD_2027, lg = lbLang(), kl = lg === "zh-CN" ? "zh" : lg;
+      var ui = KD && KD.uiCopy && (KD.uiCopy[kl] || KD.uiCopy.ko);
+      var r = ui && ui.results && ui.results[code];
+      if (r) return code + " · " + r.keyword;
+    } catch (e) {}
+    return code;
+  }
+  /* NO.30 tap_3s 보드 단위·상세 표기 */
+  var TAP_UNIT = { ko: "회", en: " taps", ja: "回", "zh-CN": " 次", es: " toques", fr: " taps" };
+  var TAP3_TOP = { ko: "최고", en: "Best", ja: "最高", "zh-CN": "最高", es: "Mejor", fr: "Meilleur" };
+  function tapUnit() { return TAP_UNIT[lbLang()] || TAP_UNIT.en; }
+  function tap3sDetail(detail) {
+    var s = String(detail == null ? "" : detail);
+    var w = TAP3_TOP[lbLang()] || TAP3_TOP.en;
+    return s.replace(/^최고 /, w + " ");
+  }
   var CFG = {
     reaction: { field: "value", dir: "asc", fmt: function (it) { return Number(it.value) + "ms"; } },
     color: { field: "value", dir: "desc", fmt: function (it) { return "Lv." + Number(it.value); } },
@@ -229,7 +249,9 @@
     triple_tiles: { field: "value", dir: "desc", fmt: function (it) { return "Stage " + Number(it.value); } },
     schulte_table: { field: "value", dir: "asc", fmt: function (it) { return (Number(it.value) / 1000).toFixed(2) + "s"; } },
     five_clues: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 1,000"; } },
-    grid_recall: { field: "value", dir: "desc", fmt: function (it) { return "Lv." + Number(it.value); }, detailFmt: gridRecallDetail }
+    grid_recall: { field: "value", dir: "desc", fmt: function (it) { return "Lv." + Number(it.value); }, detailFmt: gridRecallDetail },
+    keyword_2027: { field: "createdAt", dir: "desc", fmt: function (it) { return fmtDate(it.createdAt); }, detailFmt: keyword2027Detail },
+    tap_3s: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + tapUnit(); }, detailFmt: tap3sDetail }
   };
   function defaultNick() {
     var n = null;
@@ -381,7 +403,7 @@
     });
   }
 
-  var LATEST_TESTS = { archetype: 1, decision: 1, resilience: 1, consumption_archetype: 1, saju: 1 };
+  var LATEST_TESTS = { archetype: 1, decision: 1, resilience: 1, consumption_archetype: 1, saju: 1, keyword_2027: 1 };
   /* 결과 화면에 보드+닉네임 폼을 붙이고, 완주 기록을 자동 등록한다. */
   function attach(root, testId, value, detail) {
     if (!root) return;

@@ -94,4 +94,52 @@
   // Footer year
   var y = document.getElementById("year");
   if (y) y.textContent = String(new Date().getFullYear());
+
+  // One-click share dock on every result screen: result line + URL copy / X intent / native share.
+  function shareDockFor(card) {
+    if (!card || card.getAttribute("data-share-dock") === "1") return;
+    var actions = card.querySelector(".result-actions");
+    if (!actions) return;
+    card.setAttribute("data-share-dock", "1");
+    function pick(sel) {
+      var el = card.querySelector(sel);
+      return el ? String(el.textContent || "").replace(/\s+/g, " ").trim() : "";
+    }
+    var parts = [pick(".result-kicker"), pick(".result-type"), pick(".result-tagline")].filter(function (s) { return !!s; });
+    var url = location.origin + location.pathname;
+    var text = (parts.length ? "✦ PLAYGROUND · " + parts.join(" · ") : document.title) + "\n" + url;
+    var dock = document.createElement("div");
+    dock.className = "share-dock";
+    dock.innerHTML = '<span class="sd-title">🔗 공유 카드</span>' +
+      '<div class="sd-btns">' +
+      '<button type="button" class="btn btn-primary btn-sm sd-copy">결과+링크 복사</button>' +
+      '<a class="btn btn-ghost btn-sm sd-x" href="https://x.com/intent/post?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener noreferrer">𝕏 공유</a>' +
+      '</div>' +
+      '<p class="sd-hint">결과 문구와 링크가 한 번에 복사됩니다</p>';
+    dock.querySelector(".sd-copy").addEventListener("click", function () {
+      window.QACopy(text, "결과 문구와 링크가 복사되었습니다");
+    });
+    actions.parentNode.insertBefore(dock, actions);
+  }
+  function scanResultCards(node) {
+    if (!node) return;
+    if (node.nodeType === 1 && node.classList && node.classList.contains("result-card")) shareDockFor(node);
+    if (node.querySelectorAll) {
+      var cards = node.querySelectorAll(".result-card");
+      for (var i = 0; i < cards.length; i++) shareDockFor(cards[i]);
+    }
+  }
+  if (document.body) {
+    scanResultCards(document.body);
+    if ("MutationObserver" in window) {
+      new MutationObserver(function (muts) {
+        muts.forEach(function (m) {
+          if (!m.addedNodes) return;
+          for (var i = 0; i < m.addedNodes.length; i++) {
+            if (m.addedNodes[i].nodeType === 1) scanResultCards(m.addedNodes[i]);
+          }
+        });
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+  }
 })();
