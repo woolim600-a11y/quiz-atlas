@@ -970,3 +970,93 @@ html[lang="ja"] body, html[lang="zh-Hans"] body { word-break: normal; overflow-w
   .tt-stile,.tt-slot-empty{min-height:42px;font-size:21px}
   .tt-slots{gap:4px}
 }
+
+/* ---------- NO.26 Schulte Table 1–25 Scanning ---------- */
+.sch-setup{max-width:580px;margin:18px auto 0;text-align:left;background:var(--paper-2);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+.sch-setup-label{font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:8px}
+.sch-chips{margin-bottom:12px}
+.sch-chips .chip{font:inherit;font-size:13px;cursor:pointer}
+.sch-cross-row{align-items:flex-start}
+.sch-chips .chip.active{color:var(--paper)}
+.sch-cross-hint{font-size:12px;color:var(--muted);line-height:1.6;flex:1;min-width:180px}
+.sch-start-wrap{margin-top:18px}
+.sch-howto-t{display:block;font-size:13px;color:var(--ink);margin-bottom:6px}
+.sch-stage{text-align:center}
+.sch-timer{font-family:var(--serif);font-size:clamp(34px,7vw,52px);font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1;margin:2px 0 12px}
+.sch-timer small{font-size:.45em;color:var(--muted);margin-left:3px}
+.sch-grid-wrap{position:relative;max-width:430px;margin:0 auto}
+.sch-grid{display:grid;gap:8px}
+.sch-cell{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid var(--line-strong);background:linear-gradient(180deg,#fffdf8,#f1eadb);font-family:var(--serif);font-weight:700;font-size:clamp(20px,5vw,30px);color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums;touch-action:manipulation;transition:transform .08s,background .15s,opacity .15s;padding:0}
+.sch-cell:hover{border-color:var(--gold-2)}
+.sch-cell:active{transform:scale(.96)}
+.sch-cell.is-done{background:var(--mist-soft);color:var(--mist-deep);border-color:transparent;opacity:.55;cursor:default;transform:none}
+.sch-cell.is-wrong{animation:schWrong .38s;border-color:var(--warn);background:#f7e3da;color:var(--warn)}
+@keyframes schWrong{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.sch-cross{position:absolute;top:50%;left:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px rgba(255,255,255,.65),0 0 8px 2px rgba(196,162,107,.7);pointer-events:none;opacity:.85}
+.sch-msg{min-height:1.5em;font-size:13.5px;color:var(--muted);margin:12px 0 0}
+.sch-msg.is-bad{color:var(--warn);font-weight:700}
+.sch-foot{margin-top:10px}
+
+/* ---------- NO.28 Grid Recall ---------- */
+.gr-best{font-size:12px !important;color:var(--gold) !important;font-weight:600}
+.gr-stage{text-align:center}
+.gr-lives b{font-size:18px;letter-spacing:2px;color:var(--warn)}
+.gr-bar{height:6px;border-radius:99px;background:var(--paper-3);overflow:hidden;max-width:430px;margin:0 auto 10px}
+.gr-bar i{display:block;height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,var(--gold),var(--gold-2))}
+.gr-hint{font-size:13px;color:var(--ink-2);margin:0 0 12px;min-height:1.5em}
+.gr-board{display:grid;gap:6px;max-width:430px;margin:0 auto}
+.gr-cell{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid var(--line-strong);background:linear-gradient(180deg,#fffdf8,#f1eadb);font-family:var(--serif);font-weight:700;font-size:clamp(18px,4.6vw,26px);color:var(--ink);padding:0;cursor:default;font-variant-numeric:tabular-nums;touch-action:manipulation;transition:background .15s,color .15s,transform .08s;user-select:none;-webkit-user-select:none}
+.gr-cell.is-up{background:var(--navy);border-color:var(--navy);color:var(--gold-soft);cursor:pointer}
+.gr-cell.is-up:active{transform:scale(.96)}
+.gr-cell.is-blank{background:var(--paper-3);border-color:var(--line);color:transparent;cursor:pointer}
+.gr-cell.is-found{background:#e3efe7;border-color:rgba(63,125,92,.4);color:var(--ok);cursor:default}
+.gr-cell.is-bad{animation:grBad .42s;border-color:var(--warn);background:#f7e3da;color:var(--warn)}
+@keyframes grBad{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.gr-foot{margin-top:14px}
+
+/* ---------- NO.27 Five-Clue Riddle ---------- */
+.fc-mode-sub{font-size:12px !important;color:var(--gold) !important;font-weight:600}
+.fc-stage{text-align:left}
+.fc-h2{font-family:var(--serif);font-size:clamp(22px,3vw,30px);margin:8px 0 6px}
+.fc-quote{font-family:var(--serif);font-size:40px;color:var(--gold);text-align:center;line-height:1;margin:2px 0 8px}
+.fc-clues{list-style:none;margin:0 0 4px;padding:0;display:grid;gap:8px}
+.fc-clue{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:#fbf9f4}
+.fc-clue.is-locked{background:var(--paper-2);color:var(--muted)}
+.fc-clue.is-locked p{letter-spacing:.3em;color:var(--muted)}
+.fc-clue-no{flex:none;width:26px;height:26px;border-radius:50%;background:var(--navy);color:var(--gold-2);display:grid;place-items:center;font-size:12px;font-weight:700;font-family:var(--serif)}
+.fc-clue.is-locked .fc-clue-no{background:var(--paper-3);color:var(--muted)}
+.fc-clue p{margin:0;font-size:15px;line-height:1.65;color:var(--ink)}
+.fc-answer-row{display:flex;gap:8px;margin-top:14px}
+.fc-input{flex:1;min-width:0;padding:12px 16px;border-radius:12px;border:1px solid var(--line-strong);background:#fffdf8;font:inherit;font-size:15px;color:var(--ink)}
+.fc-input:focus{outline:2px solid var(--gold-2);outline-offset:1px}
+.fc-input.is-shake{animation:schWrong .3s}
+.fc-fb{min-height:1.4em;font-size:13.5px;margin:8px 0 0;color:var(--muted);font-weight:600}
+.fc-fb.is-ok{color:var(--ok)}
+.fc-fb.is-bad{color:var(--warn)}
+.fc-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.fc-lastnote{font-size:12.5px;color:var(--muted);line-height:1.6}
+.fc-arc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 16px}
+.fc-arc-item{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--line-strong);background:#fbf9f4;font:inherit;text-align:left;cursor:pointer;min-width:0;transition:.15s}
+.fc-arc-item:hover{border-color:var(--gold-2)}
+.fc-arc-item.is-done{background:var(--paper-2)}
+.fc-arc-no{font-family:var(--serif);font-size:13px;color:var(--gold);font-weight:700;flex:none}
+.fc-arc-main{display:flex;flex-direction:column;min-width:0;flex:1}
+.fc-arc-main b{font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-arc-main small{font-size:11.5px;color:var(--muted)}
+.fc-arc-tag{font-size:11.5px;font-weight:700;color:var(--muted);flex:none}
+.fc-arc-item.is-done .fc-arc-tag{color:var(--ok)}
+.fc-slots{text-align:center;font-size:30px;letter-spacing:6px;margin:10px 0 4px}
+.fc-reveal{margin:12px 0 10px;padding:16px 18px;border-radius:16px;border:1px solid var(--line-strong);background:linear-gradient(160deg,#fbf9f4,#f1ece1);text-align:center}
+.fc-reveal-k{display:block;font-size:11.5px;letter-spacing:.08em;color:var(--gold);font-weight:700;margin-bottom:2px}
+.fc-reveal-a{font-family:var(--serif);font-size:clamp(24px,4vw,34px);color:var(--ink)}
+.fc-fact{padding:14px 18px;border-radius:14px;background:var(--paper-2);border:1px solid var(--line)}
+.fc-fact p{margin:0;font-size:14px;line-height:1.7;color:var(--ink-2)}
+@media (max-width:720px){
+  .sch-cell{border-radius:11px}
+  .sch-grid{gap:6px}
+  .gr-board{gap:5px}
+  .fc-arc-grid{grid-template-columns:1fr}
+  .fc-clue{padding:11px 12px}
+  .fc-clue p{font-size:14px}
+  .fc-slots{font-size:25px;letter-spacing:4px}
+}

@@ -39,7 +39,10 @@
     { id: "stroop_clash", href: "/stroop-clash", name: "스트룹 컬러 클래시", icon: "🎨", no: "NO.22", base: 0 },
     { id: "bigger_or_smaller", href: "/bigger-or-smaller", name: "국가 크기·인구 비교 10연전", icon: "🌍", no: "NO.23", base: 0 },
     { id: "ant_flow", href: "/ant-flow", name: "개미 픽셀 플로우", icon: "🐜", no: "NO.24", base: 0 },
-    { id: "triple_tiles", href: "/triple-tiles", name: "트리플 타일 스택", icon: "🧩", no: "NO.25", base: 0 }
+    { id: "triple_tiles", href: "/triple-tiles", name: "트리플 타일 스택", icon: "🧩", no: "NO.25", base: 0 },
+    { id: "schulte_table", href: "/schulte-table", name: "슐테 테이블 1~25 스캐닝", icon: "🔢", no: "NO.26", base: 0 },
+    { id: "five_clues", href: "/five-clues", name: "5단 힌트 수수께끼", icon: "🔍", no: "NO.27", base: 0 },
+    { id: "grid_recall", href: "/grid-recall", name: "숫자 위치 기억 챌린지", icon: "🧠", no: "NO.28", base: 0 }
   ];
   /* 홈 히어로 통계(#statTests) 등 다른 스크립트가 읽는 테스트 목록 */
   window.PG_TESTS = TESTS;

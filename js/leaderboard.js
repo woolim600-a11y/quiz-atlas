@@ -187,6 +187,20 @@
     }
     return lbT(s);
   }
+  /* NO.28 grid_recall detail(Classic/Sudden)를 현재 언어 표기로 바꾼다. */
+  var GRID_RECALL_MODE = {
+    ko: { Classic: "클래식", Sudden: "서든 데스" },
+    en: { Classic: "Classic", Sudden: "Sudden" },
+    ja: { Classic: "クラシック", Sudden: "サドンデス" },
+    "zh-CN": { Classic: "经典", Sudden: "一命通关" },
+    es: { Classic: "Clásico", Sudden: "Muerte súbita" },
+    fr: { Classic: "Classique", Sudden: "Mort subite" }
+  };
+  function gridRecallDetail(detail) {
+    var s = String(detail == null ? "" : detail);
+    var tab = GRID_RECALL_MODE[lbLang()] || GRID_RECALL_MODE.en;
+    return tab[s] || s;
+  }
   var CFG = {
     reaction: { field: "value", dir: "asc", fmt: function (it) { return Number(it.value) + "ms"; } },
     color: { field: "value", dir: "desc", fmt: function (it) { return "Lv." + Number(it.value); } },
@@ -212,7 +226,10 @@
     stroop_clash: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value).toLocaleString(LB_LOCALE[lbLang()] || "ko-KR"); } },
     bigger_or_smaller: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 1,000"; } },
     ant_flow: { field: "value", dir: "desc", fmt: function (it) { return "Lv." + Number(it.value); } },
-    triple_tiles: { field: "value", dir: "desc", fmt: function (it) { return "Stage " + Number(it.value); } }
+    triple_tiles: { field: "value", dir: "desc", fmt: function (it) { return "Stage " + Number(it.value); } },
+    schulte_table: { field: "value", dir: "asc", fmt: function (it) { return (Number(it.value) / 1000).toFixed(2) + "s"; } },
+    five_clues: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 1,000"; } },
+    grid_recall: { field: "value", dir: "desc", fmt: function (it) { return "Lv." + Number(it.value); }, detailFmt: gridRecallDetail }
   };
   function defaultNick() {
     var n = null;
