@@ -108,6 +108,8 @@
     var main = document.getElementById("tpPadMain");
     var sub = document.getElementById("tpPadSub");
     var status = document.getElementById("tpStatus");
+    var tapsEl = document.getElementById("tpTaps");
+    if (tapsEl) tapsEl.textContent = t(UI.tapsPill, { n: 0 });
     if (pad) pad.classList.remove("is-live");
     if (status) status.textContent = UI.readyText;
     if (sub) sub.textContent = t(UI.roundPill, { i: RUN.round, n: D.rounds });
