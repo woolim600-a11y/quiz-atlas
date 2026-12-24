@@ -51,7 +51,7 @@
     var lastCode = readLast();
     var lastHtml = "";
     if (lastCode && UI.results && UI.results[lastCode]) {
-      lastHtml = '<p class="kw-last"><span>' + esc(UI.lastLabel) + '</span><b>' + esc(UI.results[lastCode].keyword) + '</b> <small>KEY2027-' + esc(lastCode) + '</small></p>';
+      lastHtml = '<p class="kw-last"><span>' + esc(UI.lastLabel) + '</span> <b>' + esc(UI.results[lastCode].keyword) + '</b> <small>KEY2027-' + esc(lastCode) + '</small></p>';
     }
     var steps = [UI.howto1, UI.howto2, UI.howto3].map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("");
     var badges = (UI.axes || []).map(function (a) { return '<span class="badge">' + esc(a.label) + '</span>'; }).join("");
