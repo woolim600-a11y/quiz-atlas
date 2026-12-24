@@ -1122,3 +1122,5 @@ html[lang="ja"] body, html[lang="zh-Hans"] body { word-break: normal; overflow-w
   .kw-keyword{font-size:clamp(40px,12vw,56px)}
   .tp-pad{min-height:min(42vh,240px);border-radius:22px}
 }
+.next-test-cta{margin:14px 0 0;padding:12px 16px;border-radius:14px;border:1px solid var(--line-strong);background:#fffdf8;font-size:13.5px;font-weight:600;color:var(--muted)}
+.next-test-cta a{margin-left:4px;color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}

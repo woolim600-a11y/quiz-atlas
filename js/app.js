@@ -61,10 +61,14 @@
     } else fallback();
   };
   window.QAShare = function (title, text, url) {
+    function copyFallback() { window.QACopy(text + " " + url, "결과 링크가 복사되었습니다"); }
     if (navigator.share) {
-      navigator.share({ title: title, text: text, url: url }).catch(function () {});
+      navigator.share({ title: title, text: text, url: url }).catch(function (err) {
+        if (err && err.name === "AbortError") return;
+        copyFallback();
+      });
     } else {
-      window.QACopy(text + " " + url, "결과 링크가 복사되었습니다");
+      copyFallback();
     }
   };
 
@@ -95,6 +99,25 @@
   var y = document.getElementById("year");
   if (y) y.textContent = String(new Date().getFullYear());
 
+  // Next-test CTA appended to every result screen (one recommended next test, in catalog order).
+  var PG_NEXT = [
+    ["archetype", "집중 아키타입 테스트"], ["decision", "의사결정 아키타입 테스트"], ["reaction", "반응속도 측정기"],
+    ["color", "색채 민감도 테스트"], ["vocab", "한국어 어휘력·문해력 테스트"], ["resilience", "스트레스·회복 탄력성 아키타입 테스트"],
+    ["logic", "논리 추론·패턴 감각 테스트"], ["spelling", "한국어 맞춤법·띄어쓰기 실전 테스트"], ["idioms", "사자성어·한자성어 감각 테스트"],
+    ["geography", "세계 지리·수도·국기 상식 퀴즈"], ["car-brands", "자동차 브랜드 100종 맞추기"], ["sequence-memory", "타일 시퀀스 메모리"],
+    ["daily-trivia", "데일리 상식 퀴즈"], ["consumption-archetype", "일상 소비·기록 아키타입"], ["daily-fortune", "오늘의 운세"],
+    ["saju", "사주팔자 풀이"], ["seotda", "실시간 온라인 섯다"], ["cryptogram", "명언 암호 해독"],
+    ["dual-nback", "듀얼 N-백 입문 챌린지"], ["mental-math", "멘탈 매스 60초 스피드런"], ["blind-5s", "블라인드 5.000초 스톱"],
+    ["stroop-clash", "스트룹 컬러 클래시"], ["bigger-or-smaller", "국가 크기·인구 비교 10연전"], ["ant-flow", "개미 픽셀 플로우"],
+    ["triple-tiles", "트리플 타일 스택"], ["schulte-table", "슐테 테이블 1~25 스캐닝"], ["five-clues", "5단 힌트 수수께끼"],
+    ["grid-recall", "숫자 위치 기억 챌린지"], ["keyword-2027", "2027 신년 키워드 테스트"], ["tap-3s", "3초 연타 챌린지"]
+  ];
+  function nextTestFor(pathname) {
+    var slug = String(pathname || "").replace(/^\/+|\/+$/g, "").split("/")[0];
+    for (var i = 0; i < PG_NEXT.length; i++) if (PG_NEXT[i][0] === slug) return PG_NEXT[(i + 1) % PG_NEXT.length];
+    return null;
+  }
+
   // One-click share dock on every result screen: result line + URL copy / X intent / native share.
   function shareDockFor(card) {
     if (!card || card.getAttribute("data-share-dock") === "1") return;
@@ -120,6 +143,13 @@
       window.QACopy(text, "결과 문구와 링크가 복사되었습니다");
     });
     actions.parentNode.insertBefore(dock, actions);
+    var nt = nextTestFor(location.pathname);
+    if (nt) {
+      var cta = document.createElement("p");
+      cta.className = "next-test-cta";
+      cta.innerHTML = "다음 테스트 → <a href=\"/" + nt[0] + "\">" + nt[1] + "</a>";
+      actions.parentNode.appendChild(cta);
+    }
   }
   function scanResultCards(node) {
     if (!node) return;
