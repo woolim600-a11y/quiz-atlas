@@ -47,7 +47,14 @@
     { id: "tap_3s", href: "/tap-3s", name: "3초 연타 챌린지", icon: "⚡", no: "NO.30", base: 0 },
     { id: "afterimage", href: "/afterimage", name: "애프터이미지 컬러 리콜", icon: "👁", no: "NO.31", base: 0 },
     { id: "word_bridge", href: "/word-bridge", name: "두 연상 사이, 한 단어", icon: "🌉", no: "NO.32", base: 0 },
-    { id: "spatial_rotation", href: "/spatial-rotation", name: "도형 회전·거울상 판별", icon: "🔷", no: "NO.33", base: 0 }
+    { id: "spatial_rotation", href: "/spatial-rotation", name: "도형 회전·거울상 판별", icon: "🔷", no: "NO.33", base: 0 },
+    { id: "number_memory", href: "/number-memory", name: "숫자 기억력 테스트", icon: "🔢", no: "NO.34", base: 0 },
+    { id: "chimp_test", href: "/chimp-test", name: "침팬지 숫자 순서 테스트", icon: "🐵", no: "NO.35", base: 0 },
+    { id: "typing_speed", href: "/typing-speed", name: "타자 속도 테스트 (30초)", icon: "⌨️", no: "NO.36", base: 0 },
+    { id: "cps_test", href: "/cps-test", name: "클릭 스피드 10초 테스트", icon: "🖱️", no: "NO.37", base: 0 },
+    { id: "aim_trainer", href: "/aim-trainer", name: "에임 트레이너 30초", icon: "🎯", no: "NO.38", base: 0 },
+    { id: "time_perception", href: "/time-perception", name: "시간 감각 테스트 (30초)", icon: "⏳", no: "NO.39", base: 0 },
+    { id: "word_recall", href: "/word-recall", name: "단어 기억력 테스트", icon: "📝", no: "NO.40", base: 0 },
   ];
   /* 홈 히어로 통계(#statTests) 등 다른 스크립트가 읽는 테스트 목록 */
   window.PG_TESTS = TESTS;

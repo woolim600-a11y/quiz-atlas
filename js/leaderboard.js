@@ -254,7 +254,14 @@
     tap_3s: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + tapUnit(); }, detailFmt: tap3sDetail },
     afterimage: { field: "value", dir: "asc", fmt: function (it) { return (Number(it.value) / 10).toFixed(1) + " ΔE"; } },
     word_bridge: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 1,000"; } },
-    spatial_rotation: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value).toLocaleString(LB_LOCALE[lbLang()] || "ko-KR") + " / 2,000"; } }
+    spatial_rotation: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value).toLocaleString(LB_LOCALE[lbLang()] || "ko-KR") + " / 2,000"; } },
+    number_memory: { field: "value", dir: "desc", fmt: function (it) { return "Lv." + Number(it.value); } },
+    chimp_test: { field: "value", dir: "desc", fmt: function (it) { return "Lv." + Number(it.value); } },
+    typing_speed: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " /min"; } },
+    cps_test: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 10s"; } },
+    aim_trainer: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " hits"; } },
+    time_perception: { field: "value", dir: "asc", fmt: function (it) { return "±" + (Number(it.value) / 100).toFixed(2) + "s"; } },
+    word_recall: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 15"; } }
   };
   function defaultNick() {
     var n = null;

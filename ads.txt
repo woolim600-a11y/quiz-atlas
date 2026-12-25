@@ -1,0 +1,4 @@
+# ads.txt — 팔레트 : PLAYGROUND (https://quiz-atlas-iota.vercel.app/)
+# Google AdSense 게시자 ID(pub-XXXXXXXXXXXXXXXX)는 아직 발급 전입니다.
+# 발급 후 Google AdSense > 사이트 > ads.txt 안내에 따라 아래 형식의 한 줄을 추가합니다.
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
