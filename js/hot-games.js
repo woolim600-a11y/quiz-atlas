@@ -55,6 +55,7 @@
     { id: "aim_trainer", href: "/aim-trainer", name: "에임 트레이너 30초", icon: "🎯", no: "NO.38", base: 0 },
     { id: "time_perception", href: "/time-perception", name: "시간 감각 테스트 (30초)", icon: "⏳", no: "NO.39", base: 0 },
     { id: "word_recall", href: "/word-recall", name: "단어 기억력 테스트", icon: "📝", no: "NO.40", base: 0 },
+    { id: "endless_stairs", href: "/endless-stairs", name: "정상으로!", icon: "🪜", no: "NO.41", base: 0 },
   ];
   /* 홈 히어로 통계(#statTests) 등 다른 스크립트가 읽는 테스트 목록 */
   window.PG_TESTS = TESTS;

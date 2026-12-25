@@ -221,6 +221,13 @@
     var w = TAP3_TOP[lbLang()] || TAP3_TOP.en;
     return s.replace(/^최고 /, w + " ");
   }
+  /* NO.41 endless_stairs 보드 단위·상세 표기 */
+  var STAIR_UNIT = { ko: "점", en: " pts", ja: "点", "zh-CN": " 分", es: " pts", fr: " pts" };
+  function stairsDetail(detail) {
+    var s = String(detail == null ? "" : detail);
+    if (!s || lbLang() === "ko") return s;
+    return s.replace(/(\d+)계단/, "$1 stairs").replace(/콤보 (\d+)/, "combo $1");
+  }
   var CFG = {
     reaction: { field: "value", dir: "asc", fmt: function (it) { return Number(it.value) + "ms"; } },
     color: { field: "value", dir: "desc", fmt: function (it) { return "Lv." + Number(it.value); } },
@@ -261,7 +268,8 @@
     cps_test: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 10s"; } },
     aim_trainer: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " hits"; } },
     time_perception: { field: "value", dir: "asc", fmt: function (it) { return "±" + (Number(it.value) / 100).toFixed(2) + "s"; } },
-    word_recall: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 15"; } }
+    word_recall: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 15"; } },
+    endless_stairs: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value).toLocaleString(LB_LOCALE[lbLang()] || "ko-KR") + (STAIR_UNIT[lbLang()] || STAIR_UNIT.en); }, detailFmt: stairsDetail }
   };
   function defaultNick() {
     var n = null;
