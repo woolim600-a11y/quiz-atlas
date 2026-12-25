@@ -136,6 +136,8 @@
       ".es-canvasbox canvas{display:block;width:100%;height:100%;touch-action:none}" +
       ".es-ready{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-family:'Noto Serif KR',serif;font-size:clamp(50px,16vw,92px);font-weight:700;color:#fffdf8;text-shadow:0 4px 24px rgba(15,26,44,.45);opacity:0;transition:opacity .14s}" +
       ".es-ready.show{opacity:1}" +
+      ".es-hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:6px 14px;border-radius:99px;background:rgba(15,26,44,.74);color:#fff7e6;font-size:12.5px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}" +
+      ".es-hint.show{opacity:1}" +
       ".es-controls{display:flex;gap:10px;width:100%}" +
       ".es-btn{flex:1 1 0;min-width:0;height:86px;border-radius:18px;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-weight:700;font-size:clamp(15px,4.3vw,18px);color:#f5efdf;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .06s,filter .15s;box-shadow:0 8px 18px -10px rgba(15,26,44,.55);padding:0}" +
       ".es-btn .es-ico{font-size:22px;line-height:1}" +
@@ -226,10 +228,29 @@
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
 
   /* ── 경로 생성 ──────────────────────────────────────── */
-  function makePath() {
+  /* ?seed=N 이 있으면 같은 계단 배치로 재현한다(검증용). 없으면 매번 무작위. */
+  function readSeed() {
+    try {
+      var v = new URLSearchParams(location.search).get("seed");
+      if (v && /^\d+$/.test(v)) return Number(v) >>> 0;
+    } catch (e) {}
+    return null;
+  }
+  function makeRng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a += 0x6D2B79F5;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function makePath(seed) {
+    var rng = (seed == null) ? Math.random : makeRng(seed);
     var dirs = [0], xs = [0], prev = 0, streak = 0;
     for (var k = 1; k < 6000; k++) {
-      var d = Math.random() < 0.5 ? -1 : 1;
+      var d = rng() < 0.5 ? -1 : 1;
       if (d === prev && streak >= 3) d = -d;
       streak = (d === prev) ? streak + 1 : 1;
       prev = d;
@@ -271,9 +292,11 @@
   function startGame() {
     clearTimers();
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-    var path = makePath();
+    var seed = readSeed();
+    var path = makePath(seed);
     G = {
       phase: "count", k: 0, stairs: 0, score: 0, combo: 0, maxCombo: 0, lastClimbAt: 0,
+      started: false, seed: seed,
       face: -path.dirs[1],
       timer: 1, path: path,
       state: "idle", jumpT: 0, jumpFrom: 0, jumpTo: 0, turnT: 1, landT: 1,
@@ -301,7 +324,7 @@
           '<button type="button" class="es-mute" id="esMute" aria-label="' + esc(L("효과음 켜기/끄기", "Toggle sound effects")) + '" aria-pressed="' + (muted ? "true" : "false") + '">' + (muted ? "🔇" : "🔊") + '</button>' +
         '</div>' +
         '<div class="es-timer" id="esTimer" role="progressbar" aria-label="' + esc(L("남은 시간", "Time left")) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="esTimerFill"></i></div>' +
-        '<div class="es-canvasbox"><canvas id="esCanvas" aria-label="' + esc(L("계단 오르기 게임 화면", "Stair climbing game screen")) + '"></canvas><div class="es-ready" id="esReady"></div></div>' +
+        '<div class="es-canvasbox"><canvas id="esCanvas" aria-label="' + esc(L("계단 오르기 게임 화면", "Stair climbing game screen")) + '"></canvas><div class="es-ready" id="esReady"></div><div class="es-hint" id="esHint">' + esc(L("버튼을 누르면 출발!", "Press a button to go!")) + '</div></div>' +
         '<div class="es-controls">' +
           '<button type="button" class="es-btn es-turn" id="esTurn" aria-label="' + esc(L("방향 전환 (키보드 ←, A, Space)", "Turn (keyboard Left, A, Space)")) + '"><span class="es-ico" aria-hidden="true">↺</span><span>' + esc(L("방향 전환", "TURN")) + '</span><small>' + esc(L("← / A / Space", "← / A / Space")) + '</small></button>' +
           '<button type="button" class="es-btn es-climb" id="esClimb" aria-label="' + esc(L("오르기 (키보드 →, D, ↑, Enter)", "Climb (keyboard Right, D, Up, Enter)")) + '"><span class="es-ico" aria-hidden="true">↑</span><span>' + esc(L("오르기", "CLIMB")) + '</span><small>' + esc(L("→ / D / ↑ / Enter", "→ / D / ↑ / Enter")) + '</small></button>' +
@@ -353,8 +376,11 @@
       if (!G) return;
       G.phase = "play";
       G.state = "idle";
+      G.started = false;
       G.lastClimbAt = performance.now();
       if (el) el.classList.remove("show");
+      var hint = document.getElementById("esHint");
+      if (hint) hint.classList.add("show");
       paintTimer();
     }, 3 * COUNT_STEP + 280);
   }
@@ -363,6 +389,12 @@
   function action(kind) {
     if (!G || G.phase !== "play") return;
     if (G.state === "fall") return;
+    if (!G.started) {
+      G.started = true;
+      G.lastClimbAt = performance.now();
+      var hint = document.getElementById("esHint");
+      if (hint) hint.classList.remove("show");
+    }
     if (kind === "turn") {
       G.face = -G.face;
       G.turnT = 0;
@@ -514,9 +546,11 @@
   }
   function update(dt, now) {
     if (G.phase === "play") {
-      G.timer -= dt / drainTime(G.k);
-      if (G.timer <= 0) { G.timer = 0; fail("time"); }
-      if (G.phase === "play" && G.combo > 0 && now - G.lastClimbAt > COMBO_WINDOW) { G.combo = 0; updateHud(false); }
+      if (G.started) {
+        G.timer -= dt / drainTime(G.k);
+        if (G.timer <= 0) { G.timer = 0; fail("time"); }
+      }
+      if (G.phase === "play" && G.started && G.combo > 0 && now - G.lastClimbAt > COMBO_WINDOW) { G.combo = 0; updateHud(false); }
       if (G.phase === "play" && G.state === "jump") {
         G.jumpT += dt * 1000 / JUMP_MS;
         if (G.jumpT >= 1) { G.jumpT = 1; land(); }
@@ -984,7 +1018,7 @@
     snapshot: function () {
       if (!G) return null;
       return {
-        phase: G.phase, state: G.state, stairs: G.stairs, score: G.score,
+        phase: G.phase, state: G.state, started: G.started, stairs: G.stairs, score: G.score,
         combo: G.combo, maxCombo: G.maxCombo, face: G.face, timer: Math.round(G.timer * 1000) / 1000,
         nextDir: G.path.dirs[G.k + 1], upcoming: G.path.dirs.slice(G.k + 1, G.k + 21), failReason: G.failReason
       };
