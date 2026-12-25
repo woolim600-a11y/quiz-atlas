@@ -986,7 +986,7 @@
       return {
         phase: G.phase, state: G.state, stairs: G.stairs, score: G.score,
         combo: G.combo, maxCombo: G.maxCombo, face: G.face, timer: Math.round(G.timer * 1000) / 1000,
-        nextDir: G.path.dirs[G.k + 1], failReason: G.failReason
+        nextDir: G.path.dirs[G.k + 1], upcoming: G.path.dirs.slice(G.k + 1, G.k + 21), failReason: G.failReason
       };
     }
   };
