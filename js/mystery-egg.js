@@ -46,7 +46,8 @@
 
   /* ── 상수 ──────────────────────────────────────────── */
   var TEST_ID = "mystery_egg";
-  var STORE_KEY = "pg_mystery_egg_v1";
+  /* ?dev=1 검증은 운영 저장소와 완전히 분리된 키를 쓴다 */
+  var STORE_KEY = DEV ? "pg_mystery_egg_v2_dev" : "pg_mystery_egg_v2";
   var MUTE_KEY = "pg_egg_mute";
   var NICK_KEY = "pg_nick";
   var BADGE_KEY = "pg_badge";
