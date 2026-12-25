@@ -110,7 +110,8 @@
     ["dual-nback", "듀얼 N-백 입문 챌린지"], ["mental-math", "멘탈 매스 60초 스피드런"], ["blind-5s", "블라인드 5.000초 스톱"],
     ["stroop-clash", "스트룹 컬러 클래시"], ["bigger-or-smaller", "국가 크기·인구 비교 10연전"], ["ant-flow", "개미 픽셀 플로우"],
     ["triple-tiles", "트리플 타일 스택"], ["schulte-table", "슐테 테이블 1~25 스캐닝"], ["five-clues", "5단 힌트 수수께끼"],
-    ["grid-recall", "숫자 위치 기억 챌린지"], ["keyword-2027", "2027 신년 키워드 테스트"], ["tap-3s", "3초 연타 챌린지"]
+    ["grid-recall", "숫자 위치 기억 챌린지"], ["keyword-2027", "2027 신년 키워드 테스트"], ["tap-3s", "3초 연타 챌린지"],
+    ["afterimage", "애프터이미지 컬러 리콜"], ["word-bridge", "두 연상 사이, 한 단어"], ["spatial-rotation", "도형 회전·거울상 판별"]
   ];
   function nextTestFor(pathname) {
     var slug = String(pathname || "").replace(/^\/+|\/+$/g, "").split("/")[0];

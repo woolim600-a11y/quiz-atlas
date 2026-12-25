@@ -44,7 +44,10 @@
     { id: "five_clues", href: "/five-clues", name: "5단 힌트 수수께끼", icon: "🔍", no: "NO.27", base: 0 },
     { id: "grid_recall", href: "/grid-recall", name: "숫자 위치 기억 챌린지", icon: "🧠", no: "NO.28", base: 0 },
     { id: "keyword_2027", href: "/keyword-2027", name: "2027 신년 키워드 테스트", icon: "✨", no: "NO.29", base: 0 },
-    { id: "tap_3s", href: "/tap-3s", name: "3초 연타 챌린지", icon: "⚡", no: "NO.30", base: 0 }
+    { id: "tap_3s", href: "/tap-3s", name: "3초 연타 챌린지", icon: "⚡", no: "NO.30", base: 0 },
+    { id: "afterimage", href: "/afterimage", name: "애프터이미지 컬러 리콜", icon: "👁", no: "NO.31", base: 0 },
+    { id: "word_bridge", href: "/word-bridge", name: "두 연상 사이, 한 단어", icon: "🌉", no: "NO.32", base: 0 },
+    { id: "spatial_rotation", href: "/spatial-rotation", name: "도형 회전·거울상 판별", icon: "🔷", no: "NO.33", base: 0 }
   ];
   /* 홈 히어로 통계(#statTests) 등 다른 스크립트가 읽는 테스트 목록 */
   window.PG_TESTS = TESTS;

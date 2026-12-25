@@ -251,7 +251,10 @@
     five_clues: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 1,000"; } },
     grid_recall: { field: "value", dir: "desc", fmt: function (it) { return "Lv." + Number(it.value); }, detailFmt: gridRecallDetail },
     keyword_2027: { field: "createdAt", dir: "desc", fmt: function (it) { return fmtDate(it.createdAt); }, detailFmt: keyword2027Detail },
-    tap_3s: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + tapUnit(); }, detailFmt: tap3sDetail }
+    tap_3s: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + tapUnit(); }, detailFmt: tap3sDetail },
+    afterimage: { field: "value", dir: "asc", fmt: function (it) { return (Number(it.value) / 10).toFixed(1) + " ΔE"; } },
+    word_bridge: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 1,000"; } },
+    spatial_rotation: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value).toLocaleString(LB_LOCALE[lbLang()] || "ko-KR") + " / 2,000"; } }
   };
   function defaultNick() {
     var n = null;
