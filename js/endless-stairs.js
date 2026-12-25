@@ -271,7 +271,7 @@
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
     G = null;
     var best = loadBest();
-    var bestTxt = best ? L("최고 " + best.score + "점 · " + best.stairs + "계단", "Best " + best.score + " pts · " + best.stairs + " stairs") : L("아직 기록이 없습니다", "No record yet");
+    var bestTxt = best ? L(best.score + "점 · " + best.stairs + "계단", best.score + " pts · " + best.stairs + " stairs") : L("아직 기록이 없습니다", "No record yet");
     root.innerHTML = '<div class="es-intro q-stage">' +
       '<div class="result-kicker">TO THE TOP · NO.41</div>' +
       '<h2>' + esc(L("정상으로!", "To the Top!")) + '</h2>' +
@@ -302,7 +302,7 @@
       state: "idle", jumpT: 0, jumpFrom: 0, jumpTo: 0, turnT: 1, landT: 1,
       fallT: 0, fallX: 0, fallY: 0, fallVX: 0, fallVY: 0, fallRot: 0, fallSpin: 0,
       failReason: "", bufferedClimb: false,
-      camX: 0, camY: 0, shake: 0,
+      camX: 0, camY: 0, shake: 0, previewK: null,
       particles: [], pops: [],
       best: loadBest(), newBest: false
     };
@@ -574,8 +574,9 @@
 
   /* ── 그리기 ────────────────────────────────────────── */
   function draw(now) {
-    var p = mixPhase(G.camY);
-    drawBackground(p, now);
+    var alt = (G.previewK != null) ? G.previewK : G.camY;
+    var p = mixPhase(alt);
+    drawBackground(p, now, alt);
     ctx.save();
     if (G.shake > 0) ctx.translate((Math.random() - 0.5) * G.shake * 9, (Math.random() - 0.5) * G.shake * 9);
     drawSteps(p, now);
@@ -584,7 +585,7 @@
     ctx.restore();
   }
 
-  function drawBackground(p, now) {
+  function drawBackground(p, now, alt) {
     var g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, rgb(p.skyTop));
     g.addColorStop(1, rgb(p.skyBot));
@@ -605,9 +606,9 @@
     }
 
     /* 해: 낮 하늘 → 노을에 지고, 밤/우주엔 사라짐 */
-    var sunA = clamp(p.sun, 0, 1) * (1 - clamp((G.camY - 30) / 16, 0, 1));
+    var sunA = clamp(p.sun, 0, 1) * (1 - clamp((alt - 30) / 16, 0, 1));
     if (sunA > 0.02) {
-      var sunT = clamp(G.camY / 28, 0, 1);
+      var sunT = clamp(alt / 28, 0, 1);
       var sunX = W * 0.72, sunY = lerp(H * 0.17, H * 0.86, sunT);
       var sr = W * 0.24;
       var sg = ctx.createRadialGradient(sunX, sunY, sr * 0.05, sunX, sunY, sr);
@@ -621,9 +622,9 @@
     }
 
     /* 달: 노을 뒤 밤에 떠오름, 우주에서 사라짐 */
-    var moonA = clamp(p.moon, 0, 1) * clamp((G.camY - 46) / 12, 0, 1);
+    var moonA = clamp(p.moon, 0, 1) * clamp((alt - 46) / 12, 0, 1);
     if (moonA > 0.02) {
-      var moonX = W * 0.75, moonY = lerp(H * 0.72, H * 0.2, clamp((G.camY - 46) / 30, 0, 1));
+      var moonX = W * 0.75, moonY = lerp(H * 0.72, H * 0.2, clamp((alt - 46) / 30, 0, 1));
       var mr = W * 0.062;
       var mg = ctx.createRadialGradient(moonX, moonY, mr * 0.2, moonX, moonY, mr * 3.2);
       mg.addColorStop(0, "rgba(220,232,255," + (0.42 * moonA) + ")");
@@ -962,7 +963,7 @@
     var g = gradeFor(score);
     var gi = GRADE_INFO[g];
     var prevBest = G.best ? Number(G.best.score || 0) : 0;
-    var isBest = !G.best || score > prevBest;
+    var isBest = score > 0 && score > prevBest;
     var bestScore = isBest ? score : prevBest;
     if (isBest) {
       saveBest({ score: score, stairs: stairs, combo: maxCombo, grade: g, date: kstDateKey() });
@@ -1020,8 +1021,15 @@
       return {
         phase: G.phase, state: G.state, started: G.started, stairs: G.stairs, score: G.score,
         combo: G.combo, maxCombo: G.maxCombo, face: G.face, timer: Math.round(G.timer * 1000) / 1000,
-        nextDir: G.path.dirs[G.k + 1], upcoming: G.path.dirs.slice(G.k + 1, G.k + 21), failReason: G.failReason
+        nextDir: G.path.dirs[G.k + 1], upcoming: G.path.dirs.slice(G.k + 1, G.k + 21), failReason: G.failReason,
+        previewK: G.previewK == null ? null : G.previewK
       };
+    },
+    /* 고도별 배경(낮→노을→밤→우주) 미리보기 — 경로·점수·타이머에는 영향 없음 */
+    previewAltitude: function (k) {
+      if (!G) return false;
+      G.previewK = (k == null) ? null : Number(k);
+      return true;
     }
   };
 
