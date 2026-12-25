@@ -124,7 +124,7 @@
   }
   function todayRecord() {
     var rec = loadJSON(D.dailyKey);
-    if (rec && rec.date === kstDateKey() && rec.score != null) return rec;
+    if (rec && rec.date === kstDateKey() && rec.lang === SITE_LANG && rec.score != null) return rec;
     return null;
   }
   function bumpStreak() {
@@ -300,7 +300,7 @@
     }
     if (isDaily && !fromView) {
       saveJSON(D.dailyKey, {
-        date: today, score: total, grade: g.key, code: code,
+        date: today, lang: SITE_LANG, score: total, grade: g.key, code: code,
         correct: S.correct, hints: S.hints, wrongs: S.wrongs,
         oks: S.results.map(function (r) { return r.ok ? 1 : 0; }),
         pts: S.results.map(function (r) { return r.pts; })
