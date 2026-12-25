@@ -228,6 +228,35 @@
     if (!s || lbLang() === "ko") return s;
     return s.replace(/(\d+)계단/, "$1 stairs").replace(/콤보 (\d+)/, "combo $1");
   }
+  /* 대표 배지(NO.42 전설의 알) — localStorage pg_badge(배지 id)를 이모지로 바꾼다.
+     기록 detail 앞에 [[이모지]] 마커로 붙어 기록 보드의 닉네임 옆에 표시된다. 기존 규칙(detail <= 40자)을 그대로 쓴다. */
+  var BADGE_EMOJI = { pearl: "⚪", coin: "🪙", marble: "🔵", clover: "🍀", feather: "🪶", shell: "🐚", diamond: "💎", crystal: "🔮", key: "🗝️", bell: "🔔", compass: "🧭", beads: "📿", ring: "💍", wand: "🪄", fleur: "⚜️", trident: "🔱", medal: "🏅", crown: "👑", dragon: "🐉", star: "🌟", bolt: "⚡", unicorn: "🦄", planet: "🪐", galaxy: "🌌" };
+  var BADGE_SET = {};
+  (function () { for (var bk in BADGE_EMOJI) BADGE_SET[BADGE_EMOJI[bk]] = bk; })();
+  var BADGE_MARK = /^\[\[([^\[\]]{1,8})\]\]\s?/;
+  function equippedBadgeEmoji() {
+    var id = null;
+    try { id = localStorage.getItem("pg_badge"); } catch (e) {}
+    return (id && BADGE_EMOJI[id]) ? BADGE_EMOJI[id] : "";
+  }
+  function savedNick() { try { return String(localStorage.getItem("pg_nick") || "").trim(); } catch (e) { return ""; } }
+  function splitBadge(detail) {
+    var s = String(detail == null ? "" : detail);
+    var m = s.match(BADGE_MARK);
+    if (m && BADGE_SET[m[1]]) return { badge: m[1], rest: s.slice(m[0].length) };
+    return { badge: "", rest: s };
+  }
+  function cpLen(s) { try { return Array.from(String(s == null ? "" : s)).length; } catch (e) { return String(s == null ? "" : s).length; } }
+  function withBadge(detail) {
+    var d = clipChars(detail == null ? "" : detail, 40);
+    var b = equippedBadgeEmoji();
+    if (!b) return d;
+    var mark = "[[" + b + "]] ";
+    return mark + clipChars(d, Math.max(0, 40 - cpLen(mark)));
+  }
+  function refreshBadges() {
+    for (var k in stores) { if (stores[k] && stores[k].rows && stores[k].rows.length) render(k); }
+  }
   var CFG = {
     reaction: { field: "value", dir: "asc", fmt: function (it) { return Number(it.value) + "ms"; } },
     color: { field: "value", dir: "desc", fmt: function (it) { return "Lv." + Number(it.value); } },
@@ -269,7 +298,8 @@
     aim_trainer: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " hits"; } },
     time_perception: { field: "value", dir: "asc", fmt: function (it) { return "±" + (Number(it.value) / 100).toFixed(2) + "s"; } },
     word_recall: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 15"; } },
-    endless_stairs: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value).toLocaleString(LB_LOCALE[lbLang()] || "ko-KR") + (STAIR_UNIT[lbLang()] || STAIR_UNIT.en); }, detailFmt: stairsDetail }
+    endless_stairs: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value).toLocaleString(LB_LOCALE[lbLang()] || "ko-KR") + (STAIR_UNIT[lbLang()] || STAIR_UNIT.en); }, detailFmt: stairsDetail },
+    mystery_egg: { field: "value", dir: "desc", fmt: function (it) { var n = Number(it.value).toLocaleString(LB_LOCALE[lbLang()] || "ko-KR"); return lbLang() === "ko" ? "부화 " + n + "회" : "Hatch ×" + n; } }
   };
   function defaultNick() {
     var n = null;
@@ -301,10 +331,13 @@
     if (!st || st.loading) return '<p class="lb-empty">랭킹을 불러오는 중…</p>';
     if (st.error) return '<p class="lb-empty">기록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>';
     if (!st.rows || !st.rows.length) return '<p class="lb-empty">아직 등록된 기록이 없습니다. 첫 번째 기록의 주인공이 되어 보세요.</p>';
+    var mineBadge = equippedBadgeEmoji(), mineNick = savedNick();
     return '<ol class="lb-list">' + st.rows.map(function (it, i) {
+      var sb = splitBadge(it.detail), bd = sb.badge;
+      if (!bd && mineBadge && mineNick && String(it.nick) === mineNick) bd = mineBadge;
       return '<li class="lb-item' + (i < 3 ? ' lb-top' : '') + '"><span class="lb-rank">' + (i + 1) + '</span>' +
-        '<strong class="lb-name">' + esc(it.nick) + '</strong>' +
-        '<span class="lb-detail">' + esc(CFG[testId].detailFmt ? CFG[testId].detailFmt(it.detail) : it.detail) + '</span>' +
+        '<strong class="lb-name">' + (bd ? '<span class="lb-badge" aria-hidden="true">' + bd + '</span>' : '') + esc(it.nick) + '</strong>' +
+        '<span class="lb-detail">' + esc(CFG[testId].detailFmt ? CFG[testId].detailFmt(sb.rest) : sb.rest) + '</span>' +
         '<b class="lb-val">' + CFG[testId].fmt(it) + '</b></li>';
     }).join("") + '</ol>';
   }
@@ -362,7 +395,7 @@
       return fs.addDoc(fs.collection(db, "playground_records", testId, "scores"), {
         nick: clipChars(nick, 20) || DEFAULT_NICK,
         value: Math.round(Number(value) || 0),
-        detail: clipChars(detail || "", 40),
+        detail: withBadge(detail),
         createdAt: Date.now()
       });
     });
@@ -458,7 +491,7 @@
     });
   }
 
-  window.PGLeaderboard = { attach: attach, load: load, render: render, save: save };
+  window.PGLeaderboard = { attach: attach, load: load, render: render, save: save, isCleanNick: isCleanNick, refreshBadges: refreshBadges, splitBadge: splitBadge, withBadge: withBadge, BADGE_EMOJI: BADGE_EMOJI };
 
   function syncNickInputs(nick) {
     var inputs = document.querySelectorAll(".lb-nick, .nick-input");

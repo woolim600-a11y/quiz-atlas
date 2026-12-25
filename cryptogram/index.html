@@ -34,7 +34,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/styles.css?v=24">
+<link rel="stylesheet" href="/css/styles.css?v=25">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "명언 암호 해독", "url": "https://quiz-atlas-iota.vercel.app/cryptogram", "applicationCategory": "GameApplication", "operatingSystem": "Any (Web browser)", "inLanguage": "ko-KR", "description": "명언의 글자마다 숫자·기호를 1:1로 바꾼 암호문을 풀어 하루 1편의 명언을 복원합니다. 데일리 모드와 무제한 연습 모드, 힌트 2회, 6개국어 72편 명언 은행, C~S+ 5등급 기록.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "팔레트 : PLAYGROUND", "item": "https://quiz-atlas-iota.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "언어·논리", "item": "https://quiz-atlas-iota.vercel.app/?category=language"}, {"@type": "ListItem", "position": 3, "name": "명언 암호 해독", "item": "https://quiz-atlas-iota.vercel.app/cryptogram"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "명언 암호 해독은 어떤 규칙으로 푸나요?", "acceptedAnswer": {"@type": "Answer", "text": "명언의 글자마다 다른 숫자·기호가 하나씩 대응하며, 같은 기호는 항상 같은 글자를 뜻합니다. 자주 나오는 기호와 짧은 단어, 문장부호 주변부터 추론해 문장을 복원하면 됩니다. 이 규칙은 NO.18 설계 명세(2026-12-22 확인)의 1:1 전단사 치환 기준을 따릅니다. 다만 아주 짧은 명언은 추론할 단서가 적어 시행착오가 필요할 수 있습니다."}}, {"@type": "Question", "name": "데일리 모드는 언제 바뀌나요?", "acceptedAnswer": {"@type": "Answer", "text": "데일리 모드는 한국 표준시(KST) 자정에 날짜가 바뀌면 다음 명언으로 교체되며, 언어별 7편의 데일리 은행을 7일 주기로 순환합니다. 오늘의 명언을 이미 풀었다면 연습 모드에서 언어별 12편 전체를 이어서 풀 수 있습니다. 날짜 판정은 2026-01-01부터 지난 날수를 7로 나눈 나머지로 계산합니다. 기기 시간대가 달라도 KST 자정 기준이 적용됩니다."}}, {"@type": "Question", "name": "명언의 출처와 저작권은 어떻게 확인했나요?", "acceptedAnswer": {"@type": "Answer", "text": "수록한 명언은 저작권이 만료된 고전 문헌과 전래 속담만 썼고, 출처가 불분명한 인터넷 격언은 넣지 않았습니다. 6개국어마다 12편씩 총 72편이며, 인물 오인을 막기 위해 원문 문헌과 확인일을 함께 표기합니다. 퍼블릭 도메인 판정은 Project Gutenberg(2026-12-22 확인)의 문헌 목록을 참고했습니다. 다만 번역문은 편집 번역이므로 학술 인용에는 원문을 확인해 주세요."}}, {"@type": "Question", "name": "힌트는 몇 번까지 쓸 수 있고 점수에 어떻게 반영되나요?", "acceptedAnswer": {"@type": "Answer", "text": "힌트는 한 판에 두 번까지 쓸 수 있고, 쓸 때마다 기본 점수 1,000점에서 150점이 줄어듭니다. 첫 힌트는 가장 자주 나오는 글자를, 두 번째 힌트는 가장 긴 단어 하나를 공개합니다. 속도 보너스는 5분(300,000ms) 이내에 풀수록 최대 200점까지 붙습니다. 시간 보너스를 못 받아도 힌트 없이 풀면 기본 1,000점은 그대로 받습니다."}}]}</script>
@@ -196,6 +196,6 @@
 <script src="/js/app.js?v=8"></script>
 <script src="/js/i18n.js?v=15"></script>
 <script src="/js/relay-pen-banner.js?v=1"></script>
-<script type="module" src="/js/leaderboard.js?v=13"></script>
+<script type="module" src="/js/leaderboard.js?v=14"></script>
 </body>
 </html>

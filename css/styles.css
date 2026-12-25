@@ -380,6 +380,7 @@ section.block{padding:76px 0}
 .lb-rank{width:26px;height:26px;border-radius:50%;background:var(--navy,#152238);color:#f3eee1;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex:none}
 .lb-item.lb-top .lb-rank{background:#a9854f}
 .lb-name{font-weight:600;color:var(--ink,#16202e);max-width:32%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-badge{display:inline-block;margin-right:4px;font-size:14px;line-height:1;vertical-align:-1.5px}
 .lb-detail{color:var(--muted,#6d7684);font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb-val{font-variant-numeric:tabular-nums;color:var(--ink,#16202e);margin-left:auto;white-space:nowrap}
 .lb-empty{margin:0;padding:18px;text-align:center;color:var(--muted,#6d7684);background:var(--paper-2,#faf7f1);border:1px dashed var(--line,#e3ddd0);border-radius:12px;font-size:14px}

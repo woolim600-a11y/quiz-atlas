@@ -111,7 +111,7 @@
     ["stroop-clash", "스트룹 컬러 클래시"], ["bigger-or-smaller", "국가 크기·인구 비교 10연전"], ["ant-flow", "개미 픽셀 플로우"],
     ["triple-tiles", "트리플 타일 스택"], ["schulte-table", "슐테 테이블 1~25 스캐닝"], ["five-clues", "5단 힌트 수수께끼"],
     ["grid-recall", "숫자 위치 기억 챌린지"], ["keyword-2027", "2027 신년 키워드 테스트"], ["tap-3s", "3초 연타 챌린지"],
-    ["afterimage", "애프터이미지 컬러 리콜"], ["word-bridge", "두 연상 사이, 한 단어"], ["spatial-rotation", "도형 회전·거울상 판별"], ["number-memory", "숫자 기억력 테스트"], ["chimp-test", "침팬지 숫자 순서 테스트"], ["typing-speed", "타자 속도 테스트 (30초)"], ["cps-test", "클릭 스피드 10초 테스트"], ["aim-trainer", "에임 트레이너 30초"], ["time-perception", "시간 감각 테스트 (30초)"], ["word-recall", "단어 기억력 테스트"], ["endless-stairs", "정상으로!"]
+    ["afterimage", "애프터이미지 컬러 리콜"], ["word-bridge", "두 연상 사이, 한 단어"], ["spatial-rotation", "도형 회전·거울상 판별"], ["number-memory", "숫자 기억력 테스트"], ["chimp-test", "침팬지 숫자 순서 테스트"], ["typing-speed", "타자 속도 테스트 (30초)"], ["cps-test", "클릭 스피드 10초 테스트"], ["aim-trainer", "에임 트레이너 30초"], ["time-perception", "시간 감각 테스트 (30초)"], ["word-recall", "단어 기억력 테스트"], ["endless-stairs", "정상으로!"], ["mystery-egg", "전설의 알"]
   ];
   function nextTestFor(pathname) {
     var slug = String(pathname || "").replace(/^\/+|\/+$/g, "").split("/")[0];
