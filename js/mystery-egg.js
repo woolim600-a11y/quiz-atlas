@@ -487,6 +487,7 @@
         '<div class="eg-prog">' +
           '<div class="eg-prog-head"><span><span class="eg-num" id="egRaidTotal">0</span> / 1,000,000</span><span class="eg-raid-my">' + esc(L("내 기여", "My taps")) + ' <b id="egRaidMy">0</b></span></div>' +
           '<div class="eg-bar" id="egRaidBar"><i id="egRaidBarFill"></i></div>' +
+          '<p class="eg-milestones" id="egRaidCum"></p>' +
         '</div>' +
         '<p class="eg-hint" id="egHintRaid"></p>' +
       '</section>' +
@@ -520,7 +521,7 @@
     progText: $("egProgText"), progTarget: $("egProgTarget"), progPct: $("egProgPct"), bar: $("egBar"), barFill: $("egBarFill"), mileText: $("egMileText"),
     statHatch: $("egStatHatch"), statTotal: $("egStatTotal"), statCombo: $("egStatCombo"), hintPersonal: $("egHintPersonal"),
     raidArena: $("egRaidArena"), raidEgg: $("egRaidEgg"), raidPops: $("egRaidPops"), raidCombo: $("egRaidCombo"), raidFx: $("egRaidFx"),
-    raidRound: $("egRaidRound"), raidStatus: $("egRaidStatus"), raidPct: $("egRaidPct"), raidTotal: $("egRaidTotal"), raidMy: $("egRaidMy"), raidBar: $("egRaidBar"), raidBarFill: $("egRaidBarFill"), hintRaid: $("egHintRaid"),
+    raidRound: $("egRaidRound"), raidStatus: $("egRaidStatus"), raidPct: $("egRaidPct"), raidTotal: $("egRaidTotal"), raidMy: $("egRaidMy"), raidBar: $("egRaidBar"), raidBarFill: $("egRaidBarFill"), raidCum: $("egRaidCum"), hintRaid: $("egHintRaid"),
     colPct: $("egColPct"), colCount: $("egColCount"), oddsBtn: $("egOddsBtn"), profBadge: $("egProfBadge"), profNick: $("egProfNick"), nickInput: $("egNickInput"), nickSave: $("egNickSave"), profNote: $("egProfNote"), rarCounts: $("egRarCounts"), grid: $("egGrid"),
     overlayHost: $("egOverlayHost")
   };
@@ -964,8 +965,11 @@
     var round = raidRoundOf(total);
     var inRound = total % RAID_TARGET;
     els.raidRound.textContent = "RAID #" + round;
-    els.raidTotal.textContent = fmt(total);
+    els.raidTotal.textContent = fmt(inRound);
     els.raidPct.textContent = pctStr(inRound / RAID_TARGET);
+    els.raidCum.textContent = L(
+      "이번 라운드 진행 " + fmt(inRound) + " / 1,000,000 · 지금까지 누적 합산 " + fmt(total) + "회" + (round > 1 ? " · " + (round - 1) + "라운드 부화 완료" : ""),
+      "This round " + fmt(inRound) + " / 1,000,000 · all-time " + fmt(total) + " taps" + (round > 1 ? " · " + (round - 1) + " round(s) hatched" : ""));
     els.raidBarFill.style.width = Math.min(100, (inRound / RAID_TARGET) * 100).toFixed(2) + "%";
     var my = (st.raid.my || 0) + raid.pending;
     els.raidMy.textContent = fmt(my);
@@ -1257,11 +1261,11 @@
   if (DEV) {
     window.PGEgg.dev = {
       freeze: function (v) { devFreeze = !!v; return devFreeze; },
-      setProgress: function (eggId, p) { if (EGG_BY_ID[eggId]) { st.eggs[eggId].p = Math.max(0, Math.min(EGG_BY_ID[eggId].target - 1, Math.floor(p))); selectEgg(eggId); saveState(); refreshAll(); } return this.snapshot(); },
-      setRaidTotal: function (n) { devRaidMock = Math.max(0, Math.floor(n)); st.raid.lastTotal = devRaidMock; if (!st.raid.round) st.raid.round = raidRoundOf(devRaidMock); renderRaid(); return this.snapshot(); },
+      setProgress: function (eggId, p) { if (EGG_BY_ID[eggId]) { st.eggs[eggId].p = Math.max(0, Math.min(EGG_BY_ID[eggId].target - 1, Math.floor(p))); selectEgg(eggId); saveState(); refreshAll(); } return window.PGEgg.snapshot(); },
+      setRaidTotal: function (n) { devRaidMock = Math.max(0, Math.floor(n)); st.raid.lastTotal = devRaidMock; if (!st.raid.round) st.raid.round = raidRoundOf(devRaidMock); renderRaid(); return window.PGEgg.snapshot(); },
       grant: function (id) { var b = BADGE_BY_ID[id]; if (!b) return false; grantBadge(b); saveState(); refreshAll(); return true; },
-      hatch: function (eggId) { var egg = EGG_BY_ID[eggId || curEggId]; if (!egg) return false; hatchPersonal(egg); return this.snapshot(); },
-      reset: function () { st = freshState(); saveState(); selectEgg("10k"); refreshAll(); return this.snapshot(); }
+      hatch: function (eggId) { var egg = EGG_BY_ID[eggId || curEggId]; if (!egg) return false; hatchPersonal(egg); return window.PGEgg.snapshot(); },
+      reset: function () { st = freshState(); saveState(); selectEgg("10k"); refreshAll(); return window.PGEgg.snapshot(); }
     };
   }
 
