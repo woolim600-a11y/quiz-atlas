@@ -59,6 +59,7 @@
     if (typeof b.score !== "number") return null;
     return b;
   }
+  function saveBest(rec) { saveJSON(BEST_KEY, rec); }
 
   /* ── 효과음 (Web Audio · 외부 음원 0) ───────────────── */
   var AC = null;
