@@ -60,7 +60,8 @@
     { id: "weapon_forge", href: "/weapon-forge", name: "전설의 대장간: 무기 강화하기", icon: "⚔️", no: "NO.43", base: 0 },
     { id: "word_groups", href: "/word-groups", name: "16단어 4그룹 묶기", icon: "🧩", no: "NO.44", base: 0 },
     { id: "equation_guess", href: "/equation-guess", name: "수식 블록 퍼즐", icon: "🧮", no: "NO.45", base: 0 },
-    { id: "timeline_sort", href: "/timeline-sort", name: "역사 연표 정렬", icon: "🕰️", no: "NO.46", base: 0 }
+    { id: "timeline_sort", href: "/timeline-sort", name: "역사 연표 정렬", icon: "🕰️", no: "NO.46", base: 0 },
+    { id: "horse_race", href: "/horse-race", name: "팔레트 더비 — 경마 레이스", icon: "🏇", no: "NO.47", base: 0 }
   ];
   /* 홈 히어로 통계(#statTests) 등 다른 스크립트가 읽는 테스트 목록 */
   window.PG_TESTS = TESTS;

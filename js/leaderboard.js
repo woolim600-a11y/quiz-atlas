@@ -280,6 +280,14 @@
   function equationGuessDetail(detail) {
     return String(detail == null ? "" : detail);
   }
+  /* NO.47 팔레트 더비 — 최고 연승 표기·상세 문구(현재 언어 표기) */
+  var HR_WINS = { ko: "최고 $1연승", en: "Best $1-win streak", ja: "最高$1連勝", "zh-CN": "最高 $1 连胜", es: "Mejor racha $1", fr: "Meilleure série $1" };
+  var HR_DETAIL = { ko: "적중 $1 · 누적 $2", en: "Hits $1 · net $2", ja: "的中 $1・累計 $2", "zh-CN": "命中 $1 · 累计 $2", es: "Aciertos $1 · neto $2", fr: "Réussites $1 · net $2" };
+  function horseRaceDetail(detail) {
+    var m = String(detail == null ? "" : detail).match(/^적중 (\d+\/\d+) · 누적 ([+−-]?[\d,]+)점$/);
+    if (!m) return detail;
+    return (HR_DETAIL[lbLang()] || HR_DETAIL.en).replace("$1", m[1]).replace("$2", m[2]);
+  }
   var CFG = {
     reaction: { field: "value", dir: "asc", fmt: function (it) { return Number(it.value) + "ms"; } },
     color: { field: "value", dir: "desc", fmt: function (it) { return "Lv." + Number(it.value); } },
@@ -326,7 +334,8 @@
     weapon_forge: { field: "value", dir: "desc", fmt: function (it) { return "+" + Number(it.value); } },
     word_groups: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 4"; }, detailFmt: wordGroupsDetail },
     equation_guess: { field: "value", dir: "desc", fmt: equationGuessFmt, detailFmt: equationGuessDetail },
-    timeline_sort: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 6"; }, detailFmt: timelineSortDetail }
+    timeline_sort: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 6"; }, detailFmt: timelineSortDetail },
+    horse_race: { field: "value", dir: "desc", fmt: function (it) { return (HR_WINS[lbLang()] || HR_WINS.en).replace("$1", Number(it.value)); }, detailFmt: horseRaceDetail }
   };
   function defaultNick() {
     var n = null;
