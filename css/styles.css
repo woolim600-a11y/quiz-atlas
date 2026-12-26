@@ -1634,7 +1634,7 @@ html[lang="ja"] body, html[lang="zh-Hans"] body { word-break: normal; overflow-w
 .hr-lead b{font-size:13.5px;color:#ffe1a1;white-space:nowrap}
 .hr-ptrack{position:relative;flex:1;height:26px;border-radius:999px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.13));border:1px solid rgba(255,255,255,.14);min-width:0}
 .hr-ptrack::after{content:"🏁";position:absolute;right:2px;top:50%;transform:translateY(-50%);font-size:12px;line-height:1}
-.hr-pdot{position:absolute;top:50%;left:2%;width:19px;height:19px;margin-left:-9.5px;margin-top:-9.5px;border-radius:50%;color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px rgba(8,14,26,.9);transition:left .08s linear;font-variant-numeric:tabular-nums}
+.hr-pdot{position:absolute;top:50%;left:2%;width:15px;height:15px;margin-left:-7.5px;margin-top:-7.5px;border-radius:50%;color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px rgba(8,14,26,.9);transition:left .08s linear;font-variant-numeric:tabular-nums}
 .hr-pdot.lt{color:#23456f}
 .hr-pdot.mine{box-shadow:0 0 0 2px rgba(8,14,26,.9),0 0 0 4px #ffd166}
 .hr-clock{min-width:52px;text-align:right;font-variant-numeric:tabular-nums;color:#e8eef6}
