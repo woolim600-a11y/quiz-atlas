@@ -1,0 +1,770 @@
+/* 팔레트 : PLAYGROUND — 전설의 대장간: 무기 강화하기 (NO.43 · /weapon-forge)
+ * 무기 4종(검 · 창 · 활 · 도끼) × 강화 단계 +0~+30 = 124종 고유 외형 도감.
+ * 확률표 공개 · 판매 골드 · 파괴 방지 보호석(골드 구매 / 파괴 3회 누적 지급) · Web Audio 대장간 사운드
+ * 저장: localStorage(pg_weapon_forge_v1) · 기록: PGLeaderboard("weapon_forge") */
+(function () {
+  "use strict";
+
+  var TEST_ID = "weapon_forge";
+  var KEY = "pg_weapon_forge_v1";
+  var MAX = 30;
+  var STONE_PRICE = 500;
+  var IMG_BASE = "/weapon-forge/img/";
+
+  /* ── 무기 정의 (티어별 이름 11개 = +0~+2 … +30) ───────────── */
+  var WEAPONS = [
+    {
+      id: "sword", icon: "⚔️", name: "검", kind: "장검",
+      names: ["녹슨 단검", "정제된 철검", "기사단의 장검", "흑철 다마스쿠스", "원소 각성검", "마도 룬검", "고대 유물 장검", "심연에 물든 장검", "성좌의 천상검", "차원 균열검", "창세의 신살검"]
+    },
+    {
+      id: "spear", icon: "🔱", name: "창", kind: "장창",
+      names: ["녹슨 창끝", "정제된 철창", "기사단의 장창", "흑철 다마스쿠스 창", "원소 각성창", "마도 룬창", "고대 유물 장창", "심연에 물든 장창", "성좌의 천상창", "차원 균열창", "창세의 신창"]
+    },
+    {
+      id: "bow", icon: "🏹", name: "활", kind: "장궁",
+      names: ["녹슨 사냥활", "정제된 철궁", "기사단의 장궁", "흑철 다마스쿠스 활", "원소 각성궁", "마도 룬궁", "고대 유물 장궁", "심연에 물든 장궁", "성좌의 천상궁", "차원 균열궁", "창세의 신궁"]
+    },
+    {
+      id: "axe", icon: "🪓", name: "도끼", kind: "전투도끼",
+      names: ["녹슨 도끼", "정제된 철도끼", "기사단의 전투도끼", "흑철 다마스쿠스 도끼", "원소 각성도끼", "마도 룬도끼", "고대 유물 전투도끼", "심연에 물든 전투도끼", "성좌의 천상도끼", "차원 균열도끼", "창세의 신도끼"]
+    }
+  ];
+
+  /* ── 시각 티어 11단계 ─────────────────────────────────── */
+  var TIERS = [
+    { lo: 0, hi: 2, label: "I", name: "녹슨 고철", color: "#a5947c" },
+    { lo: 3, hi: 5, label: "II", name: "정제된 강철", color: "#b9c9d9" },
+    { lo: 6, hi: 8, label: "III", name: "기사단 명장", color: "#e6b95e" },
+    { lo: 9, hi: 11, label: "IV", name: "흑철 다마스쿠스", color: "#9384ea" },
+    { lo: 12, hi: 14, label: "V", name: "원소 각성", color: "#63d4f5" },
+    { lo: 15, hi: 17, label: "VI", name: "마도 룬", color: "#ff8a4d" },
+    { lo: 18, hi: 20, label: "VII", name: "고대 유물", color: "#ffd166" },
+    { lo: 21, hi: 23, label: "VIII", name: "심연의 신기", color: "#c46bff" },
+    { lo: 24, hi: 26, label: "IX", name: "성좌 천계", color: "#ffe9a8" },
+    { lo: 27, hi: 29, label: "X", name: "차원 초월", color: "#6fe3ff" },
+    { lo: 30, hi: 30, label: "XI", name: "창세 신화", color: "#fff3c4" }
+  ];
+
+  /* ── 확률표: 현재 L강 → L+1강 시도 [성공, 유지, 하락, 파괴] (합 100) ── */
+  var PROB = [
+    [100, 0, 0, 0], [100, 0, 0, 0], [95, 5, 0, 0], [92, 6, 2, 0], [88, 8, 4, 0],
+    [84, 10, 6, 0], [80, 12, 8, 0], [76, 13, 11, 0], [72, 14, 14, 0], [68, 15, 17, 0],
+    [62, 16, 19, 3], [58, 16, 22, 4], [54, 17, 24, 5], [50, 17, 27, 6], [46, 17, 30, 7],
+    [42, 18, 32, 8], [38, 18, 35, 9], [35, 18, 37, 10], [32, 18, 39, 11], [29, 18, 41, 12],
+    [26, 17, 44, 13], [23, 17, 46, 14], [20, 17, 48, 15], [18, 16, 50, 16], [16, 16, 51, 17],
+    [14, 15, 52, 19], [12, 14, 53, 21], [10, 13, 54, 23], [8, 12, 55, 25], [6, 11, 56, 27]
+  ];
+
+  function tierIdx(lv) { for (var i = 0; i < TIERS.length; i++) if (lv >= TIERS[i].lo && lv <= TIERS[i].hi) return i; return 0; }
+  function weaponOf(id) { for (var i = 0; i < WEAPONS.length; i++) if (WEAPONS[i].id === id) return WEAPONS[i]; return WEAPONS[0]; }
+  function cost(lv) { return Math.round(14 * Math.pow(1.105, lv) + 8 * lv + 10); }
+  function sellPrice(lv) { return lv <= 0 ? 10 : Math.round(25 * Math.pow(lv, 1.72)) + 5; }
+  function degAmt(lv) { return lv >= 20 ? 2 : 1; }
+  /* 한국어 조사: 숫자 읽기의 받침 유무 (0 영·1 일·3 삼·6 육·7 칠·8 팔 → 을, 나머지 → 를) */
+  function eul(lv) { var d = Math.abs(Math.round(lv)) % 10; return (d === 0 || d === 1 || d === 3 || d === 6 || d === 7 || d === 8) ? "을" : "를"; }
+  function fmtN(n) { return Number(n).toLocaleString("ko-KR"); }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function timeStr(t) { var d = new Date(t); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds()); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+
+  /* ── 상태 ─────────────────────────────────────────────── */
+  function freshState() {
+    var w = {}, seen = {};
+    for (var i = 0; i < WEAPONS.length; i++) { w[WEAPONS[i].id] = { lv: 0, best: 0 }; seen[WEAPONS[i].id] = { 0: 1 }; }
+    return { v: 1, gold: 500, stones: 0, breaks: 0, pity: 0, weapon: "sword", w: w, seen: seen,
+      bestOverall: 0, bestSale: 0, sales: 0, soldGold: 0, muted: false, log: [] };
+  }
+  var state = load();
+  var busy = false;
+  var forced = null;       /* 검증용 훅: 다음 판정을 강제 (success|maintain|downgrade|destroy) */
+  var sellArmed = false, sellArmTimer = null;
+  var popTimer = null, shakeTimer = null, flashTimer = null;
+  var root, el = {};
+
+  function load() {
+    var s = freshState();
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return s;
+      var p = JSON.parse(raw);
+      if (!p || typeof p !== "object") return s;
+      if (typeof p.gold === "number" && isFinite(p.gold)) s.gold = Math.max(0, Math.round(p.gold));
+      if (typeof p.stones === "number") s.stones = Math.max(0, Math.round(p.stones));
+      if (typeof p.breaks === "number") s.breaks = Math.max(0, Math.round(p.breaks));
+      if (typeof p.pity === "number") s.pity = Math.min(2, Math.max(0, Math.round(p.pity)));
+      if (p.weapon && weaponOf(p.weapon).id === p.weapon) s.weapon = p.weapon;
+      if (typeof p.bestOverall === "number") s.bestOverall = Math.min(MAX, Math.max(0, Math.round(p.bestOverall)));
+      if (typeof p.bestSale === "number") s.bestSale = Math.max(0, Math.round(p.bestSale));
+      if (typeof p.sales === "number") s.sales = Math.max(0, p.sales);
+      if (typeof p.soldGold === "number") s.soldGold = Math.max(0, Math.round(p.soldGold));
+      s.muted = !!p.muted;
+      if (p.w && typeof p.w === "object") {
+        for (var i = 0; i < WEAPONS.length; i++) {
+          var id = WEAPONS[i].id, x = p.w[id];
+          if (x && typeof x === "object") {
+            s.w[id].lv = Math.min(MAX, Math.max(0, Math.round(Number(x.lv) || 0)));
+            s.w[id].best = Math.min(MAX, Math.max(0, Math.round(Number(x.best) || 0)));
+          }
+        }
+      }
+      if (p.seen && typeof p.seen === "object") {
+        for (var j = 0; j < WEAPONS.length; j++) {
+          var sid = WEAPONS[j].id;
+          var src = p.seen[sid];
+          if (src && typeof src === "object") {
+            s.seen[sid] = {};
+            for (var k in src) {
+              var lv = Number(k);
+              if (src[k] && isFinite(lv) && lv >= 0 && lv <= MAX) s.seen[sid][String(Math.round(lv))] = 1;
+            }
+          }
+          s.seen[sid][String(s.w[sid].lv)] = 1;
+          s.seen[sid]["0"] = 1;
+        }
+      }
+      if (Array.isArray(p.log)) {
+        s.log = p.log.filter(function (x) { return x && typeof x.m === "string"; }).slice(0, 14);
+      }
+      /* 최고 기록 보정 */
+      for (var q = 0; q < WEAPONS.length; q++) {
+        var wid = WEAPONS[q].id;
+        if (s.w[wid].lv > s.w[wid].best) s.w[wid].best = s.w[wid].lv;
+        if (s.w[wid].best > s.bestOverall) s.bestOverall = s.w[wid].best;
+      }
+    } catch (e) { /* 손상된 저장값은 초기 상태로 */ }
+    return s;
+  }
+
+  function save() {
+    try {
+      state.log = state.log.slice(0, 14);
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  /* ── Web Audio (외부 에셋 0) ───────────────────────────── */
+  var AC = null, noiseBuf = null;
+  function actx() {
+    if (AC) return AC;
+    var C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return null;
+    try { AC = new C(); } catch (e) { return null; }
+    return AC;
+  }
+  function resumeAC() { if (AC && AC.state === "suspended") { try { AC.resume(); } catch (e) {} } }
+  function tone(freq, dur, type, vol, when, slideTo, att) {
+    if (state.muted) return;
+    var c = actx(); if (!c) return;
+    resumeAC();
+    var t0 = c.currentTime + (when || 0);
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(Math.max(20, freq), t0);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t0 + dur);
+    var a = att == null ? 0.008 : att;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.08), t0 + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t0); o.stop(t0 + dur + 0.04);
+  }
+  function noise(dur, vol, when, hp, lp) {
+    if (state.muted) return;
+    var c = actx(); if (!c) return;
+    resumeAC();
+    if (!noiseBuf) {
+      var len = Math.floor(c.sampleRate * 1.2);
+      noiseBuf = c.createBuffer(1, len, c.sampleRate);
+      var d = noiseBuf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    }
+    var t0 = c.currentTime + (when || 0);
+    var src = c.createBufferSource(); src.buffer = noiseBuf;
+    var f = c.createBiquadFilter();
+    f.type = hp ? "highpass" : (lp ? "lowpass" : "bandpass");
+    f.frequency.setValueAtTime(hp || lp || 1200, t0);
+    var g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.1), t0 + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f); f.connect(g); g.connect(c.destination);
+    src.start(t0); src.stop(t0 + dur + 0.03);
+  }
+  var sfx = {
+    swing: function () { noise(0.18, 0.05, 0, 0, 420); tone(320, 0.14, "sine", 0.03, 0, 620); },
+    hit: function () {
+      tone(160, 0.2, "triangle", 0.15, 0, 82);
+      tone(760, 0.24, "square", 0.035, 0, 500);
+      tone(1520, 0.16, "sine", 0.032, 0.004, 1080);
+      noise(0.09, 0.13, 0, 2400, 0);
+    },
+    success: function (lv) {
+      var base = 523.25;
+      var notes = lv >= 24 ? [0, 4, 7, 12, 16] : [0, 4, 7, 12];
+      for (var i = 0; i < notes.length; i++) tone(base * Math.pow(2, notes[i] / 12), 0.24, "triangle", 0.085, i * 0.07, 0, 0.01);
+      if (lv >= 15) tone(base * 4, 0.5, "sine", 0.04, 0.3, 0, 0.02);
+      noise(0.25, 0.03, 0, 5200, 0);
+    },
+    maintain: function () { tone(110, 0.18, "sine", 0.1, 0, 68); noise(0.07, 0.05, 0, 520, 0); },
+    downgrade: function () { tone(340, 0.28, "sawtooth", 0.055, 0, 130); tone(230, 0.32, "triangle", 0.05, 0.08, 88); },
+    destroy: function () {
+      noise(0.5, 0.22, 0, 0, 1700);
+      tone(72, 0.62, "sawtooth", 0.16, 0, 28);
+      tone(920, 0.36, "square", 0.05, 0.02, 130);
+      tone(220, 0.5, "triangle", 0.07, 0.05, 40);
+    },
+    protect: function () { tone(660, 0.16, "sine", 0.08, 0, 990); tone(990, 0.3, "triangle", 0.07, 0.12, 1320); },
+    sell: function () { tone(1568, 0.12, "sine", 0.07, 0, 0); tone(2093, 0.26, "sine", 0.07, 0.09, 0, 0.004); noise(0.05, 0.04, 0, 5200, 0); },
+    buy: function () { tone(880, 0.12, "triangle", 0.07, 0, 1320); tone(1320, 0.2, "sine", 0.05, 0.1); },
+    deny: function () { tone(140, 0.14, "square", 0.05, 0, 105); },
+    fanfare: function () {
+      var seq = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568, 2093];
+      for (var i = 0; i < seq.length; i++) tone(seq[i], 0.55, "triangle", 0.09, i * 0.11, 0, 0.01);
+      noise(0.6, 0.05, 0.7, 3200, 0);
+      tone(130.8, 0.9, "sawtooth", 0.05, 0.75, 65.4);
+    }
+  };
+
+  /* ── DOM 구성 ─────────────────────────────────────────── */
+  function build() {
+    root = document.getElementById("forgeApp");
+    if (!root) return false;
+    var tabsHtml = "";
+    for (var i = 0; i < WEAPONS.length; i++) {
+      tabsHtml += '<button type="button" class="wf-tab" role="tab" data-wf-tab="' + WEAPONS[i].id + '" aria-selected="false">' +
+        '<span class="wf-tab-ic" aria-hidden="true">' + WEAPONS[i].icon + '</span>' +
+        '<span class="wf-tab-tx"><b>' + WEAPONS[i].name + '</b><small data-wf-tablv="' + WEAPONS[i].id + '">+0</small></span></button>';
+    }
+    root.innerHTML =
+      '<div class="wf-app" id="wfApp">' +
+        '<div class="wf-top">' +
+          '<div class="wf-stat"><span class="wf-ic" aria-hidden="true">🪙</span><span class="wf-stat-t"><small>골드</small><b id="wfGold">500</b></span></div>' +
+          '<div class="wf-stat"><span class="wf-ic" aria-hidden="true">🛡️</span><span class="wf-stat-t"><small>보호석</small><b id="wfStones">0</b></span></div>' +
+          '<div class="wf-stat wf-stat-rec"><span class="wf-ic" aria-hidden="true">🏆</span><span class="wf-stat-t"><small>최고 강화</small><b id="wfBest">+0</b></span></div>' +
+          '<button type="button" class="wf-mute" id="wfMute" aria-pressed="false" aria-label="대장간 소리 켜기/끄기">🔊</button>' +
+        '</div>' +
+        '<div class="wf-tabs" role="tablist" aria-label="무기 선택">' + tabsHtml + '</div>' +
+        '<div class="wf-stage" id="wfStage" data-tier="0">' +
+          '<div class="wf-aura" aria-hidden="true"></div>' +
+          '<div class="wf-ring" aria-hidden="true"></div>' +
+          '<div class="wf-ring wf-ring-2" aria-hidden="true"></div>' +
+          '<div class="wf-particles" id="wfParticles" aria-hidden="true"></div>' +
+          '<div class="wf-weapon" id="wfWeapon">' +
+            '<img id="wfImg" alt="" decoding="async">' +
+            '<div class="wf-ph" id="wfPh" hidden><span class="wf-ph-ic" aria-hidden="true">⚔️</span><small>이미지 준비 중</small></div>' +
+          '</div>' +
+          '<div class="wf-hammer" id="wfHammer" aria-hidden="true">🔨</div>' +
+          '<div class="wf-flash" id="wfFlash" aria-hidden="true"></div>' +
+          '<div class="wf-pop" id="wfPop" role="status" aria-live="assertive"></div>' +
+          '<div class="wf-tier" id="wfTier">TIER I · 녹슨 고철</div>' +
+          '<div class="wf-lvchip" id="wfLvChip">+0</div>' +
+        '</div>' +
+        '<div class="wf-name-row">' +
+          '<h3 class="wf-name" id="wfName">녹슨 단검 <em>+0</em></h3>' +
+          '<div class="wf-next" id="wfNext">다음 단계 +1</div>' +
+        '</div>' +
+        '<div class="wf-bar" aria-hidden="true"><i id="wfBarFill"></i><span class="wf-bar-mk" style="left:40%"></span><span class="wf-bar-mk" style="left:60%"></span><span class="wf-bar-mk" style="left:80%"></span></div>' +
+        '<div class="wf-probs" id="wfProbs">' +
+          '<div class="wf-pr wf-pr-ok"><small>성공</small><b id="wfPSuc">100%</b></div>' +
+          '<div class="wf-pr wf-pr-stay"><small>유지</small><b id="wfPStay">0%</b></div>' +
+          '<div class="wf-pr wf-pr-down"><small>하락</small><b id="wfPDown">0%</b></div>' +
+          '<div class="wf-pr wf-pr-break"><small>파괴</small><b id="wfPBreak">0%</b></div>' +
+        '</div>' +
+        '<div class="wf-btns">' +
+          '<button type="button" class="wf-btn wf-forge" id="wfEnhance"><span class="wf-btn-ic" aria-hidden="true">🔨</span><span class="wf-btn-tx"><b>강화하기</b><small id="wfCost">24 G</small></span></button>' +
+          '<button type="button" class="wf-btn wf-sell" id="wfSell"><span class="wf-btn-ic" aria-hidden="true">💰</span><span class="wf-btn-tx"><b id="wfSellLbl">판매</b><small id="wfSellAmt">+10 G</small></span></button>' +
+          '<button type="button" class="wf-btn wf-stone" id="wfBuyStone"><span class="wf-btn-ic" aria-hidden="true">🛡️</span><span class="wf-btn-tx"><b>보호석</b><small>' + STONE_PRICE + ' G</small></span></button>' +
+          '<button type="button" class="wf-btn wf-share" id="wfShare"><span class="wf-btn-ic" aria-hidden="true">🔗</span><span class="wf-btn-tx"><b>결과 카드</b><small>복사</small></span></button>' +
+        '</div>' +
+        '<p class="wf-note" id="wfNote"></p>' +
+        '<div class="wf-log">' +
+          '<div class="wf-log-head"><h4>실시간 강화 로그</h4><span>최근 ' + 10 + '건</span></div>' +
+          '<ul class="wf-log-list" id="wfLogList"></ul>' +
+        '</div>' +
+        '<div class="wf-codex" id="wfCodex">' +
+          '<div class="wf-codex-head"><h4>무기 도감</h4><span class="wf-codex-count" id="wfCodexCount">1 / 124</span></div>' +
+          '<div class="wf-codex-bar" aria-hidden="true"><i id="wfCodexFill"></i></div>' +
+          '<p class="wf-codex-desc">한 번이라도 손에 넣은 강화 단계는 도감에 영구히 기록됩니다. 무기 4종 × <b>+0~+30</b> = 총 124종.</p>' +
+          '<div id="wfCodexBody"></div>' +
+        '</div>' +
+      '</div>';
+
+    var ids = ["wfApp", "wfGold", "wfStones", "wfBest", "wfMute", "wfStage", "wfParticles", "wfWeapon", "wfImg", "wfPh", "wfHammer", "wfFlash", "wfPop",
+      "wfTier", "wfLvChip", "wfName", "wfNext", "wfBarFill", "wfPSuc", "wfPStay", "wfPDown", "wfPBreak", "wfEnhance", "wfCost", "wfSell", "wfSellLbl",
+      "wfSellAmt", "wfBuyStone", "wfShare", "wfNote", "wfLogList", "wfCodexBody", "wfCodexCount", "wfCodexFill"];
+    for (var k = 0; k < ids.length; k++) el[ids[k]] = document.getElementById(ids[k]);
+
+    el.wfImg.addEventListener("error", function () { showImgError(); });
+    el.wfImg.addEventListener("load", function () { el.wfPh.hidden = true; el.wfImg.style.visibility = "visible"; });
+    el.wfMute.addEventListener("click", toggleMute);
+    el.wfEnhance.addEventListener("click", onEnhance);
+    el.wfSell.addEventListener("click", onSellClick);
+    el.wfBuyStone.addEventListener("click", onBuyStone);
+    el.wfShare.addEventListener("click", onShare);
+    var tabs = root.querySelectorAll("[data-wf-tab]");
+    for (var t = 0; t < tabs.length; t++) tabs[t].addEventListener("click", function () {
+      if (busy) return;
+      selectWeapon(this.getAttribute("data-wf-tab"));
+    });
+    var hallBtn = document.getElementById("wfHallBtn");
+    if (hallBtn) hallBtn.addEventListener("click", function () {
+      if (state.bestOverall <= 0) {
+        if (window.QAToast) window.QAToast("+1강 이상 성공하면 명예의 전당에 등록할 수 있습니다");
+        return;
+      }
+      submitRecord();
+    });
+    el.wfCodexBody.addEventListener("click", function (ev) {
+      var cell = ev.target && ev.target.closest ? ev.target.closest("[data-wf-codex]") : null;
+      if (!cell) return;
+      var parts = cell.getAttribute("data-wf-codex").split("-");
+      var wp = weaponOf(parts[0]), lv = Number(parts[1]);
+      if (state.seen[wp.id] && state.seen[wp.id][String(lv)]) previewLevel(wp, lv);
+    });
+    return true;
+  }
+
+  /* ── 이미지 ───────────────────────────────────────────── */
+  var previewOverride = null; /* {weapon, lv} 도감 미리보기 */
+  function imgUrl(id, lv) { return IMG_BASE + id + "-" + lv + ".webp"; }
+  function showImgError() {
+    el.wfImg.style.visibility = "hidden";
+    el.wfPh.hidden = false;
+    var wp = curWeapon();
+    el.wfPh.querySelector(".wf-ph-ic").textContent = wp.icon;
+  }
+  function renderImage(id, lv) {
+    var url = imgUrl(id, lv);
+    el.wfImg.onerror = showImgError;
+    el.wfPh.hidden = true;
+    el.wfImg.style.visibility = "visible";
+    el.wfImg.alt = weaponOf(id).names[tierIdx(lv)] + " +" + lv + " 일러스트";
+    if (el.wfImg.getAttribute("data-src") !== url) {
+      el.wfImg.setAttribute("data-src", url);
+      el.wfImg.removeAttribute("src");
+      el.wfImg.src = url;
+    }
+  }
+  /* 다음 +1, +2 단계만 미리 불러 둔다 (124장 일괄 로드 금지) */
+  function preloadNext(id, lv) {
+    for (var d = 1; d <= 2; d++) {
+      var n = lv + d;
+      if (n > MAX) break;
+      var im = new Image();
+      im.src = imgUrl(id, n);
+    }
+    if (lv > 0) { var pv = new Image(); pv.src = imgUrl(id, lv - 1); }
+  }
+
+  /* ── 렌더 ─────────────────────────────────────────────── */
+  function curWeapon() { return weaponOf(state.weapon); }
+  function curLv() { return state.w[curWeapon().id].lv; }
+  function countSeen() {
+    var n = 0;
+    for (var i = 0; i < WEAPONS.length; i++) n += Object.keys(state.seen[WEAPONS[i].id] || {}).length;
+    return n;
+  }
+  function discover(id, lv) { if (!state.seen[id]) state.seen[id] = {}; state.seen[id][String(lv)] = 1; }
+
+  function renderTabs() {
+    var tabs = root.querySelectorAll("[data-wf-tab]");
+    for (var i = 0; i < tabs.length; i++) {
+      var id = tabs[i].getAttribute("data-wf-tab");
+      tabs[i].setAttribute("aria-selected", id === state.weapon ? "true" : "false");
+      tabs[i].classList.toggle("is-on", id === state.weapon);
+      var lab = tabs[i].querySelector("[data-wf-tablv]");
+      if (lab) lab.textContent = "+" + state.w[id].lv;
+    }
+  }
+  function renderStats() {
+    el.wfGold.textContent = fmtN(state.gold);
+    el.wfStones.textContent = String(state.stones);
+    el.wfBest.textContent = "+" + state.bestOverall;
+    var m = state.muted;
+    el.wfMute.textContent = m ? "🔇" : "🔊";
+    el.wfMute.setAttribute("aria-pressed", m ? "true" : "false");
+    el.wfMute.setAttribute("aria-label", m ? "대장간 소리 켜기" : "대장간 소리 끄기");
+  }
+  function renderParticles(lv, color) {
+    var host = el.wfParticles;
+    if (!host) return;
+    var count = Math.min(26, Math.round(3 + lv * 0.8));
+    var html = "";
+    for (var i = 0; i < count; i++) {
+      var x = Math.round(Math.random() * 100);
+      var dur = (1.6 + Math.random() * 2.4).toFixed(2);
+      var dl = (Math.random() * -3).toFixed(2);
+      var sz = (2 + Math.random() * 4).toFixed(1);
+      var dx = Math.round(-30 + Math.random() * 60);
+      html += '<span style="--x:' + x + '%;--d:' + dur + 's;--dl:' + dl + 's;--s:' + sz + 'px;--dx:' + dx + 'px"></span>';
+    }
+    host.innerHTML = html;
+    host.style.setProperty("--wf-c", color);
+  }
+  function renderWeapon() {
+    var wp = curWeapon();
+    var view = previewOverride || { weapon: wp, lv: curLv() };
+    var vw = view.weapon, lv = view.lv;
+    var ti = tierIdx(lv), tier = TIERS[ti];
+    var stage = el.wfStage;
+    stage.dataset.tier = String(ti);
+    stage.style.setProperty("--wf-c", tier.color);
+    stage.style.setProperty("--wf-glow", (lv / MAX).toFixed(3));
+    stage.classList.toggle("has-ring", ti >= 3);
+    stage.classList.toggle("has-ring2", ti >= 6);
+    stage.classList.toggle("is-preview", !!previewOverride);
+    renderImage(vw.id, lv);
+    preloadNext(curWeapon().id, curLv());
+    renderParticles(lv, tier.color);
+    el.wfTier.textContent = "TIER " + tier.label + " · " + tier.name + (previewOverride ? " · 도감 미리보기" : "");
+    el.wfLvChip.textContent = "+" + lv;
+    var name = vw.names[ti];
+    if (previewOverride) {
+      el.wfName.innerHTML = esc(name) + ' <em>+' + lv + "</em>";
+      el.wfNext.textContent = "도감 미리보기 — 다시 강화하기를 누르면 현재 무기로 돌아갑니다";
+    } else {
+      el.wfName.innerHTML = esc(name) + ' <em>+' + lv + "</em>";
+      el.wfNext.textContent = lv >= MAX ? "최고 단계 달성 — 창세의 신화" : "다음 단계 +" + (lv + 1) + " · " + wp.names[tierIdx(lv + 1)];
+    }
+    el.wfBarFill.style.width = Math.min(100, (lv / MAX) * 100).toFixed(1) + "%";
+    if (!previewOverride) {
+      var row = lv < MAX ? PROB[lv] : null;
+      el.wfPSuc.textContent = row ? row[0] + "%" : "—";
+      el.wfPStay.textContent = row ? row[1] + "%" : "—";
+      el.wfPDown.textContent = row ? row[2] + "%" + (row[2] ? " (−" + degAmt(lv) + ")" : "") : "—";
+      el.wfPBreak.textContent = row ? row[3] + "%" : "—";
+    } else {
+      el.wfPSuc.textContent = "—"; el.wfPStay.textContent = "—"; el.wfPDown.textContent = "—"; el.wfPBreak.textContent = "—";
+    }
+  }
+  function renderButtons() {
+    var lv = curLv();
+    var c = cost(lv), sp = sellPrice(lv);
+    if (lv >= MAX) {
+      el.wfEnhance.disabled = true;
+      el.wfEnhance.querySelector("b").textContent = "최고 단계 완성";
+      el.wfCost.textContent = "MAX +30";
+    } else {
+      el.wfEnhance.disabled = busy || state.gold < c;
+      el.wfEnhance.querySelector("b").textContent = busy ? "두드리는 중…" : "강화하기";
+      el.wfCost.textContent = state.gold < c ? "골드 부족 · " + fmtN(c) + " G 필요" : "-" + fmtN(c) + " G · +" + (lv + 1) + " 도전";
+    }
+    el.wfEnhance.classList.toggle("is-poor", !busy && lv < MAX && state.gold < c);
+    el.wfSell.disabled = busy;
+    el.wfSellLbl.textContent = sellArmed ? "정말 +" + lv + " 판매?" : "판매";
+    el.wfSell.classList.toggle("is-armed", sellArmed);
+    el.wfSellAmt.textContent = "+" + fmtN(sp) + " G";
+    el.wfBuyStone.disabled = busy || state.gold < STONE_PRICE;
+    el.wfBuyStone.classList.toggle("is-poor", !busy && state.gold < STONE_PRICE);
+    el.wfShare.disabled = busy;
+  }
+  function renderNote() {
+    var lv = curLv();
+    var parts = [];
+    if (state.stones > 0) parts.push("🛡️ 보호석 " + state.stones + "개 보유 — 파괴 판정 시 자동으로 1개를 써서 +" + lv + eul(lv) + " 지킵니다.");
+    else parts.push("⚠️ 보호석이 없으면 파괴 판정 시 무기가 +0으로 초기화됩니다.");
+    parts.push("💥 파괴 누적 " + state.pity + "/3 — 3회가 되면 보호석 1개를 무료로 지급합니다.");
+    if (lv > 0) parts.push("하락 시 +" + Math.max(0, lv - degAmt(lv)) + "로 내려갑니다.");
+    el.wfNote.textContent = parts.join(" ");
+  }
+  function renderLog() {
+    var list = state.log.slice(0, 10);
+    if (!list.length) {
+      el.wfLogList.innerHTML = '<li class="wf-log-empty">아직 강화 기록이 없습니다. 첫 망치를 내려놓아 보세요.</li>';
+      return;
+    }
+    var html = "";
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      html += '<li class="wf-log-item wf-k-' + esc(it.k || "stay") + '"><span class="wf-log-dot" aria-hidden="true"></span><span class="wf-log-m">' + esc(it.m) + '</span><time>' + esc(timeStr(it.t || Date.now())) + "</time></li>";
+    }
+    el.wfLogList.innerHTML = html;
+  }
+  function renderCodex() {
+    var total = WEAPONS.length * (MAX + 1);
+    var seen = countSeen();
+    el.wfCodexCount.textContent = seen + " / " + total + " · " + ((seen / total) * 100).toFixed(1) + "%";
+    el.wfCodexFill.style.width = ((seen / total) * 100).toFixed(1) + "%";
+    var html = "";
+    for (var i = 0; i < WEAPONS.length; i++) {
+      var wp = WEAPONS[i], sn = state.seen[wp.id] || {};
+      var got = Object.keys(sn).length;
+      html += '<div class="wf-cd-group"><div class="wf-cd-head"><b>' + wp.icon + " " + wp.name + "</b><span>" + got + " / " + (MAX + 1) + "</span></div>";
+      html += '<div class="wf-cd-grid">';
+      for (var lv = 0; lv <= MAX; lv++) {
+        var on = !!sn[String(lv)];
+        var tcol = TIERS[tierIdx(lv)].color;
+        var cur = !previewOverride && wp.id === state.weapon && lv === curLv();
+        if (on) {
+          html += '<button type="button" class="wf-cd-cell is-on' + (cur ? " is-cur" : "") + '" data-wf-codex="' + wp.id + "-" + lv + '" style="--c:' + tcol + '" title="' + esc(wp.names[tierIdx(lv)]) + " +" + lv + '" aria-label="' + esc(wp.names[tierIdx(lv)]) + " 플러스 " + lv + ' 미리보기">' +
+            '<img loading="lazy" decoding="async" src="' + imgUrl(wp.id, lv) + '" alt=""><span>+' + lv + "</span></button>";
+        } else {
+          html += '<span class="wf-cd-cell is-off" aria-label="미획득 단계">+' + lv + "</span>";
+        }
+      }
+      html += "</div></div>";
+    }
+    el.wfCodexBody.innerHTML = html;
+    var imgs = el.wfCodexBody.querySelectorAll("img");
+    for (var k = 0; k < imgs.length; k++) imgs[k].addEventListener("error", function () { this.style.display = "none"; });
+  }
+  var codexSig = "";
+  function codexSignature() {
+    var parts = [state.weapon, curLv(), previewOverride ? previewOverride.weapon.id + "-" + previewOverride.lv : "-"];
+    for (var i = 0; i < WEAPONS.length; i++) parts.push(Object.keys(state.seen[WEAPONS[i].id] || {}).length);
+    return parts.join("|");
+  }
+  function renderCodexIfNeeded() {
+    var sig = codexSignature();
+    if (sig === codexSig) return;
+    codexSig = sig;
+    renderCodex();
+  }
+  function renderAll() {
+    renderTabs(); renderStats(); renderWeapon(); renderButtons(); renderNote(); renderLog(); renderCodexIfNeeded();
+  }
+
+  /* ── 연출 ─────────────────────────────────────────────── */
+  function showPop(main, sub, kind) {
+    var p = el.wfPop;
+    p.className = "wf-pop k-" + kind;
+    p.innerHTML = '<b>' + esc(main) + "</b>" + (sub ? "<small>" + esc(sub) + "</small>" : "");
+    /* 강제로 재생 */
+    void p.offsetWidth;
+    p.classList.add("show");
+    clearTimeout(popTimer);
+    popTimer = setTimeout(function () { p.classList.remove("show"); }, 1600);
+  }
+  function flash(kind) {
+    var f = el.wfFlash;
+    f.className = "wf-flash f-" + kind;
+    void f.offsetWidth;
+    f.classList.add("on");
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(function () { f.classList.remove("on"); }, 520);
+  }
+  function shake() {
+    var s = el.wfStage;
+    s.classList.remove("wf-shake");
+    void s.offsetWidth;
+    s.classList.add("wf-shake");
+    clearTimeout(shakeTimer);
+    shakeTimer = setTimeout(function () { s.classList.remove("wf-shake"); }, 620);
+  }
+
+  /* ── 기록 등록 (명예의 전당) ────────────────────────────── */
+  var hallAttached = false;
+  function submitRecord() {
+    var host = document.getElementById("wfHallHost");
+    if (!host) return;
+    if (!window.PGLeaderboard || typeof window.PGLeaderboard.attach !== "function") return;
+    var wp = curWeapon();
+    var lv = state.w[wp.id].lv;
+    var detail = wp.name + " +" + lv + " · 판매 " + fmtN(state.bestSale) + "G";
+    host.hidden = false;
+    host.innerHTML = "";
+    var stat = document.getElementById("wfBoardStatic");
+    if (stat) stat.hidden = true;
+    try { window.PGLeaderboard.attach(host, TEST_ID, state.bestOverall, detail); } catch (e) {}
+    hallAttached = true;
+  }
+
+  /* ── 동작 ─────────────────────────────────────────────── */
+  function selectWeapon(id) {
+    if (weaponOf(id).id !== id) return;
+    state.weapon = id;
+    previewOverride = null;
+    disarmSell();
+    save();
+    renderAll();
+  }
+  function previewLevel(wp, lv) {
+    if (busy) return;
+    previewOverride = { weapon: wp, lv: lv };
+    renderWeapon();
+    showPop(wp.names[tierIdx(lv)] + " +" + lv, "도감 미리보기", "preview");
+  }
+  function toggleMute() {
+    state.muted = !state.muted;
+    save();
+    renderStats();
+    if (!state.muted) sfx.buy();
+  }
+  function pushLog(k, m) {
+    state.log.unshift({ t: Date.now(), k: k, m: m });
+    state.log = state.log.slice(0, 14);
+  }
+  function disarmSell() {
+    sellArmed = false;
+    clearTimeout(sellArmTimer);
+  }
+  function onEnhance() {
+    if (busy) return;
+    previewOverride = null;
+    var wp = curWeapon(), lv = curLv();
+    if (lv >= MAX) { showPop("이미 +30", "최고 단계입니다", "stay"); sfx.deny(); return; }
+    var c = cost(lv);
+    if (state.gold < c) { showPop("골드 부족", fmtN(c) + " G 필요", "stay"); sfx.deny(); return; }
+    disarmSell();
+    busy = true;
+    state.gold -= c;
+    renderStats(); renderButtons(); renderNote();
+    el.wfStage.classList.remove("wf-striking");
+    void el.wfStage.offsetWidth;
+    el.wfStage.classList.add("wf-striking");
+    sfx.swing();
+    setTimeout(function () { sfx.hit(); }, 250);
+    setTimeout(function () { resolveEnhance(); }, 640);
+  }
+  function resolveEnhance() {
+    var wp = curWeapon(), id = wp.id, lv = state.w[id].lv;
+    var row = PROB[lv];
+    var res;
+    if (forced) { res = forced; forced = null; }
+    else {
+      var roll = Math.random() * 100;
+      if (roll < row[0]) res = "success";
+      else if (roll < row[0] + row[1]) res = "maintain";
+      else if (roll < row[0] + row[1] + row[2]) res = "downgrade";
+      else res = "destroy";
+    }
+    if (res === "destroy" && lv === 0) res = "maintain"; /* +0은 파괴 없음(안전장치) */
+    el.wfStage.classList.remove("wf-striking");
+
+    if (res === "success") {
+      var nlv = lv + 1;
+      state.w[id].lv = nlv;
+      discover(id, nlv);
+      var ti = tierIdx(nlv), prevTi = tierIdx(lv);
+      if (nlv > state.w[id].best) state.w[id].best = nlv;
+      var newBest = nlv > state.bestOverall;
+      if (newBest) state.bestOverall = nlv;
+      pushLog("ok", wp.name + " +" + lv + " → +" + nlv + " 강화 성공" + (ti > prevTi ? " · 티어 " + TIERS[ti].label + " 승급!" : ""));
+      if (nlv === MAX) {
+        showPop("전설 완성! +30", wp.names[ti] + " — 창세의 신화", "max");
+        flash("max"); sfx.fanfare();
+        pushLog("max", "★ " + wp.name + " +30 " + wp.names[ti] + " 완성!");
+      } else if (ti > prevTi) {
+        showPop("성공! +" + nlv, "TIER " + TIERS[ti].label + " · " + TIERS[ti].name, "ok");
+        flash("ok"); sfx.success(nlv);
+      } else {
+        showPop("성공! +" + nlv, wp.names[ti] + (nlv >= 20 ? " · 진짜 도파민 구간" : ""), "ok");
+        flash("ok"); sfx.success(nlv);
+      }
+      if (newBest) submitRecord();
+    } else if (res === "maintain") {
+      pushLog("stay", wp.name + " +" + lv + " 유지");
+      showPop("유지 +" + lv, "아무 일도 일어나지 않았다…", "stay");
+      sfx.maintain();
+    } else if (res === "downgrade") {
+      var amt = degAmt(lv), dlv = Math.max(0, lv - amt);
+      state.w[id].lv = dlv;
+      discover(id, dlv);
+      pushLog("down", wp.name + " +" + lv + " → +" + dlv + " 하락 (−" + (lv - dlv) + ")");
+      showPop("하락 +" + dlv, "+" + lv + "에서 " + (lv - dlv) + "단계 내려갔습니다", "down");
+      sfx.downgrade();
+    } else { /* destroy */
+      if (state.stones > 0) {
+        state.stones -= 1;
+        pushLog("protect", wp.name + " +" + lv + " 파괴 판정 → 보호석 발동! (남은 " + state.stones + "개)");
+        showPop("보호석 발동!", "파괴를 막고 +" + lv + eul(lv) + " 지켰습니다", "protect");
+        flash("protect"); sfx.protect();
+      } else {
+        state.w[id].lv = 0;
+        state.breaks += 1;
+        state.pity += 1;
+        var gifted = false;
+        if (state.pity >= 3) { state.pity -= 3; state.stones += 1; gifted = true; }
+        pushLog("break", wp.name + " +" + lv + " → +0 파괴!" + (gifted ? " (파괴 3회 누적 · 보호석 1개 지급)" : ""));
+        showPop("파괴! +" + lv + " → +0", gifted ? "파괴 3회 누적 — 보호석 1개를 무료로 지급했습니다" : "무기가 산산조각 났습니다", "break");
+        flash("break"); shake(); sfx.destroy();
+      }
+    }
+    busy = false;
+    save();
+    renderAll();
+  }
+  function onSellClick() {
+    if (busy) return;
+    previewOverride = null;
+    var wp = curWeapon(), id = wp.id, lv = state.w[id].lv;
+    if (lv >= 10 && !sellArmed) {
+      sellArmed = true;
+      clearTimeout(sellArmTimer);
+      sellArmTimer = setTimeout(function () { sellArmed = false; renderButtons(); }, 2600);
+      renderButtons();
+      return;
+    }
+    disarmSell();
+    var amt = sellPrice(lv);
+    state.gold += amt;
+    state.sales += 1;
+    state.soldGold += amt;
+    state.w[id].lv = 0;
+    discover(id, 0);
+    var newSale = false;
+    if (amt > state.bestSale) { state.bestSale = amt; newSale = true; }
+    pushLog("sell", wp.name + " +" + lv + " 판매 → +" + fmtN(amt) + " G");
+    showPop("판매 완료 +" + fmtN(amt) + " G", wp.name + " +" + lv + " → 새 +0 무기 지급", "sell");
+    sfx.sell();
+    if (newSale) submitRecord();
+    save();
+    renderAll();
+  }
+  function onBuyStone() {
+    if (busy) return;
+    previewOverride = null;
+    if (state.gold < STONE_PRICE) { showPop("골드 부족", STONE_PRICE + " G 필요", "stay"); sfx.deny(); return; }
+    state.gold -= STONE_PRICE;
+    state.stones += 1;
+    pushLog("buy", "보호석 1개 구매 (−" + fmtN(STONE_PRICE) + " G · 보유 " + state.stones + "개)");
+    showPop("보호석 +1", "보유 " + state.stones + "개 · 파괴 시 자동 방어", "buy");
+    sfx.buy();
+    save();
+    renderAll();
+  }
+  function onShare() {
+    var wp = curWeapon(), lv = curLv();
+    var total = WEAPONS.length * (MAX + 1), seen = countSeen();
+    var line = "⚔️ 전설의 대장간: 무기 강화하기 — " + wp.icon + " " + wp.name + " +" + lv + " · 최고 +" + state.bestOverall + " · 도감 " + seen + "/" + total + " · 판매 누적 " + fmtN(state.soldGold) + " G";
+    var code = "FORGE-" + wp.id.toUpperCase() + "-" + lv;
+    var text = line + "\n" + code + "\n" + location.origin + "/weapon-forge";
+    if (window.QACopy) window.QACopy(text, "결과 카드가 복사되었습니다");
+    else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text);
+    showPop("결과 카드 복사", "스포일러 없는 요약 · " + code, "preview");
+  }
+
+  /* ── 검증용 읽기 훅 (화면·저장에는 영향 없음) ────────────── */
+  window.WFForge = {
+    snapshot: function () {
+      return {
+        weapon: state.weapon, lv: curLv(), gold: state.gold, stones: state.stones, breaks: state.breaks, pity: state.pity,
+        bestOverall: state.bestOverall, bestSale: state.bestSale, soldGold: state.soldGold, sales: state.sales,
+        seen: countSeen(), muted: state.muted, busy: busy, prob: curLv() < MAX ? PROB[curLv()].slice() : null,
+        cost: curLv() < MAX ? cost(curLv()) : null, sellPrice: sellPrice(curLv()),
+        weapons: JSON.parse(JSON.stringify(state.w)), log: state.log.slice(0, 5)
+      };
+    },
+    force: function (k) { forced = k || null; return forced; },
+    /* 검증 전용: 준비된 상태 세팅 (새로고침 없는 테스트용) */
+    seed: function (patch) {
+      if (!patch || typeof patch !== "object") return false;
+      if (typeof patch.gold === "number") state.gold = patch.gold;
+      if (typeof patch.stones === "number") state.stones = patch.stones;
+      if (typeof patch.weapon === "string" && weaponOf(patch.weapon).id === patch.weapon) state.weapon = patch.weapon;
+      if (patch.lv != null) { var id = curWeapon().id; state.w[id].lv = Math.max(0, Math.min(MAX, patch.lv | 0)); discover(id, state.w[id].lv); if (state.w[id].lv > state.w[id].best) state.w[id].best = state.w[id].lv; if (state.w[id].lv > state.bestOverall) state.bestOverall = state.w[id].lv; }
+      if (typeof patch.bestSale === "number") state.bestSale = patch.bestSale;
+      save(); renderAll(); return true;
+    },
+    reset: function () { state = freshState(); save(); renderAll(); return true; }
+  };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+  function init() {
+    if (!build()) return;
+    if (PROB.length !== MAX) { /* 확률표 행 수 검증 */ }
+    renderAll();
+  }
+})();

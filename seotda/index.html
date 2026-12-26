@@ -34,7 +34,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/styles.css?v=25">
+<link rel="stylesheet" href="/css/styles.css?v=26">
 <link rel="stylesheet" href="/css/seotda.css?v=3">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "실시간 온라인 섯다", "url": "https://quiz-atlas-iota.vercel.app/seotda", "applicationCategory": "GameApplication", "operatingSystem": "Any (Web browser)", "inLanguage": "ko-KR", "description": "화투 20장 두 장·세 장 섯다를 온라인 멀티 대전으로. 6자리 방 코드 초대와 실시간 매칭, 대기 중 AI 대전, 커밋-리빌 공정 셔플, 30초 턴 타이머, 전 유저 플레이 패턴을 통합 학습하는 AI와 보유 칩 TOP 10 랭킹을 제공합니다.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "온라인 대전은 어떻게 시작하나요?", "acceptedAnswer": {"@type": "Answer", "text": "메뉴에서 패 방식(2장·3장)과 인원(1:1·3인전)을 고른 뒤 실시간 매칭을 누르면 지금 접속한 참가자 중에서 상대를 찾습니다. 방 만들기를 누르면 6자리 코드가 발급되고, 그 코드를 받은 사람이 방 참여에 입력하면 함께 시작합니다. 상대를 기다리는 동안에는 AI 대전으로 바로 즐길 수 있고, 만들어 둔 방에 다른 참가자가 들어오면 온라인 대전으로 바뀝니다."}}, {"@type": "Question", "name": "상대가 응답하지 않거나 연결이 끊기면 어떻게 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "베팅 차례에는 30초 제한 시간이 있습니다. 시간이 지나면 그 차례는 자동으로 다이 처리되고 다음 차례로 넘어갑니다. 패 쪼기와 패 공개 단계에도 제한 시간이 있어, 응답이 없는 참가자는 자동으로 다이 처리되거나 남은 참가자끼리 판이 정리됩니다."}}, {"@type": "Question", "name": "패가 미리 보이거나 조작될 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "판이 시작되면 참가자 각자 비밀 시드의 해시를 먼저 커밋하고, 모든 커밋이 모인 다음에만 시드를 공개합니다. 화투 20장은 공개된 시드들로 결정적으로 섞이므로 누구도 유리한 패를 골라 가질 수 없습니다. 게임 중에는 각자 패의 해시만 두고, 오픈 단계에서 공개된 패로 승부를 판정합니다."}}, {"@type": "Question", "name": "전 유저 패턴 학습 AI는 어떤 정보를 배우나요?", "acceptedAnswer": {"@type": "Answer", "text": "한 판이 끝날 때마다 익명 집계 카운터만 1회 누적합니다. 누적 판 수, 내 최종 족보 구간(강패·중상·중하·블러핑 구간)별 베팅 지표, 공격적 베팅 비율입니다. 개인 정보나 카드 내용은 저장하지 않으며, 표본이 적을 때는 베이지안 스무딩으로 보정해 과신하지 않습니다."}}, {"@type": "Question", "name": "멍텅구리 구사는 어떤 규칙인가요?", "acceptedAnswer": {"@type": "Answer", "text": "4월 열끗과 9월 열끗을 함께 받은 특수패입니다. 상대 최고 패가 9땡 이하이면 재경기(판돈 유지)가 되고, 그보다 강하면 3끗으로 계산합니다. 장땡과 38·13·18광땡은 잡지 못합니다. 구사(4·9 조합 중 열끗 조합이 아닌 경우)는 상대 최고 패가 알리 이하일 때 재경기입니다."}}, {"@type": "Question", "name": "가상 칩을 실제 돈으로 바꿀 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "아니요. 게임 내 칩과 점수는 오락을 위해서만 쓰이는 가상 재화이며 실제 가치가 없습니다. 현금이나 상품을 걸거나 보상을 받는 기능은 없습니다."}}]}</script>
@@ -183,6 +183,7 @@
           <li><a href="/word-recall">단어 기억력 테스트</a></li>
           <li><a href="/endless-stairs">정상으로!</a></li>
           <li><a href="/mystery-egg">전설의 알</a></li>
+          <li><a href="/weapon-forge">전설의 대장간: 무기 강화하기</a></li>
         </ul>
       </div>
       <div>

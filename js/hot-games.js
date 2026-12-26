@@ -57,6 +57,7 @@
     { id: "word_recall", href: "/word-recall", name: "단어 기억력 테스트", icon: "📝", no: "NO.40", base: 0 },
     { id: "endless_stairs", href: "/endless-stairs", name: "정상으로!", icon: "🪜", no: "NO.41", base: 0 },
     { id: "mystery_egg", href: "/mystery-egg", name: "전설의 알", icon: "🥚", no: "NO.42", base: 0 },
+    { id: "weapon_forge", href: "/weapon-forge", name: "전설의 대장간: 무기 강화하기", icon: "⚔️", no: "NO.43", base: 0 },
   ];
   /* 홈 히어로 통계(#statTests) 등 다른 스크립트가 읽는 테스트 목록 */
   window.PG_TESTS = TESTS;

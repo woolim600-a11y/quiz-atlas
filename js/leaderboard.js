@@ -299,7 +299,8 @@
     time_perception: { field: "value", dir: "asc", fmt: function (it) { return "±" + (Number(it.value) / 100).toFixed(2) + "s"; } },
     word_recall: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 15"; } },
     endless_stairs: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value).toLocaleString(LB_LOCALE[lbLang()] || "ko-KR") + (STAIR_UNIT[lbLang()] || STAIR_UNIT.en); }, detailFmt: stairsDetail },
-    mystery_egg: { field: "value", dir: "desc", fmt: function (it) { var n = Number(it.value).toLocaleString(LB_LOCALE[lbLang()] || "ko-KR"); return lbLang() === "ko" ? "부화 " + n + "회" : "Hatch ×" + n; } }
+    mystery_egg: { field: "value", dir: "desc", fmt: function (it) { var n = Number(it.value).toLocaleString(LB_LOCALE[lbLang()] || "ko-KR"); return lbLang() === "ko" ? "부화 " + n + "회" : "Hatch ×" + n; } },
+    weapon_forge: { field: "value", dir: "desc", fmt: function (it) { return "+" + Number(it.value); } }
   };
   function defaultNick() {
     var n = null;
