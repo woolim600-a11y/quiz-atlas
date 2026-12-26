@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://quiz-atlas-iota.vercel.app/</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="ko" href="https://quiz-atlas-iota.vercel.app/"/>
@@ -668,5 +668,44 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://quiz-atlas-iota.vercel.app/horse-race?lang=es"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://quiz-atlas-iota.vercel.app/horse-race?lang=fr"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://quiz-atlas-iota.vercel.app/horse-race"/>
+  </url>
+  <url>
+    <loc>https://quiz-atlas-iota.vercel.app/palette-snake</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://quiz-atlas-iota.vercel.app/palette-snake"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quiz-atlas-iota.vercel.app/palette-snake?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://quiz-atlas-iota.vercel.app/palette-snake?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://quiz-atlas-iota.vercel.app/palette-snake?lang=zh-CN"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://quiz-atlas-iota.vercel.app/palette-snake?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://quiz-atlas-iota.vercel.app/palette-snake?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quiz-atlas-iota.vercel.app/palette-snake"/>
+  </url>
+  <url>
+    <loc>https://quiz-atlas-iota.vercel.app/new-year-color</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://quiz-atlas-iota.vercel.app/new-year-color"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quiz-atlas-iota.vercel.app/new-year-color?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://quiz-atlas-iota.vercel.app/new-year-color?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://quiz-atlas-iota.vercel.app/new-year-color?lang=zh-CN"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://quiz-atlas-iota.vercel.app/new-year-color?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://quiz-atlas-iota.vercel.app/new-year-color?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quiz-atlas-iota.vercel.app/new-year-color"/>
+  </url>
+  <url>
+    <loc>https://quiz-atlas-iota.vercel.app/palette-50</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://quiz-atlas-iota.vercel.app/palette-50"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quiz-atlas-iota.vercel.app/palette-50?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://quiz-atlas-iota.vercel.app/palette-50?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://quiz-atlas-iota.vercel.app/palette-50?lang=zh-CN"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://quiz-atlas-iota.vercel.app/palette-50?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://quiz-atlas-iota.vercel.app/palette-50?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quiz-atlas-iota.vercel.app/palette-50"/>
   </url>
 </urlset>

@@ -288,6 +288,35 @@
     if (!m) return detail;
     return (HR_DETAIL[lbLang()] || HR_DETAIL.en).replace("$1", m[1]).replace("$2", m[2]);
   }
+  /* NO.48 팔레트 스네이크 — 길이·속도 상세 문구(현재 언어 표기) */
+  var SN_DETAIL = { ko: "길이 $1칸 · 속도 Lv.$2", en: "Length $1 · Speed Lv.$2", ja: "長さ $1マス・スピード Lv.$2", "zh-CN": "长度 $1 格 · 速度 Lv.$2", es: "Longitud $1 · Velocidad Lv.$2", fr: "Longueur $1 · Vitesse Nv.$2" };
+  function snakeDetail(detail) {
+    var m = String(detail == null ? "" : detail).match(/^길이 (\d+)칸 · 속도 Lv\.(\d+)$/);
+    if (!m) return detail;
+    return (SN_DETAIL[lbLang()] || SN_DETAIL.en).replace("$1", m[1]).replace("$2", m[2]);
+  }
+  /* NO.49 2027 신년 컬러 운세 — 컬러 id → 현재 언어 컬러 이름 */
+  function newYearColorDetail(detail) {
+    var id = String(detail == null ? "" : detail).trim();
+    try {
+      var ND = window.PG_NEW_YEAR_COLOR, lg = lbLang(), kl = lg === "zh-CN" ? "zh" : lg;
+      var ui = ND && ND.uiCopy && (ND.uiCopy[kl] || ND.uiCopy.ko);
+      var c = ui && ui.colors && ui.colors[id];
+      if (c) return c.name + " · #" + c.keyword;
+    } catch (e) {}
+    return id;
+  }
+  /* NO.50 팔레트 50 — 완주 기록/콤보·정확도 상세 문구 */
+  var P50_DONE = { ko: "50/50 완주 · $1초", en: "50/50 complete · $1 s", ja: "50/50完走・$1秒", "zh-CN": "50/50 完赛 · $1 秒", es: "50/50 completado · $1 s", fr: "50/50 terminé · $1 s" };
+  var P50_COMBO = { ko: "최고 콤보 $1 · 정확도 $2%", en: "Max combo $1 · $2% accuracy", ja: "最高コンボ $1・正確度 $2%", "zh-CN": "最高连击 $1 · 正确率 $2%", es: "Mejor combo $1 · $2% precisión", fr: "Meilleur combo $1 · $2% de précision" };
+  function palette50Detail(detail) {
+    var d = String(detail == null ? "" : detail);
+    var m = d.match(/^50\/50 완주 · ([\d.]+)초$/);
+    if (m) return (P50_DONE[lbLang()] || P50_DONE.en).replace("$1", m[1]);
+    var m2 = d.match(/^최고 콤보 (\d+) · 정확도 (\d+)%$/);
+    if (m2) return (P50_COMBO[lbLang()] || P50_COMBO.en).replace("$1", m2[1]).replace("$2", m2[2]);
+    return d;
+  }
   var CFG = {
     reaction: { field: "value", dir: "asc", fmt: function (it) { return Number(it.value) + "ms"; } },
     color: { field: "value", dir: "desc", fmt: function (it) { return "Lv." + Number(it.value); } },
@@ -335,7 +364,10 @@
     word_groups: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 4"; }, detailFmt: wordGroupsDetail },
     equation_guess: { field: "value", dir: "desc", fmt: equationGuessFmt, detailFmt: equationGuessDetail },
     timeline_sort: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 6"; }, detailFmt: timelineSortDetail },
-    horse_race: { field: "value", dir: "desc", fmt: function (it) { return (HR_WINS[lbLang()] || HR_WINS.en).replace("$1", Number(it.value)); }, detailFmt: horseRaceDetail }
+    horse_race: { field: "value", dir: "desc", fmt: function (it) { return (HR_WINS[lbLang()] || HR_WINS.en).replace("$1", Number(it.value)); }, detailFmt: horseRaceDetail },
+    palette_snake: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + "점"; }, detailFmt: snakeDetail },
+    new_year_color: { field: "createdAt", dir: "desc", fmt: function (it) { return fmtDate(it.createdAt); }, detailFmt: newYearColorDetail },
+    palette_50: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 50"; }, detailFmt: palette50Detail }
   };
   function defaultNick() {
     var n = null;

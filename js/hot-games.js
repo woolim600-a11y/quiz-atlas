@@ -61,7 +61,10 @@
     { id: "word_groups", href: "/word-groups", name: "16단어 4그룹 묶기", icon: "🧩", no: "NO.44", base: 0 },
     { id: "equation_guess", href: "/equation-guess", name: "수식 블록 퍼즐", icon: "🧮", no: "NO.45", base: 0 },
     { id: "timeline_sort", href: "/timeline-sort", name: "역사 연표 정렬", icon: "🕰️", no: "NO.46", base: 0 },
-    { id: "horse_race", href: "/horse-race", name: "팔레트 더비 — 경마 레이스", icon: "🏇", no: "NO.47", base: 0 }
+    { id: "horse_race", href: "/horse-race", name: "팔레트 더비 — 경마 레이스", icon: "🏇", no: "NO.47", base: 0 },
+    { id: "palette_snake", href: "/palette-snake", name: "팔레트 스네이크", icon: "🐍", no: "NO.48", base: 0 },
+    { id: "new_year_color", href: "/new-year-color", name: "2027 신년 컬러 운세", icon: "🌈", no: "NO.49", base: 0 },
+    { id: "palette_50", href: "/palette-50", name: "팔레트 50 — 50초 종합 챌린지", icon: "🏁", no: "NO.50", base: 0 }
   ];
   /* 홈 히어로 통계(#statTests) 등 다른 스크립트가 읽는 테스트 목록 */
   window.PG_TESTS = TESTS;
