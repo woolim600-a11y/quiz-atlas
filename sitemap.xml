@@ -617,4 +617,43 @@
     <changefreq>monthly</changefreq>
     <priority>0.3</priority>
   </url>
+  <url>
+    <loc>https://quiz-atlas-iota.vercel.app/word-groups</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://quiz-atlas-iota.vercel.app/word-groups"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quiz-atlas-iota.vercel.app/word-groups?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://quiz-atlas-iota.vercel.app/word-groups?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://quiz-atlas-iota.vercel.app/word-groups?lang=zh-CN"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://quiz-atlas-iota.vercel.app/word-groups?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://quiz-atlas-iota.vercel.app/word-groups?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quiz-atlas-iota.vercel.app/word-groups"/>
+  </url>
+  <url>
+    <loc>https://quiz-atlas-iota.vercel.app/equation-guess</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://quiz-atlas-iota.vercel.app/equation-guess"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quiz-atlas-iota.vercel.app/equation-guess?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://quiz-atlas-iota.vercel.app/equation-guess?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://quiz-atlas-iota.vercel.app/equation-guess?lang=zh-CN"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://quiz-atlas-iota.vercel.app/equation-guess?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://quiz-atlas-iota.vercel.app/equation-guess?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quiz-atlas-iota.vercel.app/equation-guess"/>
+  </url>
+  <url>
+    <loc>https://quiz-atlas-iota.vercel.app/timeline-sort</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://quiz-atlas-iota.vercel.app/timeline-sort"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://quiz-atlas-iota.vercel.app/timeline-sort?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://quiz-atlas-iota.vercel.app/timeline-sort?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://quiz-atlas-iota.vercel.app/timeline-sort?lang=zh-CN"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://quiz-atlas-iota.vercel.app/timeline-sort?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://quiz-atlas-iota.vercel.app/timeline-sort?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://quiz-atlas-iota.vercel.app/timeline-sort"/>
+  </url>
 </urlset>

@@ -257,6 +257,29 @@
   function refreshBadges() {
     for (var k in stores) { if (stores[k] && stores[k].rows && stores[k].rows.length) render(k); }
   }
+  /* NO.44~46 신규 3종 상세 문구(현재 언어 표기) */
+  var WG_MISTAKES = { ko: "실수 $1", en: "Mistakes $1", ja: "ミス$1", "zh-CN": "失误 $1", es: "Errores $1", fr: "Erreurs $1" };
+  function wordGroupsDetail(detail) {
+    var m = String(detail == null ? "" : detail).match(/^실수 (\d+)$/);
+    if (!m) return detail;
+    return (WG_MISTAKES[lbLang()] || WG_MISTAKES.en).replace("$1", m[1]);
+  }
+  var TL_DETAIL = { ko: "최장 $1 · 인접 $2", en: "Longest $1 · Adjacent $2", ja: "最長 $1・隣接 $2", "zh-CN": "最长 $1 · 相邻 $2", es: "Racha $1 · Adjuntos $2", fr: "Suite $1 · Adjacents $2" };
+  function timelineSortDetail(detail) {
+    var m = String(detail == null ? "" : detail).match(/^최장 (\d+) · 인접 (\d+)$/);
+    if (!m) return detail;
+    return (TL_DETAIL[lbLang()] || TL_DETAIL.en).replace("$1", m[1]).replace("$2", m[2]);
+  }
+  var EQ_TRIES = { ko: "$1회 시도", en: "$1 tries", ja: "$1回で正解", "zh-CN": "$1 次答对", es: "$1 intentos", fr: "$1 essais" };
+  var EQ_FAIL = { ko: "미완성", en: "Not solved", ja: "未完成", "zh-CN": "未完成", es: "Sin resolver", fr: "Non résolu" };
+  function equationGuessFmt(it) {
+    var v = Number(it.value) || 0;
+    if (v <= 0) return EQ_FAIL[lbLang()] || EQ_FAIL.en;
+    return (EQ_TRIES[lbLang()] || EQ_TRIES.en).replace("$1", 7 - v);
+  }
+  function equationGuessDetail(detail) {
+    return String(detail == null ? "" : detail);
+  }
   var CFG = {
     reaction: { field: "value", dir: "asc", fmt: function (it) { return Number(it.value) + "ms"; } },
     color: { field: "value", dir: "desc", fmt: function (it) { return "Lv." + Number(it.value); } },
@@ -300,7 +323,10 @@
     word_recall: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 15"; } },
     endless_stairs: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value).toLocaleString(LB_LOCALE[lbLang()] || "ko-KR") + (STAIR_UNIT[lbLang()] || STAIR_UNIT.en); }, detailFmt: stairsDetail },
     mystery_egg: { field: "value", dir: "desc", fmt: function (it) { var n = Number(it.value).toLocaleString(LB_LOCALE[lbLang()] || "ko-KR"); return lbLang() === "ko" ? "부화 " + n + "회" : "Hatch ×" + n; } },
-    weapon_forge: { field: "value", dir: "desc", fmt: function (it) { return "+" + Number(it.value); } }
+    weapon_forge: { field: "value", dir: "desc", fmt: function (it) { return "+" + Number(it.value); } },
+    word_groups: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 4"; }, detailFmt: wordGroupsDetail },
+    equation_guess: { field: "value", dir: "desc", fmt: equationGuessFmt, detailFmt: equationGuessDetail },
+    timeline_sort: { field: "value", dir: "desc", fmt: function (it) { return Number(it.value) + " / 6"; }, detailFmt: timelineSortDetail }
   };
   function defaultNick() {
     var n = null;
