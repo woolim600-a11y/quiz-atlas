@@ -57,12 +57,15 @@
   ];
 
   function tierIdx(lv) { for (var i = 0; i < TIERS.length; i++) if (lv >= TIERS[i].lo && lv <= TIERS[i].hi) return i; return 0; }
+  function isWeaponId(id) { for (var i = 0; i < WEAPONS.length; i++) if (WEAPONS[i].id === id) return true; return false; }
   function weaponOf(id) { for (var i = 0; i < WEAPONS.length; i++) if (WEAPONS[i].id === id) return WEAPONS[i]; return WEAPONS[0]; }
   function cost(lv) { return Math.round(14 * Math.pow(1.105, lv) + 8 * lv + 10); }
   function sellPrice(lv) { return lv <= 0 ? 10 : Math.round(25 * Math.pow(lv, 1.72)) + 5; }
   function degAmt(lv) { return lv >= 20 ? 2 : 1; }
   /* 한국어 조사: 숫자 읽기의 받침 유무 (0 영·1 일·3 삼·6 육·7 칠·8 팔 → 을, 나머지 → 를) */
   function eul(lv) { var d = Math.abs(Math.round(lv)) % 10; return (d === 0 || d === 1 || d === 3 || d === 6 || d === 7 || d === 8) ? "을" : "를"; }
+  /* 무기 이름 받침에 맞는 목적격 조사 (검·창·활 → 을, 도끼 → 를) */
+  function eulWord(s) { var t = String(s || ""); if (!t) return "를"; var c = t.charCodeAt(t.length - 1) - 0xAC00; return (c >= 0 && c < 11172 && (c % 28) !== 0) ? "을" : "를"; }
   function fmtN(n) { return Number(n).toLocaleString("ko-KR"); }
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
   function timeStr(t) { var d = new Date(t); return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds()); }
@@ -77,6 +80,7 @@
   }
   var state = load();
   var busy = false;
+  var pendingId = null;    /* 강화 연출 중인 무기의 id — 연출 도중 탭을 바꿔도 결과는 이 무기에만 적용된다 */
   var forced = null;       /* 검증용 훅: 다음 판정을 강제 (success|maintain|downgrade|destroy) */
   var sellArmed = false, sellArmTimer = null;
   var popTimer = null, shakeTimer = null, flashTimer = null;
@@ -302,10 +306,13 @@
     el.wfSell.addEventListener("click", onSellClick);
     el.wfBuyStone.addEventListener("click", onBuyStone);
     el.wfShare.addEventListener("click", onShare);
-    var tabs = root.querySelectorAll("[data-wf-tab]");
-    for (var t = 0; t < tabs.length; t++) tabs[t].addEventListener("click", function () {
-      if (busy) return;
-      selectWeapon(this.getAttribute("data-wf-tab"));
+    /* 탭 선택: 버튼 안쪽(아이콘·글자)을 눌러도 항상 가장 가까운 [data-wf-tab] 버튼으로 위임한다.
+       강화 연출 중에도 탭 전환을 막지 않는다 — 진행 중인 강화는 pendingId의 무기에만 적용된다. */
+    var tabHost = root.querySelector(".wf-tabs");
+    if (tabHost) tabHost.addEventListener("click", function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest("[data-wf-tab]") : null;
+      if (!btn) return;
+      selectWeapon(btn.getAttribute("data-wf-tab"));
     });
     var hallBtn = document.getElementById("wfHallBtn");
     if (hallBtn) hallBtn.addEventListener("click", function () {
@@ -328,14 +335,16 @@
   /* ── 이미지 ───────────────────────────────────────────── */
   var previewOverride = null; /* {weapon, lv} 도감 미리보기 */
   function imgUrl(id, lv) { return IMG_BASE + id + "-" + lv + ".webp"; }
+  var imgWeaponId = null; /* 지금 화면에 걸려 있는 이미지의 무기 id (실패 시 아이콘 표시용) */
   function showImgError() {
     el.wfImg.style.visibility = "hidden";
     el.wfPh.hidden = false;
-    var wp = curWeapon();
+    var wp = weaponOf(imgWeaponId || curWeapon().id);
     el.wfPh.querySelector(".wf-ph-ic").textContent = wp.icon;
   }
   function renderImage(id, lv) {
     var url = imgUrl(id, lv);
+    imgWeaponId = id;
     el.wfImg.onerror = showImgError;
     el.wfPh.hidden = true;
     el.wfImg.style.visibility = "visible";
@@ -358,8 +367,13 @@
   }
 
   /* ── 렌더 ─────────────────────────────────────────────── */
-  function curWeapon() { return weaponOf(state.weapon); }
+  function curWeapon() {
+    if (!isWeaponId(state.weapon)) state.weapon = WEAPONS[0].id; /* 저장값이 손상돼도 잘못된 무기로 새지 않게 */
+    return weaponOf(state.weapon);
+  }
   function curLv() { return state.w[curWeapon().id].lv; }
+  /* 강화·판매 버튼이 적용될 무기 — 도감 미리보기 중이면 보고 있는 무기가 대상 */
+  function actionWeapon() { return previewOverride ? previewOverride.weapon : curWeapon(); }
   function countSeen() {
     var n = 0;
     for (var i = 0; i < WEAPONS.length; i++) n += Object.keys(state.seen[WEAPONS[i].id] || {}).length;
@@ -422,7 +436,8 @@
     var name = vw.names[ti];
     if (previewOverride) {
       el.wfName.innerHTML = esc(name) + ' <em>+' + lv + "</em>";
-      el.wfNext.textContent = "도감 미리보기 — 다시 강화하기를 누르면 현재 무기로 돌아갑니다";
+      var realLv = state.w[vw.id].lv;
+      el.wfNext.textContent = "도감 미리보기 — 무기 강화하기를 누르면 " + vw.name + eulWord(vw.name) + " 선택해 +" + realLv + "에서 강화합니다";
     } else {
       el.wfName.innerHTML = esc(name) + ' <em>+' + lv + "</em>";
       el.wfNext.textContent = lv >= MAX ? "최고 단계 달성 — 창세의 신화" : "다음 단계 +" + (lv + 1) + " · " + wp.names[tierIdx(lv + 1)];
@@ -439,16 +454,17 @@
     }
   }
   function renderButtons() {
-    var lv = curLv();
+    var aw = actionWeapon();
+    var lv = state.w[aw.id].lv;
     var c = cost(lv), sp = sellPrice(lv);
     if (lv >= MAX) {
       el.wfEnhance.disabled = true;
-      el.wfEnhance.querySelector("b").textContent = "최고 단계 완성";
+      el.wfEnhance.querySelector("b").textContent = aw.name + " 최고 단계";
       el.wfCost.textContent = "MAX +30";
     } else {
       el.wfEnhance.disabled = busy || state.gold < c;
-      el.wfEnhance.querySelector("b").textContent = busy ? "두드리는 중…" : "강화하기";
-      el.wfCost.textContent = state.gold < c ? "골드 부족 · " + fmtN(c) + " G 필요" : "-" + fmtN(c) + " G · +" + (lv + 1) + " 도전";
+      el.wfEnhance.querySelector("b").textContent = busy ? "두드리는 중…" : "무기 강화하기";
+      el.wfCost.textContent = state.gold < c ? "골드 부족 · " + fmtN(c) + " G 필요" : "-" + fmtN(c) + " G · " + aw.name + " +" + (lv + 1) + " 도전";
     }
     el.wfEnhance.classList.toggle("is-poor", !busy && lv < MAX && state.gold < c);
     el.wfSell.disabled = busy;
@@ -460,7 +476,7 @@
     el.wfShare.disabled = busy;
   }
   function renderNote() {
-    var lv = curLv();
+    var lv = state.w[actionWeapon().id].lv;
     var parts = [];
     if (state.stones > 0) parts.push("🛡️ 보호석 " + state.stones + "개 보유 — 파괴 판정 시 자동으로 1개를 써서 +" + lv + eul(lv) + " 지킵니다.");
     else parts.push("⚠️ 보호석이 없으면 파괴 판정 시 무기가 +0으로 초기화됩니다.");
@@ -555,11 +571,11 @@
 
   /* ── 기록 등록 (명예의 전당) ────────────────────────────── */
   var hallAttached = false;
-  function submitRecord() {
+  function submitRecord(wid) {
     var host = document.getElementById("wfHallHost");
     if (!host) return;
     if (!window.PGLeaderboard || typeof window.PGLeaderboard.attach !== "function") return;
-    var wp = curWeapon();
+    var wp = wid && isWeaponId(wid) ? weaponOf(wid) : curWeapon();
     var lv = state.w[wp.id].lv;
     var detail = wp.name + " +" + lv + " · 판매 " + fmtN(state.bestSale) + "G";
     host.hidden = false;
@@ -572,18 +588,34 @@
 
   /* ── 동작 ─────────────────────────────────────────────── */
   function selectWeapon(id) {
-    if (weaponOf(id).id !== id) return;
+    if (!isWeaponId(id)) return;
     state.weapon = id;
     previewOverride = null;
     disarmSell();
+    if (busy) el.wfStage.classList.remove("wf-striking"); /* 진행 중인 강화는 두드린 무기(pendingId)에만 적용된다 */
     save();
     renderAll();
   }
   function previewLevel(wp, lv) {
-    if (busy) return;
+    if (busy) { if (window.QAToast) window.QAToast("강화 연출이 끝난 뒤에 도감을 미리 볼 수 있습니다"); return; }
+    disarmSell();
     previewOverride = { weapon: wp, lv: lv };
-    renderWeapon();
-    showPop(wp.names[tierIdx(lv)] + " +" + lv, "도감 미리보기", "preview");
+    renderWeapon(); renderButtons(); renderNote();
+    showPop(wp.names[tierIdx(lv)] + " +" + lv, "도감 미리보기 · 무기 강화하기를 누르면 " + wp.name + eulWord(wp.name) + " 선택해 강화합니다", "preview");
+  }
+  /* 도감 미리보기 중에 강화·판매를 누르면, 지금 보고 있는 무기를 실제 선택 무기로 확정한다.
+     "눈에 보이는 무기가 강화된다" — 미리보기 중인 다른 무기를 두고 선택된 무기(검)가 강화되던 문제를 막는다. */
+  function commitPreview() {
+    if (!previewOverride) return false;
+    var wp = previewOverride.weapon;
+    previewOverride = null;
+    if (wp && isWeaponId(wp.id) && state.weapon !== wp.id) {
+      state.weapon = wp.id;
+      disarmSell();
+      save();
+      return true;
+    }
+    return false;
   }
   function toggleMute() {
     state.muted = !state.muted;
@@ -601,13 +633,14 @@
   }
   function onEnhance() {
     if (busy) return;
-    previewOverride = null;
+    if (commitPreview()) renderAll();   /* 도감 미리보기 중이면 보고 있던 무기를 선택해 그 무기를 강화 */
     var wp = curWeapon(), lv = curLv();
     if (lv >= MAX) { showPop("이미 +30", "최고 단계입니다", "stay"); sfx.deny(); return; }
     var c = cost(lv);
     if (state.gold < c) { showPop("골드 부족", fmtN(c) + " G 필요", "stay"); sfx.deny(); return; }
     disarmSell();
     busy = true;
+    pendingId = wp.id;   /* 이번 강화의 대상 무기를 고정 — 연출 중 탭을 바꿔도 이 무기에만 적용 */
     state.gold -= c;
     renderStats(); renderButtons(); renderNote();
     el.wfStage.classList.remove("wf-striking");
@@ -618,7 +651,9 @@
     setTimeout(function () { resolveEnhance(); }, 640);
   }
   function resolveEnhance() {
-    var wp = curWeapon(), id = wp.id, lv = state.w[id].lv;
+    var id = pendingId || curWeapon().id;   /* 연출 중 탭을 바꿨더라도 결과는 두드린 무기에 적용 */
+    pendingId = null;
+    var wp = weaponOf(id), lv = state.w[id].lv;
     var row = PROB[lv];
     var res;
     if (forced) { res = forced; forced = null; }
@@ -642,33 +677,33 @@
       if (newBest) state.bestOverall = nlv;
       pushLog("ok", wp.name + " +" + lv + " → +" + nlv + " 강화 성공" + (ti > prevTi ? " · 티어 " + TIERS[ti].label + " 승급!" : ""));
       if (nlv === MAX) {
-        showPop("전설 완성! +30", wp.names[ti] + " — 창세의 신화", "max");
+        showPop(wp.name + " 전설 완성! +30", wp.names[ti] + " — 창세의 신화", "max");
         flash("max"); sfx.fanfare();
         pushLog("max", "★ " + wp.name + " +30 " + wp.names[ti] + " 완성!");
       } else if (ti > prevTi) {
-        showPop("성공! +" + nlv, "TIER " + TIERS[ti].label + " · " + TIERS[ti].name, "ok");
+        showPop(wp.name + " 성공! +" + nlv, "TIER " + TIERS[ti].label + " · " + TIERS[ti].name, "ok");
         flash("ok"); sfx.success(nlv);
       } else {
-        showPop("성공! +" + nlv, wp.names[ti] + (nlv >= 20 ? " · 진짜 도파민 구간" : ""), "ok");
+        showPop(wp.name + " 성공! +" + nlv, wp.names[ti] + (nlv >= 20 ? " · 진짜 도파민 구간" : ""), "ok");
         flash("ok"); sfx.success(nlv);
       }
-      if (newBest) submitRecord();
+      if (newBest) submitRecord(id);
     } else if (res === "maintain") {
       pushLog("stay", wp.name + " +" + lv + " 유지");
-      showPop("유지 +" + lv, "아무 일도 일어나지 않았다…", "stay");
+      showPop(wp.name + " 유지 +" + lv, "아무 일도 일어나지 않았다…", "stay");
       sfx.maintain();
     } else if (res === "downgrade") {
       var amt = degAmt(lv), dlv = Math.max(0, lv - amt);
       state.w[id].lv = dlv;
       discover(id, dlv);
       pushLog("down", wp.name + " +" + lv + " → +" + dlv + " 하락 (−" + (lv - dlv) + ")");
-      showPop("하락 +" + dlv, "+" + lv + "에서 " + (lv - dlv) + "단계 내려갔습니다", "down");
+      showPop(wp.name + " 하락 +" + dlv, "+" + lv + "에서 " + (lv - dlv) + "단계 내려갔습니다", "down");
       sfx.downgrade();
     } else { /* destroy */
       if (state.stones > 0) {
         state.stones -= 1;
         pushLog("protect", wp.name + " +" + lv + " 파괴 판정 → 보호석 발동! (남은 " + state.stones + "개)");
-        showPop("보호석 발동!", "파괴를 막고 +" + lv + eul(lv) + " 지켰습니다", "protect");
+        showPop("보호석 발동!", wp.name + " +" + lv + eul(lv) + " 지켰습니다", "protect");
         flash("protect"); sfx.protect();
       } else {
         state.w[id].lv = 0;
@@ -677,7 +712,7 @@
         var gifted = false;
         if (state.pity >= 3) { state.pity -= 3; state.stones += 1; gifted = true; }
         pushLog("break", wp.name + " +" + lv + " → +0 파괴!" + (gifted ? " (파괴 3회 누적 · 보호석 1개 지급)" : ""));
-        showPop("파괴! +" + lv + " → +0", gifted ? "파괴 3회 누적 — 보호석 1개를 무료로 지급했습니다" : "무기가 산산조각 났습니다", "break");
+        showPop(wp.name + " 파괴! +" + lv + " → +0", gifted ? "파괴 3회 누적 — 보호석 1개를 무료로 지급했습니다" : "무기가 산산조각 났습니다", "break");
         flash("break"); shake(); sfx.destroy();
       }
     }
@@ -687,7 +722,7 @@
   }
   function onSellClick() {
     if (busy) return;
-    previewOverride = null;
+    if (commitPreview()) renderAll();   /* 도감 미리보기 중이면 보고 있던 무기를 판매 대상으로 확정 */
     var wp = curWeapon(), id = wp.id, lv = state.w[id].lv;
     if (lv >= 10 && !sellArmed) {
       sellArmed = true;
@@ -708,7 +743,7 @@
     pushLog("sell", wp.name + " +" + lv + " 판매 → +" + fmtN(amt) + " G");
     showPop("판매 완료 +" + fmtN(amt) + " G", wp.name + " +" + lv + " → 새 +0 무기 지급", "sell");
     sfx.sell();
-    if (newSale) submitRecord();
+    if (newSale) submitRecord(id);
     save();
     renderAll();
   }
@@ -725,6 +760,7 @@
     renderAll();
   }
   function onShare() {
+    if (commitPreview()) renderAll();
     var wp = curWeapon(), lv = curLv();
     var total = WEAPONS.length * (MAX + 1), seen = countSeen();
     var line = "⚔️ 전설의 대장간: 무기 강화하기 — " + wp.icon + " " + wp.name + " +" + lv + " · 최고 +" + state.bestOverall + " · 도감 " + seen + "/" + total + " · 판매 누적 " + fmtN(state.soldGold) + " G";
@@ -750,14 +786,15 @@
     /* 검증 전용: 준비된 상태 세팅 (새로고침 없는 테스트용) */
     seed: function (patch) {
       if (!patch || typeof patch !== "object") return false;
+      previewOverride = null;
       if (typeof patch.gold === "number") state.gold = patch.gold;
       if (typeof patch.stones === "number") state.stones = patch.stones;
-      if (typeof patch.weapon === "string" && weaponOf(patch.weapon).id === patch.weapon) state.weapon = patch.weapon;
+      if (typeof patch.weapon === "string" && isWeaponId(patch.weapon)) state.weapon = patch.weapon;
       if (patch.lv != null) { var id = curWeapon().id; state.w[id].lv = Math.max(0, Math.min(MAX, patch.lv | 0)); discover(id, state.w[id].lv); if (state.w[id].lv > state.w[id].best) state.w[id].best = state.w[id].lv; if (state.w[id].lv > state.bestOverall) state.bestOverall = state.w[id].lv; }
       if (typeof patch.bestSale === "number") state.bestSale = patch.bestSale;
       save(); renderAll(); return true;
     },
-    reset: function () { state = freshState(); save(); renderAll(); return true; }
+    reset: function () { previewOverride = null; pendingId = null; busy = false; state = freshState(); save(); renderAll(); return true; }
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
