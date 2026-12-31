@@ -60,7 +60,13 @@
   function isWeaponId(id) { for (var i = 0; i < WEAPONS.length; i++) if (WEAPONS[i].id === id) return true; return false; }
   function weaponOf(id) { for (var i = 0; i < WEAPONS.length; i++) if (WEAPONS[i].id === id) return WEAPONS[i]; return WEAPONS[0]; }
   function cost(lv) { return Math.round(14 * Math.pow(1.105, lv) + 8 * lv + 10); }
-  function sellPrice(lv) { return lv <= 0 ? 0 : Math.round(25 * Math.pow(lv, 1.72)) + 5; }
+  function sellPrice(lv) {
+    if (lv <= 0) return 0;
+    if (lv === 1) return 15;   /* 누적 강화 비용 24 G보다 저렴 */
+    if (lv === 2) return 40;   /* 누적 57 G보다 저렴 */
+    if (lv === 3) return 80;   /* 누적 100 G보다 저렴 */
+    return Math.round(25 * Math.pow(lv, 1.72)) + 5;
+  }
   function degAmt(lv) { return lv >= 20 ? 2 : 1; }
   /* 한국어 조사: 숫자 읽기의 받침 유무 (0 영·1 일·3 삼·6 육·7 칠·8 팔 → 을, 나머지 → 를) */
   function eul(lv) { var d = Math.abs(Math.round(lv)) % 10; return (d === 0 || d === 1 || d === 3 || d === 6 || d === 7 || d === 8) ? "을" : "를"; }
