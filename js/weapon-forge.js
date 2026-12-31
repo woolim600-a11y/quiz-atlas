@@ -60,7 +60,7 @@
   function isWeaponId(id) { for (var i = 0; i < WEAPONS.length; i++) if (WEAPONS[i].id === id) return true; return false; }
   function weaponOf(id) { for (var i = 0; i < WEAPONS.length; i++) if (WEAPONS[i].id === id) return WEAPONS[i]; return WEAPONS[0]; }
   function cost(lv) { return Math.round(14 * Math.pow(1.105, lv) + 8 * lv + 10); }
-  function sellPrice(lv) { return lv <= 0 ? 10 : Math.round(25 * Math.pow(lv, 1.72)) + 5; }
+  function sellPrice(lv) { return lv <= 0 ? 0 : Math.round(25 * Math.pow(lv, 1.72)) + 5; }
   function degAmt(lv) { return lv >= 20 ? 2 : 1; }
   /* 한국어 조사: 숫자 읽기의 받침 유무 (0 영·1 일·3 삼·6 육·7 칠·8 팔 → 을, 나머지 → 를) */
   function eul(lv) { var d = Math.abs(Math.round(lv)) % 10; return (d === 0 || d === 1 || d === 3 || d === 6 || d === 7 || d === 8) ? "을" : "를"; }
@@ -277,7 +277,7 @@
         '</div>' +
         '<div class="wf-btns">' +
           '<button type="button" class="wf-btn wf-forge" id="wfEnhance"><span class="wf-btn-ic" aria-hidden="true">🔨</span><span class="wf-btn-tx"><b>강화하기</b><small id="wfCost">24 G</small></span></button>' +
-          '<button type="button" class="wf-btn wf-sell" id="wfSell"><span class="wf-btn-ic" aria-hidden="true">💰</span><span class="wf-btn-tx"><b id="wfSellLbl">판매</b><small id="wfSellAmt">+10 G</small></span></button>' +
+          '<button type="button" class="wf-btn wf-sell" id="wfSell"><span class="wf-btn-ic" aria-hidden="true">💰</span><span class="wf-btn-tx"><b id="wfSellLbl">판매</b><small id="wfSellAmt">+0 G</small></span></button>' +
           '<button type="button" class="wf-btn wf-stone" id="wfBuyStone"><span class="wf-btn-ic" aria-hidden="true">🛡️</span><span class="wf-btn-tx"><b>보호석</b><small>' + STONE_PRICE + ' G</small></span></button>' +
           '<button type="button" class="wf-btn wf-share" id="wfShare"><span class="wf-btn-ic" aria-hidden="true">🔗</span><span class="wf-btn-tx"><b>결과 카드</b><small>복사</small></span></button>' +
         '</div>' +
