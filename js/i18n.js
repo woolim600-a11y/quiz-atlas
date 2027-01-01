@@ -171,7 +171,7 @@
     mo.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
   var sc = document.createElement("script");
-  sc.src = "/data/i18n-" + lang + ".js?v=9";
+  sc.src = "/data/i18n-" + lang + ".js?v=10";
   sc.onload = function () { map = window.PG_I18N_MAP || {}; fixNav(); boot(); try { window.dispatchEvent(new Event("pg-i18n-ready")); } catch (e) {} };
   sc.onerror = function () {};
   document.head.appendChild(sc);

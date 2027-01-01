@@ -1464,6 +1464,64 @@ html[lang="ja"] body, html[lang="zh-Hans"] body { word-break: normal; overflow-w
   .wf-weapon img,.wf-aura,.wf-ring,.wf-particles span{animation:none!important}
 }
 
+/* ===== NO.43 수련하기 탭 (허수아비 타격) ===== */
+.wf-modes{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;padding:4px;margin-bottom:10px;border-radius:16px;background:rgba(0,0,0,.3);border:1px solid rgba(196,162,107,.18)}
+.wf-mode{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;padding:10px 8px;border-radius:12px;border:1px solid transparent;background:transparent;color:#9aa7bb;font-family:var(--serif);font-size:clamp(15px,2.3vw,17px);font-weight:700;letter-spacing:.02em;line-height:1.2;transition:background .2s,border-color .2s,color .2s,box-shadow .2s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.wf-mode-ic{font-size:17px;line-height:1}
+.wf-mode:hover{color:#e4dccb}
+.wf-mode.is-on{background:linear-gradient(180deg,#3a2a12,#241a0d);border-color:#e0b45c;color:#fff3d6;box-shadow:0 0 0 1px rgba(224,180,92,.25),0 8px 20px -12px rgba(224,180,92,.55)}
+.wf-mode:focus-visible{outline:2px solid #ffd166;outline-offset:2px}
+
+.wf-train{touch-action:manipulation}
+.wf-tstats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+.wf-tstat{padding:9px 10px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(196,162,107,.18);text-align:center;min-width:0}
+.wf-tstat small{display:block;font-size:10.5px;color:#93a0b5;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wf-tstat b{display:block;margin-top:2px;font-family:var(--serif);font-size:clamp(18px,2.8vw,22px);color:#f4ecd9;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wf-tstat-gold b{color:#ffd77a}
+
+.wf-tstage{position:relative;height:352px;border-radius:18px;overflow:hidden;background:radial-gradient(70% 70% at 50% 54%,#1d2940 0%,#0d1322 55%,#070a11 100%);border:1px solid rgba(196,162,107,.16);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;isolation:isolate}
+.wf-tglow{position:absolute;left:50%;top:54%;width:min(78%,350px);aspect-ratio:1/1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(224,180,92,.32) 0%,rgba(224,180,92,.12) 40%,transparent 70%);filter:blur(8px);pointer-events:none;z-index:0;animation:wfBreathGentle 4.2s ease-in-out infinite}
+.wf-tring{position:absolute;left:50%;top:52%;width:262px;height:262px;margin:-131px 0 0 -131px;border-radius:50%;border:1.5px dashed rgba(224,180,92,.4);opacity:.55;pointer-events:none;z-index:0;animation:wfSpin 32s linear infinite}
+.wf-dummy{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:14px 0 8px;margin:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none}
+.wf-dummy-in{display:flex;align-items:flex-end;justify-content:center;height:96%;max-width:100%;transform-origin:50% 94%;animation:wfDummyIdle 4.4s ease-in-out infinite}
+.wf-dummy-shake{display:flex;align-items:flex-end;justify-content:center;height:100%;max-width:100%;transform-origin:50% 92%}
+.wf-dummy-svg{display:block;height:100%;width:auto;max-width:100%;filter:drop-shadow(0 16px 18px rgba(0,0,0,.5));pointer-events:none}
+.wf-dummy-shake.is-hit{animation:wfDummyHit .36s cubic-bezier(.3,.7,.35,1)}
+.wf-dummy:active .wf-dummy-svg{transform:scale(.978)}
+.wf-dummy:focus-visible .wf-dummy-in{filter:drop-shadow(0 0 16px rgba(255,209,102,.72))}
+.wf-tbadge{position:absolute;left:10px;top:10px;z-index:3;font-size:10.5px;letter-spacing:.1em;font-weight:700;color:#e0b45c;background:rgba(5,8,14,.62);border:1px solid rgba(224,180,92,.42);padding:5px 9px;border-radius:999px;pointer-events:none;white-space:nowrap}
+.wf-tfloat-host{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.wf-tfloat{position:absolute;transform:translate(-50%,-50%);font-family:var(--serif);font-weight:700;font-size:clamp(20px,4vw,28px);line-height:1;color:#ffe08a;text-shadow:0 2px 12px rgba(224,180,92,.7),0 1px 2px rgba(0,0,0,.85);white-space:nowrap;pointer-events:none;animation:wfTFloat .92s cubic-bezier(.22,.8,.3,1) forwards;will-change:transform,opacity}
+.wf-tfloat.is-mid{color:#fff0b8}
+.wf-tfloat.is-big{color:#fff7d6;font-size:clamp(24px,4.8vw,34px);text-shadow:0 0 16px #ffd166,0 0 34px rgba(255,157,60,.65),0 1px 2px rgba(0,0,0,.85)}
+.wf-tstraw{position:absolute;width:3px;height:9px;border-radius:2px;background:#e6bd6a;box-shadow:0 0 4px rgba(224,180,92,.6);pointer-events:none;opacity:0;animation:wfTStraw var(--sd,.6s) ease-out forwards}
+.wf-tguide{margin:10px 2px 0;font-size:12px;line-height:1.65;color:#a6b1c3}
+
+@keyframes wfDummyIdle{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}
+@keyframes wfDummyHit{0%{transform:rotate(0) translateY(0)}18%{transform:rotate(-7deg) translateY(2px) scale(.985)}42%{transform:rotate(5deg) translateY(-2px)}64%{transform:rotate(-2.5deg)}82%{transform:rotate(1deg)}100%{transform:rotate(0) translateY(0)}}
+@keyframes wfTFloat{0%{opacity:0;transform:translate(-50%,-20%) scale(.55)}16%{opacity:1;transform:translate(-50%,-90%) scale(1.14)}40%{transform:translate(-50%,-150%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),-290%) scale(.9)}}
+@keyframes wfTStraw{0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(1)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--sx)),calc(-50% + var(--sy))) rotate(var(--sr)) scale(.6)}}
+@keyframes wfBreathGentle{0%,100%{opacity:.68}50%{opacity:1}}
+
+@media (max-width:640px){
+  .wf-tstage{height:318px}
+  .wf-mode{padding:9px 6px;gap:6px}
+  .wf-mode-ic{font-size:15px}
+  .wf-tstat{padding:8px 6px}
+  .wf-tstat b{font-size:17px}
+  .wf-tring{width:226px;height:226px;margin:-113px 0 0 -113px}
+  .wf-tfloat{font-size:22px}
+  .wf-tfloat.is-big{font-size:28px}
+  .wf-tguide{font-size:11.5px}
+}
+@media (max-width:360px){
+  .wf-tstat small{font-size:9.5px}
+}
+@media (prefers-reduced-motion: reduce){
+  .wf-dummy-in,.wf-dummy-shake,.wf-tglow,.wf-tring{animation:none!important}
+  .wf-dummy:active .wf-dummy-svg{transform:none}
+}
+
 /* ---------- NO.44 Word Groups · NO.45 Equation Guess · NO.46 Timeline Sort ---------- */
 #wgApp,#eqApp,#tlApp{padding:28px 24px}
 .wg-intro,.eq-intro,.tl-intro{text-align:center}

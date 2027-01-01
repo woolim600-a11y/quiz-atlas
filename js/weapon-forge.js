@@ -10,6 +10,7 @@
   var MAX = 30;
   var STONE_PRICE = 500;
   var IMG_BASE = "/weapon-forge/img/";
+  var TRAIN_MIN = 1, TRAIN_MAX = 25;   /* 수련하기: 허수아비 1회 타격당 골드 범위 (양 끝 포함) */
 
   /* ── 무기 정의 (티어별 이름 11개 = +0~+2 … +30) ───────────── */
   var WEAPONS = [
@@ -82,7 +83,8 @@
     var w = {}, seen = {};
     for (var i = 0; i < WEAPONS.length; i++) { w[WEAPONS[i].id] = { lv: 0, best: 0 }; seen[WEAPONS[i].id] = { 0: 1 }; }
     return { v: 1, gold: 500, stones: 0, breaks: 0, pity: 0, weapon: "sword", w: w, seen: seen,
-      bestOverall: 0, bestSale: 0, sales: 0, soldGold: 0, muted: false, log: [] };
+      bestOverall: 0, bestSale: 0, sales: 0, soldGold: 0, muted: false, log: [],
+      trainHits: 0, trainGold: 0 };
   }
   var state = load();
   var busy = false;
@@ -90,6 +92,8 @@
   var forced = null;       /* 검증용 훅: 다음 판정을 강제 (success|maintain|downgrade|destroy) */
   var sellArmed = false, sellArmTimer = null;
   var popTimer = null, shakeTimer = null, flashTimer = null;
+  var hitAnimTimer = null;
+  var mode = "forge";   /* 상단 탭: forge(강화하기) | train(수련하기) — 저장하지 않음(불러오면 기존처럼 강화하기) */
   var root, el = {};
 
   function load() {
@@ -108,6 +112,8 @@
       if (typeof p.bestSale === "number") s.bestSale = Math.max(0, Math.round(p.bestSale));
       if (typeof p.sales === "number") s.sales = Math.max(0, p.sales);
       if (typeof p.soldGold === "number") s.soldGold = Math.max(0, Math.round(p.soldGold));
+      if (typeof p.trainHits === "number" && isFinite(p.trainHits)) s.trainHits = Math.max(0, Math.round(p.trainHits));
+      if (typeof p.trainGold === "number" && isFinite(p.trainGold)) s.trainGold = Math.max(0, Math.round(p.trainGold));
       s.muted = !!p.muted;
       if (p.w && typeof p.w === "object") {
         for (var i = 0; i < WEAPONS.length; i++) {
@@ -226,6 +232,7 @@
     },
     protect: function () { tone(660, 0.16, "sine", 0.08, 0, 990); tone(990, 0.3, "triangle", 0.07, 0.12, 1320); },
     sell: function () { tone(1568, 0.12, "sine", 0.07, 0, 0); tone(2093, 0.26, "sine", 0.07, 0.09, 0, 0.004); noise(0.05, 0.04, 0, 5200, 0); },
+    straw: function () { noise(0.07, 0.085, 0, 0, 1100); tone(196, 0.12, "triangle", 0.1, 0, 118); tone(1320, 0.05, "sine", 0.028, 0.008, 980); },
     buy: function () { tone(880, 0.12, "triangle", 0.07, 0, 1320); tone(1320, 0.2, "sine", 0.05, 0.1); },
     deny: function () { tone(140, 0.14, "square", 0.05, 0, 105); },
     fanfare: function () {
@@ -235,6 +242,69 @@
       tone(130.8, 0.9, "sawtooth", 0.05, 0.75, 65.4);
     }
   };
+
+  /* ── 수련하기: 허수아비 SVG (다크+골드 톤, 외부 에셋 0) ───── */
+  var DUMMY_SVG =
+    '<svg class="wf-dummy-svg" viewBox="0 0 220 292" aria-hidden="true" focusable="false">' +
+      '<defs>' +
+        '<linearGradient id="wfDgWood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#463619"/><stop offset=".5" stop-color="#7a5f38"/><stop offset="1" stop-color="#3c2d16"/></linearGradient>' +
+        '<linearGradient id="wfDgBurlap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6a97c"/><stop offset="1" stop-color="#8a6d47"/></linearGradient>' +
+        '<linearGradient id="wfDgHat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ecc873"/><stop offset="1" stop-color="#a8792c"/></linearGradient>' +
+        '<radialGradient id="wfDgTarget" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".62" stop-color="#e0b45c"/><stop offset="1" stop-color="#8a6420"/></radialGradient>' +
+      '</defs>' +
+      /* 바닥 그림자와 링 */
+      '<ellipse cx="110" cy="280" rx="78" ry="11" fill="#000" opacity=".55"/>' +
+      '<ellipse cx="110" cy="279" rx="62" ry="6.5" fill="none" stroke="#e0b45c" stroke-opacity=".3" stroke-width="2"/>' +
+      /* 기둥과 가로대 */
+      '<rect x="103" y="104" width="14" height="172" rx="5" fill="url(#wfDgWood)"/>' +
+      '<rect x="106" y="110" width="3" height="158" rx="1.5" fill="#fff" opacity=".08"/>' +
+      '<rect x="22" y="118" width="176" height="14" rx="6" fill="url(#wfDgWood)"/>' +
+      /* 양쪽 짚손 */
+      '<g stroke="#e6bd6a" stroke-width="3.6" stroke-linecap="round" fill="none" opacity=".95">' +
+        '<path d="M24 125 L6 113"/><path d="M24 125 L4 125"/><path d="M24 125 L7 137"/><path d="M24 125 L18 141"/>' +
+        '<path d="M196 125 L214 113"/><path d="M196 125 L216 125"/><path d="M196 125 L213 137"/><path d="M196 125 L202 141"/>' +
+      '</g>' +
+      '<rect x="22" y="115" width="9" height="20" rx="3" fill="#e0b45c"/><rect x="189" y="115" width="9" height="20" rx="3" fill="#e0b45c"/>' +
+      /* 몸통 (베 포대) */
+      '<path d="M80 108 C70 126 68 160 76 182 C84 200 136 200 144 182 C152 160 150 126 140 108 C132 99 88 99 80 108 Z" fill="url(#wfDgBurlap)" stroke="#5a4729" stroke-width="2.5"/>' +
+      '<g stroke="#6f5733" stroke-width="1.6" stroke-linecap="round" opacity=".8">' +
+        '<path d="M84 128 L92 124"/><path d="M82 152 L90 148"/><path d="M136 128 L128 124"/><path d="M138 154 L130 150"/>' +
+      '</g>' +
+      /* 꿰맨 조각 */
+      '<g transform="rotate(-8 130 122)"><rect x="120" y="113" width="20" height="16" rx="3" fill="#a98a5c" stroke="#5a4729" stroke-width="1.6"/>' +
+        '<path d="M122 117 L138 117 M122 125 L138 125" stroke="#5a4729" stroke-width="1.2" stroke-dasharray="2.5 2.5"/></g>' +
+      /* 가슴 과녁 */
+      '<circle cx="110" cy="150" r="21" fill="#2a1f10" opacity=".55"/>' +
+      '<circle cx="110" cy="150" r="21" fill="none" stroke="url(#wfDgTarget)" stroke-width="3.5"/>' +
+      '<circle cx="110" cy="150" r="12" fill="none" stroke="#e0b45c" stroke-width="2.4" opacity=".9"/>' +
+      '<circle cx="110" cy="150" r="4.5" fill="#ffd166"/>' +
+      /* 밧줄 허리띠 */
+      '<rect x="72" y="178" width="76" height="10" rx="5" fill="#e0b45c"/>' +
+      '<path d="M80 178 L86 188 M92 178 L98 188 M104 178 L110 188 M116 178 L122 188 M128 178 L134 188 M140 178 L145 186" stroke="#8a6420" stroke-width="1.6" opacity=".8"/>' +
+      /* 아래로 삐져나온 짚 */
+      '<g stroke="#e6bd6a" stroke-width="3.4" stroke-linecap="round" fill="none">' +
+        '<path d="M84 190 L78 207"/><path d="M94 194 L90 213"/><path d="M106 196 L105 215"/><path d="M118 196 L120 215"/><path d="M130 194 L134 213"/><path d="M140 190 L146 206"/>' +
+      '</g>' +
+      /* 목 밧줄 */
+      '<path d="M94 108 Q110 118 126 108" fill="none" stroke="#e0b45c" stroke-width="4" stroke-linecap="round"/>' +
+      /* 머리 */
+      '<circle cx="110" cy="82" r="31" fill="url(#wfDgBurlap)" stroke="#5a4729" stroke-width="2.5"/>' +
+      '<g stroke="#e6bd6a" stroke-width="3.4" stroke-linecap="round" fill="none">' +
+        '<path d="M82 90 L70 100"/><path d="M84 98 L76 111"/><path d="M138 90 L150 100"/><path d="M136 98 L144 111"/>' +
+      '</g>' +
+      /* 단추 눈 */
+      '<circle cx="98" cy="80" r="6" fill="#33240f"/><circle cx="122" cy="80" r="6" fill="#33240f"/>' +
+      '<g stroke="#e0b45c" stroke-width="1.4" stroke-linecap="round"><path d="M95 77 L101 83 M101 77 L95 83"/><path d="M119 77 L125 83 M125 77 L119 83"/></g>' +
+      '<circle cx="96.5" cy="77.5" r="1.3" fill="#ffe9a8"/><circle cx="120.5" cy="77.5" r="1.3" fill="#ffe9a8"/>' +
+      /* 꿰맨 입 */
+      '<path d="M99 96 Q110 104 121 96" fill="none" stroke="#33240f" stroke-width="2.4" stroke-dasharray="3 3.4" stroke-linecap="round"/>' +
+      /* 짚모자 */
+      '<ellipse cx="110" cy="54" rx="54" ry="11" fill="#8a6420"/>' +
+      '<path d="M110 16 L66 54 Q110 66 154 54 Z" fill="url(#wfDgHat)" stroke="#8a6420" stroke-width="2"/>' +
+      '<path d="M110 21 L84 52 M110 21 L97 58 M110 21 L110 60 M110 21 L123 58 M110 21 L136 52" stroke="#a97c2c" stroke-width="1.6" opacity=".7"/>' +
+      '<path d="M72 50 Q110 61 148 50" fill="none" stroke="#b0452f" stroke-width="5" stroke-linecap="round"/>' +
+      '<circle cx="110" cy="16" r="4" fill="#ffd166"/>' +
+    '</svg>';
 
   /* ── DOM 구성 ─────────────────────────────────────────── */
   function build() {
@@ -254,6 +324,11 @@
           '<div class="wf-stat wf-stat-rec"><span class="wf-ic" aria-hidden="true">🏆</span><span class="wf-stat-t"><small>최고 강화</small><b id="wfBest">+0</b></span></div>' +
           '<button type="button" class="wf-mute" id="wfMute" aria-pressed="false" aria-label="대장간 소리 켜기/끄기">🔊</button>' +
         '</div>' +
+        '<div class="wf-modes" role="tablist" aria-label="플레이 모드">' +
+          '<button type="button" class="wf-mode is-on" id="wfModeForge" role="tab" aria-selected="true" aria-controls="wfPanelForge" data-wf-mode="forge"><span class="wf-mode-ic" aria-hidden="true">🔨</span><span>강화하기</span></button>' +
+          '<button type="button" class="wf-mode" id="wfModeTrain" role="tab" aria-selected="false" aria-controls="wfPanelTrain" tabindex="-1" data-wf-mode="train"><span class="wf-mode-ic" aria-hidden="true">🎯</span><span>수련하기</span></button>' +
+        '</div>' +
+        '<div class="wf-panel" id="wfPanelForge" role="tabpanel" aria-labelledby="wfModeForge">' +
         '<div class="wf-tabs" role="tablist" aria-label="무기 선택">' + tabsHtml + '</div>' +
         '<div class="wf-stage" id="wfStage" data-tier="0">' +
           '<div class="wf-aura" aria-hidden="true"></div>' +
@@ -298,11 +373,29 @@
           '<p class="wf-codex-desc">한 번이라도 손에 넣은 강화 단계는 도감에 영구히 기록됩니다. 무기 4종 × <b>+0~+30</b> = 총 124종.</p>' +
           '<div id="wfCodexBody"></div>' +
         '</div>' +
+        '</div>' +
+        '<div class="wf-panel wf-train" id="wfPanelTrain" role="tabpanel" aria-labelledby="wfModeTrain" hidden>' +
+          '<div class="wf-tstats">' +
+            '<div class="wf-tstat"><small>누적 수련 횟수</small><b id="wfTrainHits">0</b></div>' +
+            '<div class="wf-tstat wf-tstat-gold"><small>획득 골드</small><b id="wfTrainGold">0 G</b></div>' +
+          '</div>' +
+          '<div class="wf-tstage" id="wfTrainStage">' +
+            '<div class="wf-tglow" aria-hidden="true"></div>' +
+            '<div class="wf-tring" aria-hidden="true"></div>' +
+            '<button type="button" class="wf-dummy" id="wfDummy" aria-label="허수아비 때리기 — 한 번에 1 G에서 25 G 획득">' +
+              '<span class="wf-dummy-in"><span class="wf-dummy-shake" id="wfDummyShake">' + DUMMY_SVG + '</span></span>' +
+            '</button>' +
+            '<div class="wf-tbadge" aria-hidden="true">1 G ~ 25 G</div>' +
+            '<div class="wf-tfloat-host" id="wfTFloatHost" aria-hidden="true"></div>' +
+          '</div>' +
+          '<p class="wf-tguide">허수아비를 클릭하거나 Space · Enter로 때리면 한 번에 1 G ~ 25 G를 법니다. 번 골드는 강화하기 탭에 그대로 반영됩니다.</p>' +
+        '</div>' +
       '</div>';
 
     var ids = ["wfApp", "wfGold", "wfStones", "wfBest", "wfMute", "wfStage", "wfParticles", "wfWeapon", "wfImg", "wfPh", "wfHammer", "wfFlash", "wfPop",
       "wfTier", "wfLvChip", "wfName", "wfNext", "wfBarFill", "wfPSuc", "wfPStay", "wfPDown", "wfPBreak", "wfEnhance", "wfCost", "wfSell", "wfSellLbl",
-      "wfSellAmt", "wfBuyStone", "wfShare", "wfNote", "wfLogList", "wfCodexBody", "wfCodexCount", "wfCodexFill"];
+      "wfSellAmt", "wfBuyStone", "wfShare", "wfNote", "wfLogList", "wfCodexBody", "wfCodexCount", "wfCodexFill",
+      "wfPanelForge", "wfPanelTrain", "wfModeForge", "wfModeTrain", "wfTrainHits", "wfTrainGold", "wfTrainStage", "wfDummy", "wfDummyShake", "wfTFloatHost"];
     for (var k = 0; k < ids.length; k++) el[ids[k]] = document.getElementById(ids[k]);
 
     el.wfImg.addEventListener("error", function () { showImgError(); });
@@ -312,6 +405,23 @@
     el.wfSell.addEventListener("click", onSellClick);
     el.wfBuyStone.addEventListener("click", onBuyStone);
     el.wfShare.addEventListener("click", onShare);
+    el.wfDummy.addEventListener("click", onDummyHit);
+    var modeHost = root.querySelector(".wf-modes");
+    if (modeHost) {
+      modeHost.addEventListener("click", function (ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest("[data-wf-mode]") : null;
+        if (!btn) return;
+        setMode(btn.getAttribute("data-wf-mode"));
+      });
+      modeHost.addEventListener("keydown", function (ev) {
+        if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+        var next = mode === "forge" ? "train" : "forge";
+        setMode(next);
+        var target = next === "train" ? el.wfModeTrain : el.wfModeForge;
+        if (target && target.focus) target.focus();
+        ev.preventDefault();
+      });
+    }
     /* 탭 선택: 버튼 안쪽(아이콘·글자)을 눌러도 항상 가장 가까운 [data-wf-tab] 버튼으로 위임한다.
        강화 연출 중에도 탭 전환을 막지 않는다 — 진행 중인 강화는 pendingId의 무기에만 적용된다. */
     var tabHost = root.querySelector(".wf-tabs");
@@ -405,6 +515,28 @@
     el.wfMute.textContent = m ? "🔇" : "🔊";
     el.wfMute.setAttribute("aria-pressed", m ? "true" : "false");
     el.wfMute.setAttribute("aria-label", m ? "대장간 소리 켜기" : "대장간 소리 끄기");
+  }
+  function renderTrain() {
+    if (el.wfTrainHits) el.wfTrainHits.textContent = fmtN(state.trainHits || 0);
+    if (el.wfTrainGold) el.wfTrainGold.textContent = fmtN(state.trainGold || 0) + " G";
+  }
+  /* 상단 탭 전환: 강화하기(forge) ↔ 수련하기(train). 골드·상태는 하나로 공유된다. */
+  function setMode(next) {
+    mode = next === "train" ? "train" : "forge";
+    var isTrain = mode === "train";
+    if (el.wfPanelForge) el.wfPanelForge.hidden = isTrain;
+    if (el.wfPanelTrain) el.wfPanelTrain.hidden = !isTrain;
+    if (el.wfModeForge) {
+      el.wfModeForge.classList.toggle("is-on", !isTrain);
+      el.wfModeForge.setAttribute("aria-selected", isTrain ? "false" : "true");
+      el.wfModeForge.tabIndex = isTrain ? -1 : 0;
+    }
+    if (el.wfModeTrain) {
+      el.wfModeTrain.classList.toggle("is-on", isTrain);
+      el.wfModeTrain.setAttribute("aria-selected", isTrain ? "true" : "false");
+      el.wfModeTrain.tabIndex = isTrain ? 0 : -1;
+    }
+    if (isTrain) renderTrain(); else renderAll();   /* 강화하기로 돌아오면 버튼·확률·골드를 최신 상태로 */
   }
   function renderParticles(lv, color) {
     var host = el.wfParticles;
@@ -544,7 +676,7 @@
     renderCodex();
   }
   function renderAll() {
-    renderTabs(); renderStats(); renderWeapon(); renderButtons(); renderNote(); renderLog(); renderCodexIfNeeded();
+    renderTabs(); renderStats(); renderWeapon(); renderButtons(); renderNote(); renderLog(); renderCodexIfNeeded(); renderTrain();
   }
 
   /* ── 연출 ─────────────────────────────────────────────── */
@@ -777,6 +909,71 @@
     showPop("결과 카드 복사", "스포일러 없는 요약 · " + code, "preview");
   }
 
+  /* ── 수련하기: 허수아비 타격 ─────────────────────────────
+     클릭/탭(또는 Space·Enter)마다 1 G ~ 25 G 랜덤 정수를 즉시 지급한다.
+     골드는 강화하기와 같은 state.gold에 바로 더해지고 save()로 저장된다. */
+  function prefersReduced() {
+    try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return false; }
+  }
+  function onDummyHit(ev) {
+    var gain = TRAIN_MIN + Math.floor(Math.random() * (TRAIN_MAX - TRAIN_MIN + 1));
+    state.gold += gain;
+    state.trainHits = (state.trainHits || 0) + 1;
+    state.trainGold = (state.trainGold || 0) + gain;
+    save();
+    renderStats(); renderTrain();
+
+    var stage = el.wfTrainStage, host = el.wfTFloatHost;
+    if (stage && host) {
+      var rect = stage.getBoundingClientRect();
+      var px, py;
+      var hasPoint = ev && typeof ev.clientX === "number" && (ev.clientX !== 0 || ev.clientY !== 0);
+      if (hasPoint) { px = ev.clientX - rect.left; py = ev.clientY - rect.top; }
+      else { px = rect.width * (0.38 + Math.random() * 0.24); py = rect.height * 0.42; }
+      px = Math.max(26, Math.min(rect.width - 26, px));
+      py = Math.max(30, Math.min(rect.height - 26, py));
+
+      /* +N G 플로팅 팝업 (터치 지점 / 키보드는 허수아비 위쪽) */
+      var f = document.createElement("span");
+      f.className = "wf-tfloat" + (gain >= 20 ? " is-big" : gain >= 10 ? " is-mid" : "");
+      f.style.left = ((px / rect.width) * 100).toFixed(2) + "%";
+      f.style.top = ((py / rect.height) * 100).toFixed(2) + "%";
+      f.style.setProperty("--dx", Math.round(-26 + Math.random() * 52) + "px");
+      f.textContent = "+" + gain + " G";
+      host.appendChild(f);
+      setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 950);
+
+      /* 짚 먼지 파티클 */
+      if (!prefersReduced()) {
+        for (var i = 0; i < 5; i++) {
+          var s = document.createElement("span");
+          s.className = "wf-tstraw";
+          var ang = (-155 + Math.random() * 130) * Math.PI / 180;
+          var dist = 28 + Math.random() * 46;
+          s.style.left = px.toFixed(1) + "px";
+          s.style.top = py.toFixed(1) + "px";
+          s.style.setProperty("--sx", Math.round(Math.cos(ang) * dist) + "px");
+          s.style.setProperty("--sy", Math.round(Math.sin(ang) * dist - 14) + "px");
+          s.style.setProperty("--sr", Math.round(-140 + Math.random() * 280) + "deg");
+          s.style.setProperty("--sd", (0.45 + Math.random() * 0.25).toFixed(2) + "s");
+          host.appendChild(s);
+          (function (node) { setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 780); })(s);
+        }
+      }
+    }
+
+    /* 허수아비 흔들림 */
+    var sh = el.wfDummyShake;
+    if (sh && !prefersReduced()) {
+      sh.classList.remove("is-hit");
+      void sh.offsetWidth;
+      sh.classList.add("is-hit");
+      clearTimeout(hitAnimTimer);
+      hitAnimTimer = setTimeout(function () { sh.classList.remove("is-hit"); }, 360);
+    }
+    sfx.straw();
+  }
+
   /* ── 검증용 읽기 훅 (화면·저장에는 영향 없음) ────────────── */
   window.WFForge = {
     snapshot: function () {
@@ -785,10 +982,12 @@
         bestOverall: state.bestOverall, bestSale: state.bestSale, soldGold: state.soldGold, sales: state.sales,
         seen: countSeen(), muted: state.muted, busy: busy, prob: curLv() < MAX ? PROB[curLv()].slice() : null,
         cost: curLv() < MAX ? cost(curLv()) : null, sellPrice: sellPrice(curLv()),
-        weapons: JSON.parse(JSON.stringify(state.w)), log: state.log.slice(0, 5)
+        weapons: JSON.parse(JSON.stringify(state.w)), log: state.log.slice(0, 5),
+        trainHits: state.trainHits || 0, trainGold: state.trainGold || 0, mode: mode
       };
     },
     force: function (k) { forced = k || null; return forced; },
+    mode: function (next) { if (next) { setMode(next); } return mode; },
     /* 검증 전용: 준비된 상태 세팅 (새로고침 없는 테스트용) */
     seed: function (patch) {
       if (!patch || typeof patch !== "object") return false;
@@ -798,6 +997,8 @@
       if (typeof patch.weapon === "string" && isWeaponId(patch.weapon)) state.weapon = patch.weapon;
       if (patch.lv != null) { var id = curWeapon().id; state.w[id].lv = Math.max(0, Math.min(MAX, patch.lv | 0)); discover(id, state.w[id].lv); if (state.w[id].lv > state.w[id].best) state.w[id].best = state.w[id].lv; if (state.w[id].lv > state.bestOverall) state.bestOverall = state.w[id].lv; }
       if (typeof patch.bestSale === "number") state.bestSale = patch.bestSale;
+      if (typeof patch.trainHits === "number") state.trainHits = Math.max(0, Math.round(patch.trainHits));
+      if (typeof patch.trainGold === "number") state.trainGold = Math.max(0, Math.round(patch.trainGold));
       save(); renderAll(); return true;
     },
     reset: function () { previewOverride = null; pendingId = null; busy = false; state = freshState(); save(); renderAll(); return true; }
